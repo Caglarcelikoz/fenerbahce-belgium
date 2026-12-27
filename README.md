@@ -1,19 +1,20 @@
 # fenerbahcebelgium.be
 
-Website of Belçika Fenerbahçeliler Derneği, the Belgian Fenerbahçe supporters' association.
+Website of Belçika Fenerbahçeliler Derneği, the Belgian Fenerbahçe supporters' association. Next.js, TypeScript.
 
-For now this is the coming soon page: static HTML, CSS and JavaScript in `coming-soon/`, without a build step, cookies or outside requests.
+- `main` is live. For now it holds the coming soon page; every other address redirects to the home page.
+- `development` is where the full site is built. It is not deployed.
 
 ## Run locally
 
 ```bash
-python3 -m http.server 4173 --directory coming-soon
+nvm use
+pnpm install
+pnpm dev
 ```
 
-## Hosting
-
-Vercel, with root directory `coming-soon`, framework preset "Other" and no build command. Headers are in `coming-soon/vercel.json`.
+`pnpm check` runs lint, types and a check for known vulnerabilities.
 
 ## Rights
 
-The name and logo belong to the association and may not be reused. The fonts Barlow Condensed and Inter have the SIL Open Font License, included in `coming-soon/fonts/`.
+The name and logo belong to the association and may not be reused. The fonts Barlow Condensed and Inter have the SIL Open Font License, included in `src/fonts/`.
