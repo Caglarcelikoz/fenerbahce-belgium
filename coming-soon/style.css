@@ -1,0 +1,33 @@
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url("/fonts/barlow-condensed-800.woff2") format("woff2"); }
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
+
+:root { --navy: #07132F; --yellow: #FFD400; --side: clamp(20px, 4vw, 64px); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--yellow); color: var(--navy); font: 16px/1.5 Inter, "Helvetica Neue", Arial, sans-serif; }
+h1, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; border-radius: 4px; }
+
+main { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto minmax(150px, 1fr) auto; overflow: hidden; }
+.logo { display: block; width: clamp(72px, 8vw, 108px); height: auto; margin: 18px var(--side); }
+/* The canvas must not push the page taller than the screen: it fills what is left. */
+#scarf { display: block; width: 100%; height: 0; min-height: 100%; }
+.text { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 40px; align-items: end; padding: 18px var(--side) clamp(18px, 3vh, 34px); }
+h1 { font: 800 clamp(46px, 7.4vw, 104px)/.9 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+p { font-size: clamp(16px, 1.35vw, 19px); max-width: 44ch; }
+.more { display: grid; gap: 18px; }
+
+.instagram { display: inline-flex; align-items: center; gap: 12px; justify-self: start; min-height: 48px; text-decoration: none; font-weight: 600; font-size: clamp(15px, 1.25vw, 18px); }
+.instagram svg { flex: none; transition: transform .25s; }
+.instagram:hover svg { transform: rotate(-8deg) scale(1.08); }
+.instagram:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+.missing { grid-template-rows: 1fr auto; }
+
+@media (max-width: 760px) {
+  .text { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
+  .more { gap: 12px; }
+  h1 { font-size: clamp(44px, 14vw, 60px); }
+  .instagram { font-size: clamp(12.5px, 4vw, 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .instagram svg { transition: none; } }
