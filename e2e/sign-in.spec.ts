@@ -104,6 +104,58 @@ test('a session lasts 12 hours, is not extended, and ends on signing out', async
   }
 });
 
+test('a remembered browser needs only the password, for 14 days, for one person, until the password changes', async ({ page, browser }) => {
+  await signIn(page);
+  const user = await newUser(page, 'hatirla');
+  const theirs = await (await browser.newContext()).newPage();
+  await choosePassword(theirs, user.link, user.password);
+  await expect(theirs.getByText('Parolan kaydedildi.')).toBeVisible();
+  const passwordOnly = async (who: { email: string; password: string }) => {
+    await theirs.goto(`${portal}/giris`);
+    await theirs.getByLabel('E-posta').fill(who.email);
+    await theirs.getByLabel('Parola').fill(who.password);
+    await theirs.getByRole('button', { name: 'Devam et' }).click();
+  };
+  const signOut = async () => {
+    await theirs.getByRole('button', { name: 'Çıkış yap' }).click();
+    await expect(theirs).toHaveURL(`${portal}/giris`);
+  };
+
+  const code = await givePassword(theirs, user);
+  await theirs.getByLabel('Bu cihazı 14 gün hatırla').check();
+  await giveCode(theirs, code);
+  await expect(theirs).toHaveURL(`${portal}/`);
+  const kept = (await theirs.context().cookies(`${portal}/giris`)).find(({ name }) => name === 'cihaz')!;
+  expect(kept).toMatchObject({ httpOnly: true, sameSite: 'Strict' });
+  expect(kept.expires - Date.now() / 1000).toBeCloseTo(14 * 24 * 60 * 60, -2);
+  const row = `FROM remembered_browsers r JOIN board_users u ON u.id = r.user_id WHERE u.email = '${user.email}'`;
+  expect(database(`SELECT browser ${row}`)).toMatch(/^[0-9a-f]{64}$/);
+  await signOut();
+
+  const before = mailCount();
+  await passwordOnly({ ...user, password: 'wrong' });
+  await expect(theirs.getByText('E-posta veya parola hatalı')).toBeVisible();
+  await passwordOnly(user);
+  await expect(theirs).toHaveURL(`${portal}/`);
+  expect(await isSignedIn(theirs)).toBe(true);
+  expect(mailCount()).toBe(before);
+  await signOut();
+
+  await passwordOnly(seedBoardUser); // someone else in the same browser
+  await expect(theirs).toHaveURL(`${portal}/giris/kod`);
+
+  database(`UPDATE remembered_browsers SET expires_at = now() WHERE id IN (SELECT r.id ${row})`);
+  await passwordOnly(user);
+  await expect(theirs).toHaveURL(`${portal}/giris/kod`);
+
+  database(`UPDATE remembered_browsers SET expires_at = now() + interval '1 day' WHERE id IN (SELECT r.id ${row})`);
+  await page.reload();
+  await card(page, user.email).getByText('Değiştir', { exact: true }).click();
+  await card(page, user.email).getByRole('button', { name: 'Parolayı sıfırla' }).click();
+  await expect(page.getByText('yeni bir bağlantı gönderildi')).toBeVisible();
+  expect(database(`SELECT count(*) ${row}`)).toBe('0');
+});
+
 test('two sign-ins at the same moment both work', async ({ browser }) => {
   const pages = await Promise.all([1, 2, 3].map(async () => (await browser.newContext()).newPage()));
   const codes: string[] = [];
@@ -122,7 +174,7 @@ test('nothing outside our own screens changes users, codes or the log', async ({
   expect((await api(page, '/board-users', { name: 'x', email: 'x@example.com', password: 'x' })).status()).toBe(403);
   expect((await api(page, `/board-users/${id}`, undefined, 'DELETE')).status()).toBe(403);
   expect((await api(page, '/log-entries', { action: 'invited' })).status()).toBe(403);
-  expect((await api(page, '/sign-in-codes', undefined, 'GET')).status()).toBe(403);
+  for (const path of ['/sign-in-codes', '/remembered-browsers']) expect((await api(page, path, undefined, 'GET')).status(), path).toBe(403);
   const users = await (await api(page, '/board-users', undefined, 'GET')).text();
   for (const secret of ['hash', 'salt', 'resetPasswordToken']) expect(users).not.toContain(secret);
 });

@@ -72,6 +72,7 @@ export interface Config {
     'log-entries': LogEntry;
     'sent-messages': SentMessage;
     'sign-in-codes': SignInCode;
+    'remembered-browsers': RememberedBrowser;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +85,7 @@ export interface Config {
     'log-entries': LogEntriesSelect<false> | LogEntriesSelect<true>;
     'sent-messages': SentMessagesSelect<false> | SentMessagesSelect<true>;
     'sign-in-codes': SignInCodesSelect<false> | SignInCodesSelect<true>;
+    'remembered-browsers': RememberedBrowsersSelect<false> | RememberedBrowsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -252,6 +254,18 @@ export interface SignInCode {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "remembered-browsers".
+ */
+export interface RememberedBrowser {
+  id: number;
+  user: number | BoardUser;
+  browser: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -293,6 +307,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'sign-in-codes';
         value: number | SignInCode;
+      } | null)
+    | ({
+        relationTo: 'remembered-browsers';
+        value: number | RememberedBrowser;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -425,6 +443,17 @@ export interface SignInCodesSelect<T extends boolean = true> {
   attempts?: T;
   expiresAt?: T;
   usedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "remembered-browsers_select".
+ */
+export interface RememberedBrowsersSelect<T extends boolean = true> {
+  user?: T;
+  browser?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

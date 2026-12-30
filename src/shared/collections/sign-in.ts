@@ -16,3 +16,14 @@ export const SignInCodes: CollectionConfig = {
     { name: 'usedAt', type: 'date' },
   ],
 };
+
+/** Browsers that need only the password for a while. Only fingerprints are stored. */
+export const RememberedBrowsers: CollectionConfig = {
+  slug: 'remembered-browsers',
+  ...secret,
+  fields: [
+    { name: 'user', type: 'relationship', relationTo: 'board-users', required: true, index: true },
+    { name: 'browser', type: 'text', required: true, unique: true },
+    { name: 'expiresAt', type: 'date', required: true },
+  ],
+};

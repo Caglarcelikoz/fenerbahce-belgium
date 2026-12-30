@@ -5,10 +5,10 @@ import { LogEntries, logged } from './log-entries';
 import { Members } from './members';
 import { Messages, SentMessages } from './messages';
 import { siteGlobals } from './site';
-import { SignInCodes } from './sign-in';
+import { RememberedBrowsers, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
-export const collections: CollectionConfig[] = [logged(Members), BoardUsers, LogEntries, logged(SentMessages), SignInCodes];
+export const collections: CollectionConfig[] = [logged(Members), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers];
 
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {

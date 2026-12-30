@@ -36,6 +36,18 @@ export async function spendCode(payload: Payload, id: number) {
   return (await run(payload, sql`UPDATE sign_in_codes SET used_at = now() WHERE id = ${id} AND used_at IS NULL RETURNING id`)).length === 1;
 }
 
+export const REMEMBERED_DAYS = 14;
+
+export async function rememberBrowser(payload: Payload, userId: number, browser: string) {
+  await run(payload, sql`DELETE FROM remembered_browsers WHERE expires_at < now()`);
+  await run(payload, sql`INSERT INTO remembered_browsers (user_id, browser, expires_at) VALUES (${userId}, ${browser}, now() + make_interval(days => ${REMEMBERED_DAYS}))`);
+}
+
+/** Counts from the last code, not from the last visit. */
+export async function isRemembered(payload: Payload, userId: number, browser: string) {
+  return (await run(payload, sql`SELECT 1 FROM remembered_browsers WHERE user_id = ${userId} AND browser = ${browser} AND expires_at > now()`)).length === 1;
+}
+
 /** Undefined for someone who is blocked. */
 export async function addSession(payload: Payload, userId: number) {
   const id = randomUUID();
@@ -51,9 +63,10 @@ export async function addSession(payload: Payload, userId: number) {
   return id;
 }
 
-/** Signs someone out everywhere and makes open codes and reset links worthless. */
+/** Signs someone out everywhere, forgets their browsers and makes open codes and reset links worthless. */
 export async function endAccess(payload: Payload, userId: number) {
   await run(payload, sql`DELETE FROM board_users_sessions WHERE _parent_id = ${userId}`);
+  await run(payload, sql`DELETE FROM remembered_browsers WHERE user_id = ${userId}`);
   await run(payload, sql`UPDATE sign_in_codes SET used_at = now() WHERE user_id = ${userId} AND used_at IS NULL`);
   await run(payload, sql`UPDATE board_users SET reset_password_token = NULL, reset_password_expiration = NULL WHERE id = ${userId}`);
 }
