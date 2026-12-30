@@ -11,11 +11,13 @@ type Facts = {
   validUntil?: string | null;
   /** Set when the board removed the member on purpose. */
   deactivatedOn?: string | null;
+  feeType?: string | null;
 };
 
 /** Calculated, never stored, so it cannot be out of date. The last day of a period still counts. */
-export function memberStatus({ validUntil, deactivatedOn }: Facts, now = new Date()): MemberStatus {
+export function memberStatus({ validUntil, deactivatedOn, feeType }: Facts, now = new Date()): MemberStatus {
   if (deactivatedOn) return 'deactivated';
+  if (feeType === 'child') return 'active'; // exempt: there is no payment to wait for
   if (!validUntil) return 'awaiting-payment';
   return dayInBelgium(validUntil) >= dayInBelgium(now) ? 'active' : 'lapsed';
 }

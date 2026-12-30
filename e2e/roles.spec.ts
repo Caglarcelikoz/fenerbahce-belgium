@@ -250,6 +250,7 @@ test('the log tells who changed what, without the contents, and can be filtered'
   await api(page, `/members/${id}`, 'PATCH', { lastName: 'Bambaşka' });
   await api(page, `/members/${id}`, 'PATCH', { lastName: 'Bambaşka' }); // changes nothing
   expect(database(`SELECT string_agg(action::text || coalesce(':' || details, ''), ' ' ORDER BY id) FROM log_entries WHERE record = '${id}'`)).toBe('created changed:lastName');
+  expect(database(`SELECT member_number IS NULL FROM members WHERE id = ${id}`)).toBe('t'); // nobody chooses a number
   await api(page, `/members/${id}`, 'DELETE');
   expect(database(`SELECT count(*) FROM log_entries WHERE record = '${id}' AND by_id = ${idOf(secondBoardUser.email)}`)).toBe('3');
   expect(database("SELECT count(*) FROM log_entries l WHERE l::text ~ 'Bambaşka|Gizli|9001'")).toBe('0');

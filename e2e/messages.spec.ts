@@ -36,7 +36,7 @@ test('a message for someone without email is sent by hand with WhatsApp', async 
   await row(page, 'Işıl Deneme').getByRole('button', { name: 'Gönderdim' }).click();
   await expect(page.getByText('Mesaj bulunamadı.')).toBeVisible();
   expect(database("SELECT status || ':' || text FROM sent_messages WHERE name = 'Işıl Deneme'")).toBe('sent:');
-  expect(database("SELECT count(*) FROM log_entries WHERE collection = 'sent-messages' AND by_id IS NOT NULL")).toBe('1');
+  expect(database("SELECT count(*) FROM log_entries WHERE collection = 'sent-messages' AND action = 'changed' AND by_id IS NOT NULL")).toBe('1');
 });
 
 test('the board changes the words, with a preview and a warning, and the next message uses them', async ({ page }) => {

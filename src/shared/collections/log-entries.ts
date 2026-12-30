@@ -1,10 +1,20 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, FlattenedField, GlobalAfterChangeHook, GlobalConfig, PayloadRequest } from 'payload';
 import { may, nobody } from '@/shared/access';
 
+declare module 'payload' {
+  interface RequestContext {
+    /** Says what a change means, when "changed" is not enough. */
+    logAs?: LogAction;
+  }
+}
+
 export const LOG_ACTIONS = {
   created: 'Ekledi',
   changed: 'Değiştirdi',
   deleted: 'Sildi',
+  'member-deactivated': 'Üyelikten çıkardı',
+  'member-reactivated': 'Üyeliğe geri aldı',
+  exported: 'Listeyi indirdi',
   invited: 'Davet etti',
   'user-changed': 'Kullanıcıyı değiştirdi',
   blocked: 'Engelledi',
@@ -60,7 +70,7 @@ const afterChange: CollectionAfterChangeHook = async ({ collection, doc, previou
   if (!req.user) return;
   const changed = operation === 'create' ? [] : changedFields(collection.flattenedFields, doc, previousDoc);
   if (operation === 'update' && !changed.length) return;
-  await log(req, { action: operation === 'create' ? 'created' : 'changed', collection: collection.slug, record: String(doc.id), details: changed.join(',') || undefined });
+  await log(req, { action: req.context.logAs ?? (operation === 'create' ? 'created' : 'changed'), collection: collection.slug, record: String(doc.id), details: (!req.context.logAs && changed.join(',')) || undefined });
 };
 
 const afterDelete: CollectionAfterDeleteHook = async ({ collection, id, req }) => {

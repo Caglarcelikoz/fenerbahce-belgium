@@ -13,4 +13,9 @@ describe('memberStatus', () => {
 
   it('is deactivated whatever the period says', () =>
     expect(memberStatus({ validUntil, deactivatedOn: '2026-12-01T12:00:00Z' }, new Date('2026-12-30T12:00:00Z'))).toBe('deactivated'));
+
+  it('is active for an exempt child, until the board removes it', () => {
+    expect(memberStatus({ feeType: 'child' })).toBe('active');
+    expect(memberStatus({ feeType: 'child', deactivatedOn: '2026-12-01T12:00:00Z' })).toBe('deactivated');
+  });
 });

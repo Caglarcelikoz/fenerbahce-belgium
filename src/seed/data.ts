@@ -1,3 +1,5 @@
+import { dayInBelgium } from '@/shared/members/status';
+
 // Invented people. Never put a real member here.
 
 /** Only works on a local database: the seed refuses to run anywhere else. */
@@ -7,15 +9,22 @@ export const secondBoardUser = { role: 'board-member' as const, name: 'Deneme Ku
 
 export const seedEditor = { role: 'content-editor' as const, name: 'Deneme Editör', email: 'editor@example.com', password: 'yalniz-bu-bilgisayar' };
 
-const daysFrom = (now: Date, days: number) => new Date(now.getTime() + days * 86_400_000).toISOString();
+/** The day on which someone paid whose period ends this many days from now. */
+const paidFor = (now: Date, days: number) => {
+  const after = new Date(now.getTime() + (days + 1) * 86_400_000);
+  return dayInBelgium(new Date(Date.UTC(after.getUTCFullYear() - 1, after.getUTCMonth(), after.getUTCDate(), 12)));
+};
+const moment = (now: Date, days: number) => new Date(now.getTime() + days * 86_400_000).toISOString();
 
+/** `paid`: the days on which this person paid. Numbers follow from the first payment, in this order. */
 export const seedMembers = (now = new Date()) => [
-  { firstName: 'Deniz', lastName: 'Örnek', memberNumber: 1, validUntil: daysFrom(now, 200) },
-  { firstName: 'Işıl', lastName: 'Deneme', memberNumber: 2, validUntil: daysFrom(now, 20) },
-  { firstName: 'Çağrı', lastName: 'Son Gün', memberNumber: 3, validUntil: daysFrom(now, 0) },
-  { firstName: 'Gül', lastName: 'Bekleyen' },
-  { firstName: 'Ömer', lastName: 'Yeni Aday' },
-  { firstName: 'Şirin', lastName: 'Dün Biten', memberNumber: 4, validUntil: daysFrom(now, -1) },
-  { firstName: 'Tolga', lastName: 'Eski', memberNumber: 5, validUntil: daysFrom(now, -400) },
-  { firstName: 'Ümit', lastName: 'Ayrılan', memberNumber: 6, validUntil: daysFrom(now, 90), deactivatedOn: daysFrom(now, -10) },
-];
+  { firstName: 'Deniz', lastName: 'Örnek', paid: [paidFor(now, -165), paidFor(now, -166)], feeType: 'board', phone: '+32 470 00 00 01', email: 'deniz@example.com', country: 'BE', province: 'BE23', language: 'nl', birthDate: '1985-05-19T12:00:00.000Z', gender: 'male', congressMember: true, congressNumber: '0000', cardPrinted: true, accountStatus: 'active', accountActivatedAt: moment(now, -60), lastSignInAt: moment(now, -1) },
+  { firstName: 'Işıl', lastName: 'Deneme', paid: [paidFor(now, 20)], feeType: 'women', phone: '0470 00 00 00', country: 'BE', province: 'BE22', gender: 'female', cardPrinted: true, accountStatus: 'code-issued' },
+  { firstName: 'Çağrı', lastName: 'Son Gün', paid: [paidFor(now, 0)], feeType: 'standard', country: 'NL', city: 'Rotterdam', accountStatus: 'waiting' },
+  { firstName: 'Gül', lastName: 'Bekleyen', paid: [], feeType: 'youth', email: 'gul@example.com', country: 'BE', province: 'BE10' },
+  { firstName: 'Ömer', lastName: 'Yeni Aday', paid: [], feeType: 'standard' },
+  { firstName: 'Şirin', lastName: 'Dün Biten', paid: [paidFor(now, -1)], feeType: 'women', country: 'DE', city: 'Aachen', cardPrinted: true },
+  { firstName: 'Tolga', lastName: 'Eski', paid: [paidFor(now, -400)], feeType: 'standard' },
+  { firstName: 'Ümit', lastName: 'Ayrılan', paid: [paidFor(now, 90)], feeType: 'standard', country: 'BE', province: 'BE21', deactivatedOn: moment(now, -10), deactivationReason: 'Kendi isteğiyle ayrıldı (deneme).' },
+  { firstName: 'Ege', lastName: 'Örnek', paid: [], feeType: 'child', country: 'BE', province: 'BE23' },
+] as const;

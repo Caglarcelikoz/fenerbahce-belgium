@@ -2,6 +2,7 @@ import config from '@payload-config';
 import { getPayload } from 'payload';
 import { env } from '@/shared/env';
 import { isLocalDatabase } from '@/shared/local-database';
+import { addPeriod } from '@/shared/members/register';
 import { secondBoardUser, seedBoardUser, seedEditor, seedMembers } from './data';
 import { seedMessages } from './messages';
 import { fillSite } from './site';
@@ -17,7 +18,10 @@ if (users.totalDocs || members.totalDocs) {
   for (const user of [seedBoardUser, secondBoardUser, seedEditor]) {
     await payload.create({ collection: 'board-users', data: { ...user, passwordSetAt: new Date().toISOString() } });
   }
-  for (const data of seedMembers()) await payload.create({ collection: 'members', data });
+  for (const { paid, ...data } of seedMembers()) {
+    const { id } = await payload.create({ collection: 'members', data: { accountStatus: 'none', ...data } });
+    for (const day of paid) await addPeriod(payload, id, day);
+  }
   await seedMessages(payload);
   console.log('Fictional data loaded.');
 }

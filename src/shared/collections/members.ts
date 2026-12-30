@@ -1,34 +1,85 @@
-import type { CollectionConfig } from 'payload';
-import { inArea } from '@/shared/access';
-import { memberStatus } from '@/shared/members/status';
+import type { CollectionBeforeChangeHook, CollectionConfig, Field } from 'payload';
+import { inArea, may, nobody } from '@/shared/access';
+import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
+import { ACCOUNT_LABELS, FEE_TYPES, GENDERS, optionsOf, STATUS_LABELS } from '@/shared/members/labels';
+import { storedDay } from '@/shared/members/periods';
+import { COUNTRIES, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
+import { dayInBelgium, memberStatus } from '@/shared/members/status';
 
 const day = { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' } } as const;
+/** Changed only by our own code, which checks the rules and writes the log. */
+const fixed = { access: { create: nobody, update: nobody } };
+const shown = { readOnly: true, position: 'sidebar' } as const;
+const row = (...fields: Field[]): Field => ({ type: 'row', fields });
+const inBelgium = (data: { country?: string | null }) => data.country === HOME_COUNTRY;
 
-// The smallest member record that can have every Member Status. FB-06 builds the real register.
+/** A province belongs to Belgium, a city to another country. The one that does not fit goes, so an old value cannot stay behind unseen. */
+const onePlace: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
+  const country = data.country === undefined ? originalDoc?.country : data.country;
+  if (!country) return { ...data, province: null };
+  return country === HOME_COUNTRY ? { ...data, city: null } : { ...data, province: null };
+};
+
+const access = inArea('members');
+
 export const Members: CollectionConfig = {
   slug: 'members',
   labels: { singular: 'Üye', plural: 'Üyeler' },
   admin: { group: 'Üyelik', hideAPIURL: true, useAsTitle: 'lastName', defaultColumns: ['memberNumber', 'firstName', 'lastName', 'status', 'validUntil'] },
-  ...inArea('members'),
+  ...access,
+  access: {
+    ...access.access,
+    // Someone with a number stays, so the number can never go to another person.
+    delete: async (args) => (await may('members', 'edit')(args)) && { memberNumber: { exists: false } },
+  },
+  hooks: { beforeChange: [onePlace] },
   fields: [
-    { name: 'firstName', label: 'Ad', type: 'text', required: true },
-    { name: 'lastName', label: 'Soyad', type: 'text', required: true },
-    { name: 'memberNumber', label: 'Üye numarası', type: 'number', unique: true, min: 1 },
-    { name: 'validUntil', label: 'Geçerlilik sonu', type: 'date', admin: day },
-    { name: 'deactivatedOn', label: 'Üyelikten çıkarılma tarihi', type: 'date', admin: day },
+    row({ name: 'firstName', label: 'Ad', type: 'text', required: true }, { name: 'lastName', label: 'Soyad', type: 'text', required: true }),
+    row(
+      { name: 'birthDate', label: 'Doğum tarihi', type: 'date', admin: day, hooks: { beforeChange: [({ value }) => value && storedDay(dayInBelgium(value))] } },
+      { name: 'gender', label: 'Cinsiyet', type: 'select', options: optionsOf(GENDERS) },
+    ),
+    row({ name: 'phone', label: 'Telefon', type: 'text', maxLength: 40 }, { name: 'email', label: 'E-posta', type: 'email' }),
+    row(
+      { name: 'country', label: 'Ülke', type: 'select', options: COUNTRIES },
+      { name: 'province', label: 'İl', type: 'select', options: optionsOf(PROVINCES), admin: { condition: inBelgium } },
+      { name: 'city', label: 'Şehir', type: 'text', maxLength: 100, admin: { condition: (data) => !!data.country && !inBelgium(data) } },
+    ),
+    { name: 'address', label: 'Adres', type: 'text', maxLength: 200 },
+    row(
+      { name: 'language', label: 'Dil', type: 'select', options: LANGUAGE_CODES.map((value) => ({ value, label: LANGUAGES_IN_TURKISH[value] })) },
+      { name: 'occupation', label: 'Meslek', type: 'text', maxLength: 100 },
+    ),
+    row(
+      { name: 'feeType', label: 'Aidat türü', type: 'select', required: true, defaultValue: 'standard', options: optionsOf(FEE_TYPES) },
+      { name: 'congressNumber', label: 'Kongre üyesi numarası', type: 'text', maxLength: 40, admin: { condition: (data) => !!data.congressMember } },
+    ),
+    { name: 'congressMember', label: 'Fenerbahçe SK kongre üyesi', type: 'checkbox', defaultValue: false },
+    { name: 'cardPrinted', label: 'Üye kartı basıldı', type: 'checkbox', defaultValue: false },
     {
-      name: 'status',
-      label: 'Durum',
-      type: 'select',
-      virtual: true,
-      admin: { readOnly: true },
-      options: [
-        { value: 'awaiting-payment', label: 'Ödeme bekliyor' },
-        { value: 'active', label: 'Aktif' },
-        { value: 'lapsed', label: 'Süresi doldu' },
-        { value: 'deactivated', label: 'Üyelikten çıkarıldı' },
-      ],
+      name: 'status', label: 'Durum', type: 'select', virtual: true, admin: shown, options: optionsOf(STATUS_LABELS),
       hooks: { afterRead: [({ siblingData }) => memberStatus(siblingData)] },
     },
+    { name: 'memberNumber', label: 'Üye numarası', type: 'number', unique: true, min: 1, admin: shown, ...fixed },
+    { name: 'validUntil', label: 'Geçerlilik sonu', type: 'date', admin: { ...day, ...shown }, ...fixed },
+    { name: 'deactivatedOn', label: 'Üyelikten çıkarılma tarihi', type: 'date', admin: { ...day, ...shown }, ...fixed },
+    { name: 'deactivationReason', label: 'Çıkarılma nedeni', type: 'textarea', admin: { ...shown, condition: (data) => !!data.deactivatedOn }, ...fixed },
+    { name: 'accountStatus', label: 'Hesap durumu', type: 'select', required: true, defaultValue: 'none', options: optionsOf(ACCOUNT_LABELS), admin: shown, ...fixed },
+    { name: 'accountActivatedAt', label: 'Hesap açılışı', type: 'date', admin: { ...day, ...shown }, ...fixed },
+    { name: 'lastSignInAt', label: 'Son giriş', type: 'date', admin: { ...day, ...shown }, ...fixed },
+  ],
+};
+
+/** One row per Membership Period. Made only by a confirmed payment, see `addPeriod`. */
+export const MembershipPeriods: CollectionConfig = {
+  slug: 'membership-periods',
+  labels: { singular: 'Üyelik dönemi', plural: 'Üyelik dönemleri' },
+  admin: { hidden: true },
+  custom: { area: 'members' },
+  access: { create: nobody, read: may('members', 'view'), update: nobody, delete: nobody },
+  fields: [
+    { name: 'member', label: 'Üye', type: 'relationship', relationTo: 'members', required: true, index: true },
+    { name: 'startsOn', label: 'Başlangıç', type: 'date', required: true },
+    { name: 'endsOn', label: 'Bitiş', type: 'date', required: true },
   ],
 };

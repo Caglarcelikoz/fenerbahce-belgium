@@ -3,6 +3,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { sql } from '@payloadcms/db-postgres';
 import { after } from 'next/server';
 import type { Payload, PayloadRequest } from 'payload';
+import { databaseOf } from '@/shared/database';
 import { type Language, MAIN } from '@/shared/languages/languages';
 import { deliver, type Mail, mailConnected, MailError } from '@/shared/mail';
 import { asHtml } from './layout';
@@ -39,8 +40,7 @@ export type Recipient = { name: string; email?: string | null; phone?: string | 
 export async function queueMessage<M extends MemberMessage>(payload: Payload, { message, cause, to, values, req }: { message: M; cause: string; to: Recipient; values: Values<M>; req?: PayloadRequest }) {
   const language = to.language ?? MAIN;
   const { subject, text } = await write(payload, message, language, values);
-  const change = await req?.transactionID;
-  const db = ((change && payload.db.sessions?.[change]?.db) || payload.db.drizzle) as typeof payload.db.drizzle;
+  const db = await databaseOf(payload, req);
   const { rows } = await db.execute(sql`
     INSERT INTO sent_messages (cause, message, language, name, email, phone, member_id, status, subject, text, attempts, next_attempt_at)
     VALUES (${`${message}:${cause}`}, ${message}, ${language}, ${to.name}, ${to.email || null}, ${to.phone || null}, ${to.member ?? null},

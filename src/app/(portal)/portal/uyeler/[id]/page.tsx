@@ -1,0 +1,118 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Badge } from '@/portal/badge';
+import { Form } from '@/portal/form';
+import { deactivateStep, reactivateStep } from '@/portal/members/actions';
+import { AccountBadge, StatusBadge } from '@/portal/members/badges';
+import { mayI, payloadClient, requireLevel } from '@/portal/session';
+import { Top } from '@/portal/top';
+import { LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
+import { dateText, FEE_TYPES, GENDERS, memberNumberText } from '@/shared/members/labels';
+import { countryName, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
+import { memberStatus } from '@/shared/members/status';
+
+// No name in the title of the tab: it stays behind in the history of the browser.
+export const metadata = { title: 'Üye' };
+
+const time = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Brussels' });
+
+function Facts({ facts }: { facts: [label: string, value: React.ReactNode][] }) {
+  return (
+    <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      {facts.map(([label, value]) => <div key={label}><dt className="text-sm text-muted">{label}</dt><dd className="font-semibold wrap-anywhere">{value || <span className="font-normal text-muted">Bilinmiyor</span>}</dd></div>)}
+    </dl>
+  );
+}
+
+export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
+  const me = await requireLevel('members', 'view');
+  const { id } = await params;
+  if (!/^\d{1,9}$/.test(id)) notFound();
+  const [payload, mayEdit, access] = [await payloadClient(), await mayI('members', 'edit'), { user: me, overrideAccess: false, depth: 0 } as const];
+  const [member, { docs: periods }] = await Promise.all([
+    payload.findByID({ collection: 'members', id: Number(id), disableErrors: true, ...access }),
+    payload.find({ collection: 'membership-periods', where: { member: { equals: Number(id) } }, sort: '-startsOn', pagination: false, ...access }),
+  ]);
+  if (!member) notFound();
+  const state = memberStatus(member);
+  const abroad = member.country && member.country !== HOME_COUNTRY;
+
+  return (
+    <>
+      <Top current="/uyeler" />
+      <main className="page">
+        <p className="links"><Link href="/uyeler">← Üyeler</Link></p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="wrap-anywhere">
+            <h1>{member.firstName} {member.lastName}</h1>
+            <p className="text-muted">{member.memberNumber ? memberNumberText(member.memberNumber) : member.feeType === 'child' ? 'Numara yok' : 'İlk ödeme onaylanınca numara alır'}</p>
+          </div>
+          <StatusBadge state={state} />
+        </div>
+        {member.deactivatedOn && <p className="card block"><b>{dateText(member.deactivatedOn)} tarihinde üyelikten çıkarıldı.</b> {member.deactivationReason}</p>}
+        <div className="grid items-start gap-4.5 md:grid-cols-2">
+          <section className="card">
+            <header className="flex flex-wrap items-center justify-between gap-2"><h2>Kişisel bilgiler</h2>{mayEdit && <a className="inline-flex min-h-11 items-center text-sm" href={`/cms/collections/members/${member.id}`}>Düzenle</a>}</header>
+            <Facts facts={[
+              ['Telefon', member.phone && <a href={`tel:${member.phone.replace(/[^\d+]/g, '')}`}>{member.phone}</a>],
+              ['E-posta', member.email && <a href={`mailto:${member.email}`}>{member.email}</a>],
+              ['Doğum tarihi', member.birthDate && dateText(member.birthDate)],
+              ['Cinsiyet', member.gender && GENDERS[member.gender]],
+              ['Ülke', member.country && countryName(member.country)],
+              abroad ? ['Şehir', member.city] : ['İl', member.province && PROVINCES[member.province]],
+              ['Adres', member.address],
+              ['Dil', member.language && LANGUAGES_IN_TURKISH[member.language]],
+              ['Meslek', member.occupation],
+            ]} />
+          </section>
+          <div className="grid gap-4.5">
+            <section className="card">
+              <h2>Üyelik</h2>
+              <Facts facts={[
+                ['Aidat türü', FEE_TYPES[member.feeType]],
+                ['Geçerlilik sonu', member.validUntil ? dateText(member.validUntil) : member.feeType === 'child' ? 'Aidattan muaf' : 'Henüz ödeme yok'],
+                ['Kongre üyesi', member.congressMember ? `Evet${member.congressNumber ? `, ${member.congressNumber}` : ''}` : 'Hayır'],
+                ['Üye kartı', <Badge key="card" tone={member.cardPrinted ? 'good' : 'wait'}>{member.cardPrinted ? 'Basıldı' : 'Basılmadı'}</Badge>],
+              ]} />
+              <div>
+                <h3 className="text-sm font-semibold">Dönemler</h3>
+                {periods.length === 0 ? <p className="text-sm text-muted">Henüz dönem yok.</p> : (
+                  <ul className="text-sm tabular-nums">{periods.map((period) => <li key={period.id} className="border-t border-line py-2 first:border-0">{dateText(period.startsOn)} – {dateText(period.endsOn)}</li>)}</ul>
+                )}
+              </div>
+            </section>
+            <section className="card">
+              <h2>Hesap</h2>
+              <Facts facts={[
+                ['Durum', <AccountBadge key="account" state={member.accountStatus} />],
+                ['Açılış', member.accountActivatedAt ? dateText(member.accountActivatedAt) : 'Henüz açılmadı'],
+                ['Son giriş', member.lastSignInAt ? time.format(new Date(member.lastSignInAt)) : 'Henüz giriş yapmadı'],
+              ]} />
+              <p className="text-sm text-muted">Hesabın üyelikle ilgisi yoktur: hesabı olmayan da tam üyedir.</p>
+            </section>
+          </div>
+        </div>
+        <p className="card text-sm text-muted">Ödemeler, etkinlikler, biletler, referanslar ve aile bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
+        {mayEdit && (
+          <section className="card">
+            {member.deactivatedOn ? (
+              <Form action={reactivateStep} button="Üyeliğe geri al" quiet>
+                <input type="hidden" name="id" value={member.id} />
+                <p className="text-sm text-muted">Durumu yeniden son dönemine göre belirlenir.</p>
+              </Form>
+            ) : (
+              <details>
+                <summary>Üyelikten çıkar</summary>
+                <div className="pt-2"><Form action={deactivateStep} button="Üyelikten çıkar">
+                  <input type="hidden" name="id" value={member.id} />
+                  <p className="text-sm text-muted">Bu, yönetimin bilinçli kararıdır. Hatırlatma almaz ve hesabına giremez. Numarası onda kalır. İstersen geri alabilirsin.</p>
+                  <label>Neden<textarea name="reason" className="min-h-24 w-full rounded-lg border-[1.5px] border-edge bg-white px-3 py-2 text-base/normal font-normal" maxLength={1000} required /></label>
+                </Form></div>
+              </details>
+            )}
+          </section>
+        )}
+      </main>
+    </>
+  );
+}

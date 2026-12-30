@@ -1,21 +1,14 @@
+import { Badge } from '@/portal/badge';
 import { Form } from '@/portal/form';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { blockStep, changeEmailStep, changeUserStep, inviteStep, resetPasswordStep } from '@/portal/system/actions';
 import { Top } from '@/portal/top';
+import { memberNumberText } from '@/shared/members/labels';
 import { ROLES } from '@/shared/roles/roles';
 
 export const metadata = { title: 'Kullanıcılar' };
 
 const roleOptions = Object.entries(ROLES).map(([value, label]) => <option key={value} value={value}>{label}</option>);
-
-const BADGE = {
-  good: 'bg-green-pale text-green',
-  wait: 'bg-[#FFF3BF] text-[#5C4700]',
-  stop: 'bg-red-pale text-red',
-};
-const Badge = ({ tone, children }: { tone: keyof typeof BADGE; children: string }) => (
-  <span className={`self-start rounded-md px-2.25 py-0.5 text-xs font-semibold ${BADGE[tone]}`}>{children}</span>
-);
 
 export default async function UsersPage() {
   const me = await requireLevel('system', 'view');
@@ -67,7 +60,7 @@ export default async function UsersPage() {
                           <select key={String(user.member)} name="member" defaultValue={String(user.member ?? '')}>
                             <option value="">Bağlı değil</option>
                             {members.map((member) => (
-                              <option key={member.id} value={member.id}>{member.lastName} {member.firstName}{member.memberNumber ? `, BFBD${member.memberNumber}` : ''}</option>
+                              <option key={member.id} value={member.id}>{member.lastName} {member.firstName}{member.memberNumber ? `, ${memberNumberText(member.memberNumber)}` : ''}</option>
                             ))}
                           </select>
                         </label>

@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     members: Member;
+    'membership-periods': MembershipPeriod;
     'board-users': BoardUser;
     'log-entries': LogEntry;
     'sent-messages': SentMessage;
@@ -81,6 +82,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     members: MembersSelect<false> | MembersSelect<true>;
+    'membership-periods': MembershipPeriodsSelect<false> | MembershipPeriodsSelect<true>;
     'board-users': BoardUsersSelect<false> | BoardUsersSelect<true>;
     'log-entries': LogEntriesSelect<false> | LogEntriesSelect<true>;
     'sent-messages': SentMessagesSelect<false> | SentMessagesSelect<true>;
@@ -148,10 +150,293 @@ export interface Member {
   id: number;
   firstName: string;
   lastName: string;
+  birthDate?: string | null;
+  gender?: ('female' | 'male' | 'other') | null;
+  phone?: string | null;
+  email?: string | null;
+  country?:
+    | (
+        | 'BE'
+        | 'UM'
+        | 'VI'
+        | 'AF'
+        | 'AX'
+        | 'DE'
+        | 'US'
+        | 'AS'
+        | 'AD'
+        | 'AO'
+        | 'AI'
+        | 'AQ'
+        | 'AG'
+        | 'AR'
+        | 'AL'
+        | 'AW'
+        | 'AU'
+        | 'AT'
+        | 'AZ'
+        | 'BS'
+        | 'BH'
+        | 'BD'
+        | 'BB'
+        | 'EH'
+        | 'BY'
+        | 'BZ'
+        | 'BJ'
+        | 'BM'
+        | 'AE'
+        | 'GB'
+        | 'BO'
+        | 'BA'
+        | 'BW'
+        | 'BV'
+        | 'BR'
+        | 'IO'
+        | 'VG'
+        | 'BN'
+        | 'BG'
+        | 'BF'
+        | 'BI'
+        | 'BT'
+        | 'CV'
+        | 'KY'
+        | 'GI'
+        | 'DZ'
+        | 'CX'
+        | 'DJ'
+        | 'CC'
+        | 'CK'
+        | 'CI'
+        | 'CW'
+        | 'TD'
+        | 'CZ'
+        | 'CN'
+        | 'HK'
+        | 'MO'
+        | 'DK'
+        | 'DO'
+        | 'DM'
+        | 'EC'
+        | 'GQ'
+        | 'SV'
+        | 'ID'
+        | 'ER'
+        | 'AM'
+        | 'EE'
+        | 'SZ'
+        | 'ET'
+        | 'FK'
+        | 'FO'
+        | 'MA'
+        | 'FJ'
+        | 'PH'
+        | 'PS'
+        | 'FI'
+        | 'FR'
+        | 'GF'
+        | 'TF'
+        | 'PF'
+        | 'GA'
+        | 'GM'
+        | 'GH'
+        | 'GN'
+        | 'GW'
+        | 'GD'
+        | 'GL'
+        | 'GP'
+        | 'GU'
+        | 'GT'
+        | 'GG'
+        | 'GY'
+        | 'ZA'
+        | 'GS'
+        | 'KR'
+        | 'SS'
+        | 'GE'
+        | 'HT'
+        | 'HM'
+        | 'HR'
+        | 'IN'
+        | 'NL'
+        | 'HN'
+        | 'IQ'
+        | 'IR'
+        | 'IE'
+        | 'ES'
+        | 'IL'
+        | 'SE'
+        | 'CH'
+        | 'IT'
+        | 'IS'
+        | 'JM'
+        | 'JP'
+        | 'JE'
+        | 'KH'
+        | 'CM'
+        | 'CA'
+        | 'ME'
+        | 'BQ'
+        | 'QA'
+        | 'KZ'
+        | 'KE'
+        | 'CY'
+        | 'KG'
+        | 'KI'
+        | 'CO'
+        | 'KM'
+        | 'CG'
+        | 'CD'
+        | 'XK'
+        | 'CR'
+        | 'KW'
+        | 'KP'
+        | 'MK'
+        | 'MP'
+        | 'CU'
+        | 'LA'
+        | 'LS'
+        | 'LV'
+        | 'LR'
+        | 'LY'
+        | 'LI'
+        | 'LT'
+        | 'LB'
+        | 'LU'
+        | 'HU'
+        | 'MG'
+        | 'MW'
+        | 'MV'
+        | 'MY'
+        | 'ML'
+        | 'MT'
+        | 'IM'
+        | 'MH'
+        | 'MQ'
+        | 'MU'
+        | 'YT'
+        | 'MX'
+        | 'EG'
+        | 'FM'
+        | 'MN'
+        | 'MD'
+        | 'MC'
+        | 'MS'
+        | 'MR'
+        | 'MZ'
+        | 'MM'
+        | 'NA'
+        | 'NR'
+        | 'NP'
+        | 'NE'
+        | 'NG'
+        | 'NI'
+        | 'NU'
+        | 'NF'
+        | 'NO'
+        | 'CF'
+        | 'UZ'
+        | 'PK'
+        | 'PW'
+        | 'PA'
+        | 'PG'
+        | 'PY'
+        | 'PE'
+        | 'PN'
+        | 'PL'
+        | 'PT'
+        | 'PR'
+        | 'RE'
+        | 'RO'
+        | 'RW'
+        | 'RU'
+        | 'BL'
+        | 'SH'
+        | 'KN'
+        | 'LC'
+        | 'MF'
+        | 'PM'
+        | 'VC'
+        | 'WS'
+        | 'SM'
+        | 'ST'
+        | 'SN'
+        | 'SC'
+        | 'RS'
+        | 'SL'
+        | 'SG'
+        | 'SX'
+        | 'SK'
+        | 'SI'
+        | 'SB'
+        | 'SO'
+        | 'LK'
+        | 'SD'
+        | 'SR'
+        | 'SY'
+        | 'SA'
+        | 'SJ'
+        | 'CL'
+        | 'TJ'
+        | 'TZ'
+        | 'TH'
+        | 'TW'
+        | 'TL'
+        | 'TG'
+        | 'TK'
+        | 'TO'
+        | 'TT'
+        | 'TN'
+        | 'TC'
+        | 'TV'
+        | 'TR'
+        | 'TM'
+        | 'UG'
+        | 'UA'
+        | 'OM'
+        | 'UY'
+        | 'JO'
+        | 'VU'
+        | 'VA'
+        | 'VE'
+        | 'VN'
+        | 'WF'
+        | 'YE'
+        | 'NC'
+        | 'NZ'
+        | 'GR'
+        | 'ZM'
+        | 'ZW'
+      )
+    | null;
+  province?: ('BE10' | 'BE21' | 'BE22' | 'BE23' | 'BE24' | 'BE25' | 'BE31' | 'BE32' | 'BE33' | 'BE34' | 'BE35') | null;
+  city?: string | null;
+  address?: string | null;
+  language?: ('tr' | 'nl' | 'fr' | 'en') | null;
+  occupation?: string | null;
+  feeType: 'standard' | 'women' | 'youth' | 'board' | 'business' | 'child';
+  congressNumber?: string | null;
+  congressMember?: boolean | null;
+  cardPrinted?: boolean | null;
+  status?: ('awaiting-payment' | 'active' | 'lapsed' | 'deactivated') | null;
   memberNumber?: number | null;
   validUntil?: string | null;
   deactivatedOn?: string | null;
-  status?: ('awaiting-payment' | 'active' | 'lapsed' | 'deactivated') | null;
+  deactivationReason?: string | null;
+  accountStatus: 'none' | 'code-issued' | 'waiting' | 'active';
+  accountActivatedAt?: string | null;
+  lastSignInAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membership-periods".
+ */
+export interface MembershipPeriod {
+  id: number;
+  member: number | Member;
+  startsOn: string;
+  endsOn: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -196,6 +481,9 @@ export interface LogEntry {
     | 'created'
     | 'changed'
     | 'deleted'
+    | 'member-deactivated'
+    | 'member-reactivated'
+    | 'exported'
     | 'invited'
     | 'user-changed'
     | 'blocked'
@@ -293,6 +581,10 @@ export interface PayloadLockedDocument {
         value: number | Member;
       } | null)
     | ({
+        relationTo: 'membership-periods';
+        value: number | MembershipPeriod;
+      } | null)
+    | ({
         relationTo: 'board-users';
         value: number | BoardUser;
       } | null)
@@ -361,10 +653,39 @@ export interface PayloadMigration {
 export interface MembersSelect<T extends boolean = true> {
   firstName?: T;
   lastName?: T;
+  birthDate?: T;
+  gender?: T;
+  phone?: T;
+  email?: T;
+  country?: T;
+  province?: T;
+  city?: T;
+  address?: T;
+  language?: T;
+  occupation?: T;
+  feeType?: T;
+  congressNumber?: T;
+  congressMember?: T;
+  cardPrinted?: T;
+  status?: T;
   memberNumber?: T;
   validUntil?: T;
   deactivatedOn?: T;
-  status?: T;
+  deactivationReason?: T;
+  accountStatus?: T;
+  accountActivatedAt?: T;
+  lastSignInAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membership-periods_select".
+ */
+export interface MembershipPeriodsSelect<T extends boolean = true> {
+  member?: T;
+  startsOn?: T;
+  endsOn?: T;
   updatedAt?: T;
   createdAt?: T;
 }
