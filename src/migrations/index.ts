@@ -1,9 +1,15 @@
 import * as migration_20261230_144929_members_and_board_users from './20261230_144929_members_and_board_users';
+import * as migration_20261230_153525_board_sign_in from './20261230_153525_board_sign_in';
 
 export const migrations = [
   {
     up: migration_20261230_144929_members_and_board_users.up,
     down: migration_20261230_144929_members_and_board_users.down,
-    name: '20261230_144929_members_and_board_users'
+    name: '20261230_144929_members_and_board_users',
+  },
+  {
+    up: migration_20261230_153525_board_sign_in.up,
+    down: migration_20261230_153525_board_sign_in.down,
+    name: '20261230_153525_board_sign_in'
   },
 ];

@@ -1,0 +1,52 @@
+'use client';
+
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
+import type { FormState } from './sign-in/actions';
+
+type Props = {
+  action: (state: FormState, form: FormData) => Promise<FormState>;
+  button: string;
+  quiet?: boolean;
+  /** Hide the fields once it worked, for a form that makes sense only once. */
+  once?: boolean;
+  /** What the person typed as email address stays there after a mistake. */
+  email?: { label: string; autoFocus?: boolean };
+  children?: React.ReactNode;
+  after?: React.ReactNode;
+};
+
+export function Form({ action, button, quiet, once, email, children, after }: Props) {
+  const [state, submit] = useActionState(action, {});
+  return (
+    <form action={submit}>
+      {!(once && state.done) && (
+        <>
+          {email && (
+            <label>
+              {email.label}
+              <input key={state.email} name="email" type="email" autoComplete="username" required defaultValue={state.email} autoFocus={email.autoFocus && !state.email} />
+            </label>
+          )}
+          {children}
+        </>
+      )}
+      <div role="status" aria-live="polite">
+        {state.error && <p className="error">{state.error}</p>}
+        {state.done && <p className="done">{state.done}</p>}
+      </div>
+      {!!state.codes?.length && (
+        <>
+          <p><b>Kurtarma kodların.</b> E-posta çalışmazsa kod yerine birini yaz. Her biri bir kez çalışır. Şimdi güvenli bir yere yaz: bir daha gösterilmez.</p>
+          <ul className="codes">{state.codes.map((code) => <li key={code}>{code}</li>)}</ul>
+        </>
+      )}
+      {once && state.done ? after : <Submit quiet={quiet}>{button}</Submit>}
+    </form>
+  );
+}
+
+function Submit({ quiet, children }: { quiet?: boolean; children: React.ReactNode }) {
+  const { pending } = useFormStatus();
+  return <button className={quiet ? 'quiet' : undefined} disabled={pending}>{pending ? 'Bekle…' : children}</button>;
+}

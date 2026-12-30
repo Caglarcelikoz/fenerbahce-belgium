@@ -15,6 +15,6 @@ export default defineConfig([
   refuse(['src/shared/**'], site, portal),
   globalIgnores([
     '.next/**', 'next-env.d.ts', 'docs/**', 'prototypes/**', 'playwright-report/**', 'test-results/**',
-    'src/migrations/**', 'src/payload-types.ts', 'src/app/(portal)/cms/importMap.js', // written by Payload
+    'src/migrations/**', 'src/payload-types.ts', 'src/app/(portal)/(cms)/cms/importMap.js', // written by Payload
   ]),
 ]);

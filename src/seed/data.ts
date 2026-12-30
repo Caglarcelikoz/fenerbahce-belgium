@@ -3,6 +3,8 @@
 /** Only works on a local database: the seed refuses to run anywhere else. */
 export const seedBoardUser = { name: 'Deneme Yönetici', email: 'yonetici@example.com', password: 'yalniz-bu-bilgisayar' };
 
+export const secondBoardUser = { name: 'Deneme Kurul', email: 'kurul@example.com', password: 'yalniz-bu-bilgisayar' };
+
 const daysFrom = (now: Date, days: number) => new Date(now.getTime() + days * 86_400_000).toISOString();
 
 export const seedMembers = (now = new Date()) => [

@@ -16,6 +16,7 @@
     "db:migration": "payload migrate:create",
     "db:seed": "payload run src/seed/run.ts",
     "db:reset": "payload migrate:fresh --force-accept-warning && pnpm db:seed",
+    "board-user": "payload run src/portal/sign-in/invite-first.ts",
     "generate": "payload generate:types && payload generate:importmap",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",

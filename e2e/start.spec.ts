@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { seedBoardUser } from '../src/seed/data';
-
-const portal = 'http://bestuur.localhost:3101';
+import { secondBoardUser } from '../src/seed/data';
+import { lastMail, portal } from './portal';
 
 test('a visitor sees the home page, and "not found" for a wrong address', async ({ page }) => {
   let script = 0;
@@ -21,21 +20,22 @@ test('a board user signs in on the portal and sees members in every status', asy
   const problems: string[] = [];
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
 
-  await page.goto(portal);
-  await expect(page).toHaveURL(`${portal}/cms/login`);
+  await page.goto(`${portal}/cms/collections/members`);
+  await expect(page).toHaveURL(/\/giris\?devam=/);
+  await page.getByLabel('E-posta').fill(secondBoardUser.email);
+  await page.getByLabel('Parola').fill('wrong');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('E-posta veya parola hatalı')).toBeVisible();
+  await expect(page.getByLabel('E-posta')).toHaveValue(secondBoardUser.email);
+
+  await page.getByLabel('Parola').fill(secondBoardUser.password);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kodu yaz');
+  await page.getByLabel('Kod').fill((await lastMail(secondBoardUser.email)).code);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${portal}/cms/collections/members`); // where they wanted to go
   expect(problems).toEqual([]);
 
-  await page.locator('#field-email').fill(seedBoardUser.email);
-  await page.locator('#field-password').fill('wrong');
-  await page.getByRole('button', { name: 'Giriş', exact: true }).click();
-  await expect(page.locator('.toast-error, [data-type="error"]').first()).toBeVisible();
-  await expect(page).toHaveURL(/login/);
-
-  await page.locator('#field-password').fill(seedBoardUser.password);
-  await page.getByRole('button', { name: 'Giriş', exact: true }).click();
-  await expect(page).toHaveURL(`${portal}/cms`);
-
-  await page.goto(`${portal}/cms/collections/members`);
   for (const status of ['Aktif', 'Ödeme bekliyor', 'Süresi doldu', 'Üyelikten çıkarıldı']) {
     await expect(page.locator('.cell-status', { hasText: status }).first()).toBeVisible();
   }

@@ -1,13 +1,13 @@
 // One app answers on two addresses. This file decides what each address may show.
 
 export type Host = 'site' | 'portal';
-export type Answer = 'serve' | 'portal-start' | 'not-found';
+export type Answer = 'serve' | 'portal-page' | 'portal-sign-in' | 'not-found';
 
-/** Everything that belongs to the portal. The site never serves these, the portal serves nothing else. */
-export const PORTAL_PATHS = ['/cms', '/api'];
+/** The folders of the portal in `src/app`. The site never serves them. */
+const PORTAL_FOLDERS = ['/portal', '/cms', '/api'];
 
-/** Needed by the pages of both addresses. */
-const SHARED_PATHS = ['/_next'];
+/** Payload's own sign-in screens. Ours replace them, because Payload has no second step. */
+const PAYLOAD_SIGN_IN = ['/cms/login', '/cms/forgot', '/cms/reset', '/cms/create-first-user'];
 
 const within = (path: string, bases: string[]) => bases.some((base) => path === base || path.startsWith(`${base}/`));
 
@@ -18,19 +18,20 @@ export function hostOf(header: string | null, urls: { site: string; portal: stri
   return null;
 }
 
-export function answerFor(host: Host | null, rawPath: string): Answer {
-  let path: string;
-  try {
-    // The same address can be written in several ways: /%63ms and //cms are /cms.
-    path = decodeURIComponent(rawPath).replace(/\/{2,}/g, '/').toLowerCase();
-  } catch {
-    return 'not-found';
+export function answerFor(host: Host | null, path: string): Answer {
+  if (host === 'site') {
+    try {
+      // The same address can be written in several ways: /%63ms and //cms are /cms.
+      const plain = decodeURIComponent(path).replace(/\/{2,}/g, '/').toLowerCase();
+      return within(plain, PORTAL_FOLDERS) ? 'not-found' : 'serve';
+    } catch {
+      return 'not-found';
+    }
   }
-
-  if (host === 'site') return within(path, PORTAL_PATHS) ? 'not-found' : 'serve';
   if (host === 'portal') {
-    if (path === '/') return 'portal-start';
-    return within(path, [...PORTAL_PATHS, ...SHARED_PATHS]) ? 'serve' : 'not-found';
+    if (within(path, PAYLOAD_SIGN_IN)) return 'portal-sign-in';
+    if (within(path, ['/cms', '/api', '/_next'])) return 'serve';
+    return 'portal-page'; // looked up in the portal folder, so a page of the site can never appear here
   }
   return 'not-found';
 }

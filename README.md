@@ -20,7 +20,7 @@ pnpm dev
 | Address | What |
 |---|---|
 | http://localhost:3100 | The site |
-| http://bestuur.localhost:3100 | The board portal. Sign in with the invented user in `src/seed/data.ts` |
+| http://bestuur.localhost:3100 | The board portal. Sign in with an invented user from `src/seed/data.ts`; the code appears in the terminal and in `.mail` |
 
 Browsers send every `.localhost` name to your own computer, so there is nothing to set up. If one does not, add `127.0.0.1 bestuur.localhost` to `/etc/hosts`.
 
@@ -29,6 +29,7 @@ Browsers send every `.localhost` name to your own computer, so there is nothing 
 | Command | What |
 |---|---|
 | `pnpm check` | Everything: lint, types, unit tests, browser tests on a real build, known vulnerabilities. Also runs on every push |
+| `pnpm board-user "Ad Soyad" adres@example.com` | Invites the first board user; later ones are invited from the portal |
 | `pnpm db:reset` | Empties the local database and loads the fictional data again |
 | `pnpm db:migration <name>` | Writes a database change after editing a collection. `pnpm dev` or `pnpm db:migrate` applies it |
 | `pnpm generate` | Updates the Payload types and import map |
@@ -42,7 +43,7 @@ Run `pnpm exec playwright install chromium` once before the first `pnpm check`. 
 | `src/site`, `src/app/(site)` | The public site |
 | `src/portal`, `src/app/(portal)` | The board portal, with the CMS on `/cms` and its API on `/api` |
 | `src/shared` | Rules and data both need. Lint refuses imports between site and portal |
-| `src/proxy.ts`, `src/shared/hosts.ts` | Which address serves what. A new top-level portal route goes in `PORTAL_PATHS`; a test fails if it is forgotten |
+| `src/proxy.ts`, `src/shared/hosts.ts` | Which address serves what. Portal pages live in `src/app/(portal)/portal` and appear without `/portal` in the address |
 | `src/seed` | Fictional data. Never real members |
 
 ## Rights

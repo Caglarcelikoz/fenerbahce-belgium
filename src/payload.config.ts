@@ -5,8 +5,10 @@ import { tr } from '@payloadcms/translations/languages/tr';
 import { buildConfig } from 'payload';
 import { BoardUsers } from '@/shared/collections/board-users';
 import { Members } from '@/shared/collections/members';
+import { LogEntries, RecoveryCodes, SignInCodes } from '@/shared/collections/sign-in';
 import { env } from '@/shared/env';
 import { isLocalDatabase } from '@/shared/local-database';
+import { localMail } from '@/shared/mail';
 
 const src = path.dirname(fileURLToPath(import.meta.url));
 
@@ -19,7 +21,9 @@ export default buildConfig({
   serverURL: env.portalUrl, // sign-in cookies are only accepted from pages of the portal
   secret: env.payloadSecret,
   routes: { admin: '/cms' },
-  collections: [Members, BoardUsers],
+  auth: { jwtOrder: ['cookie'] },
+  collections: [Members, BoardUsers, LogEntries, SignInCodes, RecoveryCodes],
+  email: localMail,
   db: postgresAdapter({
     pool: { connectionString: env.databaseUrl },
     push: false, // the database changes only through migrations, here and online
@@ -29,7 +33,7 @@ export default buildConfig({
     user: BoardUsers.slug,
     avatar: 'default', // the other choice asks an outside service
     meta: { titleSuffix: ' | BFBD Yönetim' },
-    importMap: { baseDir: src, importMapFile: path.join(src, 'app/(portal)/cms/importMap.js') },
+    importMap: { baseDir: src, importMapFile: path.join(src, 'app/(portal)/(cms)/cms/importMap.js') },
   },
   i18n: { supportedLanguages: { tr }, fallbackLanguage: 'tr' },
   graphQL: { disable: true },

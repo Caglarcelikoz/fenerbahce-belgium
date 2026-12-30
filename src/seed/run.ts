@@ -2,7 +2,7 @@ import config from '@payload-config';
 import { getPayload } from 'payload';
 import { env } from '@/shared/env';
 import { isLocalDatabase } from '@/shared/local-database';
-import { seedBoardUser, seedMembers } from './data';
+import { secondBoardUser, seedBoardUser, seedMembers } from './data';
 
 if (!isLocalDatabase(env.databaseUrl)) throw new Error('Seed data only goes into a database on this computer.');
 
@@ -12,7 +12,9 @@ const [users, members] = await Promise.all([payload.count({ collection: 'board-u
 if (users.totalDocs || members.totalDocs) {
   console.log('The database already has data. Start over with pnpm db:reset.');
 } else {
-  await payload.create({ collection: 'board-users', data: seedBoardUser });
+  for (const user of [seedBoardUser, secondBoardUser]) {
+    await payload.create({ collection: 'board-users', data: { ...user, passwordSetAt: new Date().toISOString() } });
+  }
   for (const data of seedMembers()) await payload.create({ collection: 'members', data });
   console.log('Fictional data loaded.');
 }

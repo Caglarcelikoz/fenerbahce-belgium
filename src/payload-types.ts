@@ -69,6 +69,9 @@ export interface Config {
   collections: {
     members: Member;
     'board-users': BoardUser;
+    'log-entries': LogEntry;
+    'sign-in-codes': SignInCode;
+    'recovery-codes': RecoveryCode;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +81,9 @@ export interface Config {
   collectionsSelect: {
     members: MembersSelect<false> | MembersSelect<true>;
     'board-users': BoardUsersSelect<false> | BoardUsersSelect<true>;
+    'log-entries': LogEntriesSelect<false> | LogEntriesSelect<true>;
+    'sign-in-codes': SignInCodesSelect<false> | SignInCodesSelect<true>;
+    'recovery-codes': RecoveryCodesSelect<false> | RecoveryCodesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -139,6 +145,7 @@ export interface Member {
 export interface BoardUser {
   id: number;
   name: string;
+  passwordSetAt?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -158,6 +165,45 @@ export interface BoardUser {
     | null;
   password?: string | null;
   collection: 'board-users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "log-entries".
+ */
+export interface LogEntry {
+  id: number;
+  action:
+    'invited' | 'password-reset' | 'password-set' | 'email-changed' | 'recovery-codes-made' | 'recovery-code-used';
+  by?: (number | null) | BoardUser;
+  about?: (number | null) | BoardUser;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sign-in-codes".
+ */
+export interface SignInCode {
+  id: number;
+  user: number | BoardUser;
+  browser: string;
+  code: string;
+  attempts: number;
+  expiresAt: string;
+  usedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recovery-codes".
+ */
+export interface RecoveryCode {
+  id: number;
+  user: number | BoardUser;
+  code: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -190,6 +236,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'board-users';
         value: number | BoardUser;
+      } | null)
+    | ({
+        relationTo: 'log-entries';
+        value: number | LogEntry;
+      } | null)
+    | ({
+        relationTo: 'sign-in-codes';
+        value: number | SignInCode;
+      } | null)
+    | ({
+        relationTo: 'recovery-codes';
+        value: number | RecoveryCode;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -253,6 +311,7 @@ export interface MembersSelect<T extends boolean = true> {
  */
 export interface BoardUsersSelect<T extends boolean = true> {
   name?: T;
+  passwordSetAt?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -270,6 +329,41 @@ export interface BoardUsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "log-entries_select".
+ */
+export interface LogEntriesSelect<T extends boolean = true> {
+  action?: T;
+  by?: T;
+  about?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sign-in-codes_select".
+ */
+export interface SignInCodesSelect<T extends boolean = true> {
+  user?: T;
+  browser?: T;
+  code?: T;
+  attempts?: T;
+  expiresAt?: T;
+  usedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recovery-codes_select".
+ */
+export interface RecoveryCodesSelect<T extends boolean = true> {
+  user?: T;
+  code?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

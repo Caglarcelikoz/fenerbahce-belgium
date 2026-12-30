@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import { expect, test } from '@playwright/test';
-import { seedBoardUser } from '../src/seed/data';
+import { mailCount, signIn } from './portal';
 
 const port = 3101;
 const hosts = { site: `localhost:${port}`, portal: `bestuur.localhost:${port}` };
@@ -26,7 +26,7 @@ function routes(group: '(site)' | '(portal)') {
 test('the site refuses every portal and API route', async () => {
   const paths = routes('(portal)');
   expect(paths).toEqual(expect.arrayContaining(['/cms/login', '/api/login']));
-  for (const path of [...paths, '/cms', '/api', '/api/members', '/api/board-users/login', '/api/board-users/first-register', '/api/graphql']) {
+  for (const path of [...paths, '/cms', '/api', '/api/members', '/api/board-users/login', '/api/board-users/first-register', '/api/graphql', '/giris', '/giris/kod', '/parola', '/kullanicilar']) {
     for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
       expect((await ask(hosts.site, path, { method })).status, `${method} ${path}`).toBe(404);
     }
@@ -42,16 +42,11 @@ test('the site refuses other spellings of portal routes', async () => {
   }
 });
 
-test('the site refuses the server functions of the portal, even with a portal session', async () => {
-  const login = await ask(hosts.portal, '/api/board-users/login', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email: seedBoardUser.email, password: seedBoardUser.password }),
-  });
-  const cookie = login.headers['set-cookie']![0].split(';')[0];
+test('the site refuses the server functions of the portal, even with a portal session', async ({ page }) => {
+  const cookie = `payload-token=${await signIn(page)}`;
 
   const manifest: { node: Record<string, { filename: string }> } = JSON.parse(readFileSync('.next/server/server-reference-manifest.json', 'utf8'));
-  const [id] = Object.entries(manifest.node).find(([, { filename }]) => filename === 'src/app/(portal)/layout.tsx')!;
+  const [id] = Object.entries(manifest.node).find(([, { filename }]) => filename === 'src/app/(portal)/(cms)/layout.tsx')!;
   const call = (host: string, path: string) => ask(host, path, {
     method: 'POST',
     headers: { cookie, origin: `http://${host}`, 'next-action': id, 'content-type': 'text/plain;charset=UTF-8' },
@@ -61,6 +56,21 @@ test('the site refuses the server functions of the portal, even with a portal se
   expect((await call(hosts.portal, '/cms')).text).toContain('memberNumber'); // the call itself is right
   for (const path of ['/', '/boyle-bir-sayfa-yok']) expect((await call(hosts.site, path)).text, path).not.toContain('memberNumber');
   expect((await call(hosts.site, '/cms')).status).toBe(404);
+
+  // Our own functions too: none of them does anything on the site.
+  const own = Object.entries(manifest.node).filter(([, { filename }]) => filename === 'src/portal/sign-in/actions.ts');
+  expect(own.length).toBeGreaterThan(5);
+  const before = mailCount();
+  for (const [action] of own) {
+    const { headers, text } = await ask(hosts.site, '/', {
+      method: 'POST',
+      headers: { cookie, origin: `http://${hosts.site}`, 'next-action': action, 'content-type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify([{}, {}]),
+    });
+    expect(headers['set-cookie']).toBeUndefined();
+    expect(text).not.toMatch(/"(error|done|codes)":/);
+  }
+  expect(mailCount()).toBe(before);
 });
 
 test('the portal refuses every page of the site', async () => {
@@ -69,7 +79,7 @@ test('the portal refuses every page of the site', async () => {
   for (const path of [...paths, '/haberler', '/logo.svg', '/robots.txt']) expect((await ask(hosts.portal, path)).status, path).toBe(404);
   const start = await ask(hosts.portal, '/');
   expect(start.status).toBe(307);
-  expect(start.headers.location).toBe(`http://${hosts.portal}/cms`);
+  expect(start.headers.location).toBe('/giris');
 });
 
 test('an unknown address shows nothing', async () => {
@@ -77,6 +87,6 @@ test('an unknown address shows nothing', async () => {
 });
 
 test('the portal gives no data without signing in and stays out of search engines', async () => {
-  for (const path of ['/api/members', '/api/board-users']) expect((await ask(hosts.portal, path)).status, path).toBe(403);
-  expect((await ask(hosts.portal, '/cms/login')).headers['x-robots-tag']).toContain('noindex');
+  for (const path of ['/api/members', '/api/board-users', '/api/sign-in-codes', '/api/recovery-codes', '/api/log-entries']) expect((await ask(hosts.portal, path)).status, path).toBe(403);
+  expect((await ask(hosts.portal, '/giris')).headers['x-robots-tag']).toContain('noindex');
 });
