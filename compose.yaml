@@ -1,0 +1,17 @@
+# Local database for development and tests. Fictional data only.
+name: fenerbahce-belgium
+services:
+  db:
+    image: postgres:18.7-alpine
+    ports: ['127.0.0.1:5434:5432'] # reachable from this computer only
+    environment:
+      POSTGRES_USER: fenerbahce
+      POSTGRES_PASSWORD: local
+      POSTGRES_DB: fenerbahce
+    volumes: ['db:/var/lib/postgresql']
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U fenerbahce
+      interval: 2s
+      retries: 30
+volumes:
+  db:

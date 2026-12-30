@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Scarves } from '@/coming-soon/scarves';
+import { Scarves } from '@/site/coming-soon/scarves';
 
 export default function ComingSoon() {
   return (

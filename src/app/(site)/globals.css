@@ -19,6 +19,9 @@ p { font-size: clamp(16px, 1.35vw, 19px); max-width: 44ch; }
 .instagram:hover svg { transform: rotate(-8deg) scale(1.08); }
 .instagram:hover span { text-decoration: underline; text-underline-offset: 4px; }
 
+main.missing { align-content: center; justify-items: start; grid-template-rows: none; gap: 18px; padding: var(--side); }
+.missing a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
+
 @media (max-width: 760px) {
   .text { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
   .more { gap: 12px; }

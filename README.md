@@ -1,11 +1,13 @@
 # fenerbahcebelgium.be
 
-Website of Belçika Fenerbahçeliler Derneği, the Belgian Fenerbahçe supporters' association. Next.js, TypeScript.
+Website and board portal of Belçika Fenerbahçeliler Derneği, the Belgian Fenerbahçe supporters' association. One Next.js app with Payload and Postgres, in TypeScript.
 
 - `main` is live. For now it holds the coming soon page; every other address redirects to the home page.
 - `development` is where the full site is built. It is not deployed.
 
 ## Run locally
+
+Needs Node.js 26, pnpm and a running Docker.
 
 ```bash
 nvm use
@@ -13,7 +15,35 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check` runs lint, types and a check for known vulnerabilities.
+`pnpm dev` starts Postgres in Docker, creates `.env.local`, updates the database, loads fictional data the first time and starts the app:
+
+| Address | What |
+|---|---|
+| http://localhost:3100 | The site |
+| http://bestuur.localhost:3100 | The board portal. Sign in with the invented user in `src/seed/data.ts` |
+
+Browsers send every `.localhost` name to your own computer, so there is nothing to set up. If one does not, add `127.0.0.1 bestuur.localhost` to `/etc/hosts`.
+
+## Commands
+
+| Command | What |
+|---|---|
+| `pnpm check` | Everything: lint, types, unit tests, browser tests on a real build, known vulnerabilities. Also runs on every push |
+| `pnpm db:reset` | Empties the local database and loads the fictional data again |
+| `pnpm db:migration <name>` | Writes a database change after editing a collection. `pnpm dev` or `pnpm db:migrate` applies it |
+| `pnpm generate` | Updates the Payload types and import map |
+
+Run `pnpm exec playwright install chromium` once before the first `pnpm check`. The browser tests use their own port and database, so `pnpm dev` can keep running.
+
+## Folders
+
+| Folder | What |
+|---|---|
+| `src/site`, `src/app/(site)` | The public site |
+| `src/portal`, `src/app/(portal)` | The board portal, with the CMS on `/cms` and its API on `/api` |
+| `src/shared` | Rules and data both need. Lint refuses imports between site and portal |
+| `src/proxy.ts`, `src/shared/hosts.ts` | Which address serves what. A new top-level portal route goes in `PORTAL_PATHS`; a test fails if it is forgotten |
+| `src/seed` | Fictional data. Never real members |
 
 ## Rights
 

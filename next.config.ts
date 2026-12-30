@@ -1,3 +1,4 @@
+import { withPayload } from '@payloadcms/next/withPayload';
 import type { NextConfig } from 'next';
 
 const dev = process.env.NODE_ENV === 'development';
@@ -22,6 +23,11 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Next.js must not write its own texts into our AGENTS.md.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  // The image resizer may only read pictures that are part of the build, never an address of the portal.
+  images: { localPatterns: [{ pathname: '/_next/static/media/**' }] },
   headers: async () => [
     { source: '/(.*)', headers: securityHeaders },
     // Search engines should only know the real domain.
@@ -29,4 +35,10 @@ const config: NextConfig = {
   ],
 };
 
-export default config;
+const { headers, ...rest } = withPayload(config);
+
+export default {
+  ...rest,
+  // Payload asks the browser for its colour scheme on every page, which costs visitors an extra round trip. Only the portal needs it.
+  headers: async () => (await headers!()).map((rule) => (rule.source === '/:path*' ? { ...rule, source: '/cms/:path*' } : rule)),
+} satisfies NextConfig;

@@ -7,24 +7,40 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "pnpm env:local && pnpm db:up && pnpm db:migrate && pnpm db:seed && next dev --port 3100",
     "build": "next build",
     "start": "next start",
+    "env:local": "test -f .env.local || cp .env.example .env.local",
+    "db:up": "docker compose up --detach --wait",
+    "db:migrate": "payload migrate",
+    "db:migration": "payload migrate:create",
+    "db:seed": "payload run src/seed/run.ts",
+    "db:reset": "payload migrate:fresh --force-accept-warning && pnpm db:seed",
+    "generate": "payload generate:types && payload generate:importmap",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "pnpm lint && pnpm typecheck && pnpm audit"
+    "test": "vitest run",
+    "test:browser": "pnpm db:up && playwright test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:browser && pnpm audit"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/translations": "3.97.0",
+    "graphql": "^16.16.0",
     "next": "16.5.3",
+    "payload": "3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

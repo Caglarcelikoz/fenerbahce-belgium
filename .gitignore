@@ -1,16 +1,28 @@
 .DS_Store
-.env
-.env*.local
+.env*
+!.env.example
+*.pem
+*.key
 node_modules/
 .next/
 next-env.d.ts
 *.tsbuildinfo
 .vercel/
+/test-results/
+/playwright-report/
 
-# Spreadsheets and exports: member data never belongs here
-*.xlsx
-*.xls
+# Member data never belongs here: spreadsheets, exports, database copies and uploads
+*.xls*
+*.ods
+*.numbers
 *.csv
+*.tsv
+*.dump
+*.sql
+*.sql.gz
+/media/
+/uploads/
+/backups/
 
 # Internal plans, decisions and prototypes: local only, never in the public repo
 /docs/

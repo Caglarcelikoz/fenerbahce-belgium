@@ -1,0 +1,9 @@
+# These packages work without their install scripts.
+allowBuilds:
+  esbuild: false
+
+# Fixed versions of indirect dependencies of Payload 3.97 with known vulnerabilities.
+# Remove a line once `pnpm audit` stays clean without it.
+overrides:
+  dompurify: ^3.5.0
+  '@esbuild-kit/core-utils>esbuild': ^0.25.12
