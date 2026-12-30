@@ -2,11 +2,11 @@ name: Check
 on: push
 permissions:
   contents: read
-concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   check:
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,3 +19,30 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
+
+  # Puts `development` on its own closed address, only after every check passed.
+  # Off until the repository variable RELEASE_DEVELOPMENT is "yes". The project is named here, so the coming soon page can never be hit.
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/development' && vars.RELEASE_DEVELOPMENT == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: release # never halfway through a database change
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Time to go back to in Neon, if the database change goes wrong
+        run: date --utc +%FT%TZ
+      - run: pnpm dlx vercel@69.11.1 deploy --prod --yes --project fenerbahce-belgium-preview --scope caglarcelikozs-projects
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - run: pnpm test:online
+        env:
+          ONLINE_URL: ${{ vars.ONLINE_URL }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}

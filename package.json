@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "pnpm env:local && pnpm db:up && pnpm db:migrate && pnpm db:seed && next dev --port 3100",
     "build": "next build",
+    "vercel-build": "payload migrate && payload run src/seed/first-content.ts && next build",
     "start": "next start",
     "env:local": "test -f .env.local || cp .env.example .env.local",
     "db:up": "docker compose up --detach --wait",
@@ -22,6 +23,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:browser": "pnpm db:up && playwright test",
+    "test:online": "playwright test --config playwright.online.config.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:browser && pnpm audit"
   },
   "dependencies": {

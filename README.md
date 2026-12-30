@@ -3,7 +3,7 @@
 Website and board portal of Belçika Fenerbahçeliler Derneği, the Belgian Fenerbahçe supporters' association. One Next.js app with Payload and Postgres, in TypeScript.
 
 - `main` is live. For now it holds the coming soon page; every other address redirects to the home page.
-- `development` is where the full site is built. It is not deployed.
+- `development` is where the full site is built. It has its own address behind a shared password, with invented data only.
 
 ## Run locally
 
@@ -35,6 +35,18 @@ Browsers send every `.localhost` name to your own computer, so there is nothing 
 | `pnpm generate` | Updates the Payload types and import map |
 
 Run `pnpm exec playwright install chromium` once before the first `pnpm check`. The browser tests use their own port and database, so `pnpm dev` can keep running.
+
+## Release
+
+A push to `development` runs every check. When all pass and the repository variable `RELEASE_DEVELOPMENT` is `yes`, GitHub puts it online in its own Vercel project, never in the one of `main`: first the database changes, then the first menus and texts if there are none, then the site, then `pnpm test:online` against the real address.
+
+| Where | Name | What |
+|---|---|---|
+| Vercel project | `DATABASE_URL`, `PAYLOAD_SECRET` | Secret. Never on your own computer |
+| Vercel project | `SITE_URL`, `PORTAL_URL` | The two addresses |
+| Vercel project, GitHub secret | `SITE_PASSWORD` | The shared password, at least 16 characters. Without it the site shows nothing online. `SITE_OPEN=yes` removes the gate at launch |
+| GitHub secret | `VERCEL_TOKEN` | Lets GitHub release |
+| GitHub variable | `ONLINE_URL` | The address of the site, for the test after a release |
 
 ## Folders
 

@@ -1,13 +1,16 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/shared/env';
-import { answerFor, hostOf } from '@/shared/hosts';
+import { GATE_COOKIE, GATE_PATH, gateFor, gatePage, ownAddress, same } from '@/shared/gate';
+import { answerFor, type Host, hostOf } from '@/shared/hosts';
 import { preferredLanguage } from '@/shared/languages/languages';
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = hostOf(request.headers.get('host'), { site: env.siteUrl, portal: env.portalUrl });
+  const refused = host && (await gate(request, host));
+  if (refused) return refused;
   const response = respond();
-  if (host !== 'site') response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (host !== 'site' || process.env.SITE_PASSWORD) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return response;
 
   function respond() {
@@ -39,6 +42,31 @@ export function proxy(request: NextRequest) {
         return new NextResponse('Sayfa bulunamadı', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
   }
+}
+
+/** The shared password before launch. Gives nothing back when the visitor may go on. */
+async function gate(request: NextRequest, host: Host) {
+  const settings = gateFor(process.env);
+  if (settings.state === 'open') return;
+  const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+  if (settings.state === 'locked') return new NextResponse('Kapalı', { status: 503, headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' } });
+  if (same(request.cookies.get(GATE_COOKIE)?.value, settings.pass)) return;
+
+  const { pathname, search } = request.nextUrl;
+  let next = pathname + search;
+  const sent = request.method === 'POST' && pathname === GATE_PATH;
+  if (sent) {
+    const base = host === 'portal' ? env.portalUrl : env.siteUrl;
+    const form = await request.formData().catch(() => new FormData());
+    const wanted = ownAddress(String(form.get('next') ?? ''), base);
+    if (same(String(form.get('password') ?? ''), settings.password)) {
+      const response = NextResponse.redirect(wanted, { status: 303, headers });
+      response.cookies.set(GATE_COOKIE, settings.pass, { httpOnly: true, secure: base.startsWith('https:'), sameSite: 'lax', path: '/', maxAge: 30 * 86_400 });
+      return response;
+    }
+    next = wanted.pathname + wanted.search;
+  }
+  return new NextResponse(gatePage({ next, wrong: sent }), { status: 401, headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
 // Everything except compiled scripts and styles, which hold no data and are used by both addresses.
