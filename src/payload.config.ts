@@ -26,7 +26,8 @@ export default buildConfig({
   globals,
   email: payloadMail,
   db: postgresAdapter({
-    pool: { connectionString: env.databaseUrl },
+    // Always check who is at the other end. `pg` reads "require" that way too, but warns that this will change.
+    pool: { connectionString: env.databaseUrl.replace('sslmode=require', 'sslmode=verify-full') },
     push: false, // the database changes only through migrations, here and online
     migrationDir: path.join(src, 'migrations'),
   }),
