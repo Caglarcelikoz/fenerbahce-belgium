@@ -4,8 +4,11 @@ import { GATE_COOKIE, GATE_PATH, gateFor, gatePage, ownAddress, same } from '@/s
 import { answerFor, type Host, hostOf } from '@/shared/hosts';
 import { preferredLanguage } from '@/shared/languages/languages';
 
+const HOURLY = '/api/hourly';
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === HOURLY && request.method === 'GET') return NextResponse.next(); // the host's scheduler, which knows no password; the route asks for its secret
   const host = hostOf(request.headers.get('host'), { site: env.siteUrl, portal: env.portalUrl });
   const refused = host && (await gate(request, host));
   if (refused) return refused;

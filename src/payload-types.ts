@@ -70,6 +70,7 @@ export interface Config {
     members: Member;
     'board-users': BoardUser;
     'log-entries': LogEntry;
+    'sent-messages': SentMessage;
     'sign-in-codes': SignInCode;
     'recovery-codes': RecoveryCode;
     'payload-kv': PayloadKv;
@@ -82,6 +83,7 @@ export interface Config {
     members: MembersSelect<false> | MembersSelect<true>;
     'board-users': BoardUsersSelect<false> | BoardUsersSelect<true>;
     'log-entries': LogEntriesSelect<false> | LogEntriesSelect<true>;
+    'sent-messages': SentMessagesSelect<false> | SentMessagesSelect<true>;
     'sign-in-codes': SignInCodesSelect<false> | SignInCodesSelect<true>;
     'recovery-codes': RecoveryCodesSelect<false> | RecoveryCodesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -99,6 +101,7 @@ export interface Config {
     'site-settings': SiteSetting;
     menus: Menu;
     'site-texts': SiteText;
+    messages: Message;
     'role-levels': RoleLevel;
   };
   globalsSelect: {
@@ -106,6 +109,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     menus: MenusSelect<false> | MenusSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
+    messages: MessagesSelect<false> | MessagesSelect<true>;
     'role-levels': RoleLevelsSelect<false> | RoleLevelsSelect<true>;
   };
   locale: 'tr' | 'nl' | 'fr' | 'en';
@@ -212,6 +216,29 @@ export interface LogEntry {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sent-messages".
+ */
+export interface SentMessage {
+  id: number;
+  cause: string;
+  message: string;
+  language: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  member?: (number | null) | Member;
+  status: 'waiting' | 'by-hand' | 'sent' | 'failed';
+  subject: string;
+  text?: string | null;
+  attempts: number;
+  nextAttemptAt?: string | null;
+  sentAt?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sign-in-codes".
  */
 export interface SignInCode {
@@ -271,6 +298,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'log-entries';
         value: number | LogEntry;
+      } | null)
+    | ({
+        relationTo: 'sent-messages';
+        value: number | SentMessage;
       } | null)
     | ({
         relationTo: 'sign-in-codes';
@@ -375,6 +406,28 @@ export interface LogEntriesSelect<T extends boolean = true> {
   collection?: T;
   record?: T;
   details?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sent-messages_select".
+ */
+export interface SentMessagesSelect<T extends boolean = true> {
+  cause?: T;
+  message?: T;
+  language?: T;
+  name?: T;
+  email?: T;
+  phone?: T;
+  member?: T;
+  status?: T;
+  subject?: T;
+  text?: T;
+  attempts?: T;
+  nextAttemptAt?: T;
+  sentAt?: T;
+  error?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -571,6 +624,55 @@ export interface SiteText {
   createdAt?: string | null;
 }
 /**
+ * Otomatik mesajların metinleri. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: number;
+  referenceRequestSubject?: string | null;
+  referenceRequestText?: string | null;
+  newReferenceSubject?: string | null;
+  newReferenceText?: string | null;
+  missingInformationSubject?: string | null;
+  missingInformationText?: string | null;
+  approvedSubject?: string | null;
+  approvedText?: string | null;
+  welcomeSubject?: string | null;
+  welcomeText?: string | null;
+  rejectedSubject?: string | null;
+  rejectedText?: string | null;
+  reminderSubject?: string | null;
+  reminderText?: string | null;
+  renewedSubject?: string | null;
+  renewedText?: string | null;
+  activationSubject?: string | null;
+  activationText?: string | null;
+  signInSubject?: string | null;
+  signInText?: string | null;
+  ticketGivenSubject?: string | null;
+  ticketGivenText?: string | null;
+  ticketReserveSubject?: string | null;
+  ticketReserveText?: string | null;
+  eventRegistrationSubject?: string | null;
+  eventRegistrationText?: string | null;
+  matchTimeChangedSubject?: string | null;
+  matchTimeChangedText?: string | null;
+  boardCodeSubject?: string | null;
+  boardCodeText?: string | null;
+  boardInvitationSubject?: string | null;
+  boardInvitationText?: string | null;
+  boardPasswordSubject?: string | null;
+  boardPasswordText?: string | null;
+  /**
+   * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
+   */
+  reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "role-levels".
  */
@@ -669,6 +771,50 @@ export interface SiteTextsSelect<T extends boolean = true> {
   notFoundTitle?: T;
   notFoundText?: T;
   home?: T;
+  reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages_select".
+ */
+export interface MessagesSelect<T extends boolean = true> {
+  referenceRequestSubject?: T;
+  referenceRequestText?: T;
+  newReferenceSubject?: T;
+  newReferenceText?: T;
+  missingInformationSubject?: T;
+  missingInformationText?: T;
+  approvedSubject?: T;
+  approvedText?: T;
+  welcomeSubject?: T;
+  welcomeText?: T;
+  rejectedSubject?: T;
+  rejectedText?: T;
+  reminderSubject?: T;
+  reminderText?: T;
+  renewedSubject?: T;
+  renewedText?: T;
+  activationSubject?: T;
+  activationText?: T;
+  signInSubject?: T;
+  signInText?: T;
+  ticketGivenSubject?: T;
+  ticketGivenText?: T;
+  ticketReserveSubject?: T;
+  ticketReserveText?: T;
+  eventRegistrationSubject?: T;
+  eventRegistrationText?: T;
+  matchTimeChangedSubject?: T;
+  matchTimeChangedText?: T;
+  boardCodeSubject?: T;
+  boardCodeText?: T;
+  boardInvitationSubject?: T;
+  boardInvitationText?: T;
+  boardPasswordSubject?: T;
+  boardPasswordText?: T;
   reviewed?: T;
   updatedAt?: T;
   createdAt?: T;

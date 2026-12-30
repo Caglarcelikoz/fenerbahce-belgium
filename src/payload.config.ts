@@ -7,7 +7,7 @@ import { collections, globals } from '@/shared/collections';
 import { env } from '@/shared/env';
 import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH, MAIN } from '@/shared/languages/languages';
 import { isLocalDatabase } from '@/shared/local-database';
-import { localMail } from '@/shared/mail';
+import { payloadMail } from '@/shared/mail';
 import { leftInEnglish } from '@/shared/payload-turkish';
 
 const src = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +24,7 @@ export default buildConfig({
   auth: { jwtOrder: ['cookie'] },
   collections,
   globals,
-  email: localMail,
+  email: payloadMail,
   db: postgresAdapter({
     pool: { connectionString: env.databaseUrl },
     push: false, // the database changes only through migrations, here and online

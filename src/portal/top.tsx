@@ -7,7 +7,7 @@ const SYSTEM = [['/sistem/kullanicilar', 'Kullanıcılar'], ['/sistem/roller', '
 const BAR = 'mx-auto flex max-w-250 flex-wrap items-center gap-x-5 gap-y-1 px-4';
 const NAV = 'flex flex-1 flex-wrap gap-x-4.5';
 const LINK = 'inline-flex min-h-11 items-center font-semibold no-underline aria-[current=page]:shadow-[inset_0_-4px_var(--color-yellow)]';
-type Page = '/' | '/hesabim' | (typeof SYSTEM)[number][0];
+type Page = '/' | '/mesajlar' | '/hesabim' | (typeof SYSTEM)[number][0];
 
 /** Shows only what this person can open. The pages check again for themselves. */
 export async function Top({ current }: { current: Page }) {
@@ -22,6 +22,7 @@ export async function Top({ current }: { current: Page }) {
           <Link className={LINK} href="/" aria-current={here(current === '/')}>Yönetim</Link>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
           {AREA_NAMES.some(sees) && <a className={LINK} href="/cms">İçerik</a>}
+          {sees('members') && <Link className={LINK} href="/mesajlar" aria-current={here(current === '/mesajlar')}>Mesajlar</Link>}
           {sees('system') && <Link className={LINK} href={SYSTEM[0][0]} aria-current={here(system)}>Sistem</Link>}
           <Link className={LINK} href="/hesabim" aria-current={here(current === '/hesabim')}>Hesabım</Link>
         </nav>

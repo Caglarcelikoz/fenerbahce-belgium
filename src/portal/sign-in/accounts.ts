@@ -1,6 +1,7 @@
 import { APIError, createLocalReq, type Payload, type TypedUser } from 'payload';
 import { log, type LogAction } from '@/shared/collections/log-entries';
 import { env } from '@/shared/env';
+import { sendToBoardUser } from '@/shared/messages/send';
 import type { Role } from '@/shared/roles/roles';
 import { fingerprint, newRecoveryCode, newToken, tidy } from './secrets';
 import { endAccess } from './store';
@@ -15,19 +16,13 @@ export const logUser = async (payload: Payload, action: LogAction, about: number
 /** For what someone does without being signed in. */
 const self = (payload: Payload, id: number) => payload.findByID({ collection: 'board-users', id, depth: 0 }).then((user) => ({ ...user, collection: 'board-users' as const }));
 
-async function sendLink(payload: Payload, email: string, { hours, subject, intro }: { hours: number; subject: string; intro: string }) {
+async function sendLink(payload: Payload, email: string, hours: number, message: 'boardInvitation' | 'boardPassword') {
   const token = await payload.forgotPassword({ collection: 'board-users', data: { email }, disableEmail: true, expiration: hours * HOUR });
   if (!token) return;
-  const valid = hours > 24 ? `${hours / 24} gün` : `${hours} saat`;
-  await payload.sendEmail({
-    to: email,
-    subject,
-    text: `${intro}\n\n${new URL(`/parola/${token}`, env.portalUrl)}\n\nBağlantı ${valid} geçerlidir ve bir kez kullanılabilir.`,
-  });
+  await sendToBoardUser(payload, message, email, { baglanti: String(new URL(`/parola/${token}`, env.portalUrl)), sure: hours > 24 ? `${hours / 24} gün` : `${hours} saat` });
 }
 
-const sendInvitation = (payload: Payload, email: string) =>
-  sendLink(payload, email, { hours: 7 * 24, subject: 'Yönetim paneline davet edildin', intro: 'Belçika Fenerbahçeliler Derneği yönetim paneline davet edildin. Parolanı buradan belirle:' });
+const sendInvitation = (payload: Payload, email: string) => sendLink(payload, email, 7 * 24, 'boardInvitation');
 
 export async function invite(payload: Payload, data: { name: string; email: string; role: Role }, by?: TypedUser) {
   const user = await payload.create({ collection: 'board-users', data: { ...data, password: newToken() } });
@@ -39,7 +34,7 @@ export async function invite(payload: Payload, data: { name: string; email: stri
 export async function forgotPassword(payload: Payload, email: string) {
   const { docs: [user] } = await payload.find({ collection: 'board-users', where: { email: { equals: email.toLowerCase() } }, limit: 1, depth: 0 });
   if (!user || user.blockedAt) return;
-  await sendLink(payload, email, { hours: 1, subject: 'Parolanı yenile', intro: 'Yeni parolanı buradan belirle. Bunu sen istemediysen bu mesajı yok say.' });
+  await sendLink(payload, email, 1, 'boardPassword');
 }
 
 /** Done by an administrator: the old password stops working at once. */
@@ -48,7 +43,7 @@ export async function resetPassword(payload: Payload, userId: number, by: TypedU
   await endAccess(payload, userId);
   await logUser(payload, 'password-reset', userId, by);
   if (user.blockedAt) return;
-  if (user.passwordSetAt) await sendLink(payload, user.email, { hours: 24, subject: 'Parolanı yenile', intro: 'Parolan bir yönetici tarafından sıfırlandı. Yeni parolanı buradan belirle:' });
+  if (user.passwordSetAt) await sendLink(payload, user.email, 24, 'boardPassword');
   else await sendInvitation(payload, user.email);
 }
 

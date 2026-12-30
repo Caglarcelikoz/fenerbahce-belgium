@@ -1,0 +1,210 @@
+import type { Language } from '@/shared/languages/languages';
+
+// Every automatic message. The board changes the words in the CMS; until then these apply.
+// Dutch, French and English are drafts until someone marks them as checked there.
+
+/** What can stand between braces, with an example for the preview. Never identity data or a birth date (A9). */
+export const PLACEHOLDERS = {
+  ad: { label: 'Kişinin adı', example: 'Deniz' },
+  aday: { label: 'Adayın adı', example: 'Işıl Deneme' },
+  baglanti: { label: 'Kişiye özel bağlantı', example: 'https://fenerbahcebelgium.be/tr/ornek' },
+  kod: { label: 'Kod', example: '190719' },
+  no: { label: 'Üye numarası', example: 'BFBD12' },
+  tutar: { label: 'Tutar', example: '50 €' },
+  tarih: { label: 'Tarih', example: '31.12.2027' },
+  sure: { label: 'Geçerlilik süresi', example: '1 saat' },
+  mac: { label: 'Maç', example: 'Fenerbahçe - Örnekspor' },
+  etkinlik: { label: 'Etkinlik', example: 'Yaz buluşması' },
+} as const;
+export type Placeholder = keyof typeof PLACEHOLDERS;
+
+type Words = { subject: string; text: string };
+type Definition = {
+  name: string;
+  when: string;
+  uses: readonly Placeholder[];
+  /** Without these the message is useless, so the text cannot be saved without them. */
+  needs: readonly Placeholder[];
+} & ({ words: Record<Language, Words> } | { board: Words });
+
+const words = (tr: [string, string], nl: [string, string], fr: [string, string], en: [string, string]) => {
+  const [a, b, c, d] = [tr, nl, fr, en].map(([subject, text]) => ({ subject, text }));
+  return { tr: a, nl: b, fr: c, en: d };
+};
+
+export const MESSAGES = {
+  referenceRequest: {
+    name: 'Referans isteği', when: 'Bir aday bu üyeyi referans gösterdiğinde', uses: ['ad', 'aday', 'baglanti'], needs: ['baglanti'],
+    words: words(
+      ['{aday} seni referans gösterdi', 'Merhaba {ad},\n\n{aday} üyelik başvurusunda seni referans gösterdi. Bu kişiyi tanıyor musun? Buradan yanıtla:\n{baglanti}'],
+      ['{aday} gaf jou op als referentie', 'Dag {ad},\n\n{aday} gaf jou op als referentie bij de aanvraag om lid te worden. Ken je deze persoon? Antwoord hier:\n{baglanti}'],
+      ['{aday} vous a cité comme référence', 'Bonjour {ad},\n\n{aday} vous a cité comme référence dans sa demande d’adhésion. Connaissez-vous cette personne ? Répondez ici :\n{baglanti}'],
+      ['{aday} named you as a reference', 'Hello {ad},\n\n{aday} named you as a reference when applying to join. Do you know this person? Answer here:\n{baglanti}'],
+    ),
+  },
+  newReference: {
+    name: 'Yeni referans gerekli', when: 'Adayın bir referansı bulunamadığında', uses: ['ad', 'baglanti'], needs: ['baglanti'],
+    words: words(
+      ['Yeni bir referans gerekli', 'Merhaba {ad},\n\nBir referansını bağlayamadık. Bağlantıyı aç ve başka bir üye yaz:\n{baglanti}'],
+      ['We hebben een andere referentie nodig', 'Dag {ad},\n\nWe konden een referentie niet koppelen. Open de link en geef een ander lid op:\n{baglanti}'],
+      ['Une autre référence est nécessaire', 'Bonjour {ad},\n\nNous n’avons pas pu retrouver l’une de vos références. Ouvrez le lien et indiquez un autre membre :\n{baglanti}'],
+      ['We need another reference', 'Hello {ad},\n\nWe could not find one of your references. Open the link and name another member:\n{baglanti}'],
+    ),
+  },
+  missingInformation: {
+    name: 'Eksik bilgi', when: 'Yönetim başvuruda eksik bilgi istediğinde', uses: ['ad', 'baglanti'], needs: ['baglanti'],
+    words: words(
+      ['Başvurunda eksik bilgi var', 'Merhaba {ad},\n\nBaşvurunda eksik bilgi var. Buradan tamamlayabilirsin:\n{baglanti}'],
+      ['Er ontbreekt nog iets in je aanvraag', 'Dag {ad},\n\nEr ontbreekt nog informatie in je aanvraag. Vul ze hier aan:\n{baglanti}'],
+      ['Votre demande est incomplète', 'Bonjour {ad},\n\nIl manque des informations dans votre demande. Complétez-la ici :\n{baglanti}'],
+      ['Something is missing in your application', 'Hello {ad},\n\nSome information is missing in your application. Complete it here:\n{baglanti}'],
+    ),
+  },
+  approved: {
+    name: 'Başvuru onaylandı, ödeme', when: 'Başvuru onaylandığında', uses: ['ad', 'tutar', 'kod', 'baglanti'], needs: ['tutar', 'kod'],
+    words: words(
+      ['Başvurun onaylandı', 'Merhaba {ad},\n\nBaşvurun onaylandı. Üyeliğin, {tutar} aidatı ödediğinde başlar.\n\nÖdeme açıklaması: {kod}\nÖdeme bilgileri: {baglanti}'],
+      ['Je aanvraag is goedgekeurd', 'Dag {ad},\n\nJe aanvraag is goedgekeurd. Je lidmaatschap start zodra je het lidgeld van {tutar} betaalt.\n\nMededeling: {kod}\nBetaalgegevens: {baglanti}'],
+      ['Votre demande est acceptée', 'Bonjour {ad},\n\nVotre demande est acceptée. Votre adhésion commence dès le paiement de la cotisation de {tutar}.\n\nCommunication : {kod}\nInformations de paiement : {baglanti}'],
+      ['Your application is approved', 'Hello {ad},\n\nYour application is approved. Your membership starts once you pay the fee of {tutar}.\n\nPayment reference: {kod}\nPayment details: {baglanti}'],
+    ),
+  },
+  welcome: {
+    name: 'Hoş geldin', when: 'İlk ödeme alındığında', uses: ['ad', 'no', 'baglanti'], needs: [],
+    words: words(
+      ['Hoş geldin {ad}!', 'Hoş geldin {ad}!\n\nÜye numaran {no}. Kartın hazır:\n{baglanti}'],
+      ['Welkom {ad}!', 'Welkom {ad}!\n\nJe lidnummer is {no}. Je kaart staat klaar:\n{baglanti}'],
+      ['Bienvenue {ad} !', 'Bienvenue {ad} !\n\nVotre numéro de membre est {no}. Votre carte est prête :\n{baglanti}'],
+      ['Welcome {ad}!', 'Welcome {ad}!\n\nYour member number is {no}. Your card is ready:\n{baglanti}'],
+    ),
+  },
+  rejected: {
+    name: 'Başvuru reddedildi', when: 'Başvuru kabul edilmediğinde', uses: ['ad'], needs: [],
+    words: words(
+      ['Başvurun hakkında', 'Merhaba {ad},\n\nBaşvurunu şu an kabul edemiyoruz. Soruların varsa yönetimle iletişime geçebilirsin.'],
+      ['Over je aanvraag', 'Dag {ad},\n\nWe kunnen je aanvraag nu niet aanvaarden. Heb je vragen, neem dan contact op met het bestuur.'],
+      ['À propos de votre demande', 'Bonjour {ad},\n\nNous ne pouvons pas accepter votre demande pour le moment. Pour toute question, contactez le comité.'],
+      ['About your application', 'Hello {ad},\n\nWe cannot accept your application at the moment. If you have questions, please contact the board.'],
+    ),
+  },
+  reminder: {
+    name: 'Üyelik hatırlatması', when: 'Üyelik bitmeden önce', uses: ['ad', 'tarih', 'tutar', 'baglanti'], needs: ['tarih'],
+    words: words(
+      ['Üyeliğin {tarih} tarihinde bitiyor', 'Merhaba {ad},\n\nÜyeliğin {tarih} tarihinde bitiyor. Yenilemek için aidat {tutar}:\n{baglanti}'],
+      ['Je lidmaatschap eindigt op {tarih}', 'Dag {ad},\n\nJe lidmaatschap eindigt op {tarih}. Verlengen kost {tutar}:\n{baglanti}'],
+      ['Votre adhésion se termine le {tarih}', 'Bonjour {ad},\n\nVotre adhésion se termine le {tarih}. Le renouvellement coûte {tutar} :\n{baglanti}'],
+      ['Your membership ends on {tarih}', 'Hello {ad},\n\nYour membership ends on {tarih}. Renewing costs {tutar}:\n{baglanti}'],
+    ),
+  },
+  renewed: {
+    name: 'Üyelik yenilendi', when: 'Yenileme ödemesi alındığında', uses: ['ad', 'tarih'], needs: [],
+    words: words(
+      ['Üyeliğin yenilendi', 'Teşekkürler {ad},\n\nÜyeliğin {tarih} tarihine kadar geçerli.'],
+      ['Je lidmaatschap is verlengd', 'Bedankt {ad},\n\nJe bent lid tot en met {tarih}.'],
+      ['Votre adhésion est renouvelée', 'Merci {ad},\n\nVotre adhésion est valable jusqu’au {tarih}.'],
+      ['Your membership is renewed', 'Thank you {ad},\n\nYour membership is valid until {tarih}.'],
+    ),
+  },
+  activation: {
+    name: 'Üye hesabını aç', when: 'Mevcut bir üye hesabını açacağında', uses: ['ad', 'baglanti'], needs: ['baglanti'],
+    words: words(
+      ['Üye hesabını aç', 'Merhaba {ad},\n\nBilgilerini kontrol ettik. Bağlantıyı aç ve hesabını tamamla:\n{baglanti}'],
+      ['Open je ledenaccount', 'Dag {ad},\n\nWe hebben je gegevens nagekeken. Open de link en maak je account af:\n{baglanti}'],
+      ['Ouvrez votre compte de membre', 'Bonjour {ad},\n\nNous avons vérifié vos données. Ouvrez le lien et complétez votre compte :\n{baglanti}'],
+      ['Open your member account', 'Hello {ad},\n\nWe checked your details. Open the link and complete your account:\n{baglanti}'],
+    ),
+  },
+  signIn: {
+    name: 'Üye girişi', when: 'Bir üye giriş yapmak istediğinde', uses: ['kod', 'baglanti'], needs: ['kod', 'baglanti'],
+    words: words(
+      ['Giriş kodun: {kod}', 'Giriş yapmak için bağlantıyı aç:\n{baglanti}\n\nYa da bu kodu yaz: {kod}\n\nBunu sen istemediysen bu mesajı yok say.'],
+      ['Je code om in te loggen: {kod}', 'Open de link om in te loggen:\n{baglanti}\n\nOf typ deze code: {kod}\n\nHeb je dit niet zelf gevraagd, negeer dit bericht dan.'],
+      ['Votre code de connexion : {kod}', 'Ouvrez le lien pour vous connecter :\n{baglanti}\n\nOu saisissez ce code : {kod}\n\nSi vous n’avez rien demandé, ignorez ce message.'],
+      ['Your sign-in code: {kod}', 'Open the link to sign in:\n{baglanti}\n\nOr type this code: {kod}\n\nIf you did not ask for this, ignore this message.'],
+    ),
+  },
+  ticketGiven: {
+    name: 'Bilet verildi', when: 'Üyeye bilet ayrıldığında', uses: ['ad', 'mac'], needs: ['mac'],
+    words: words(
+      ['{mac}: biletin ayrıldı', 'Harika haber {ad}!\n\n{mac} için biletin ayrıldı.'],
+      ['{mac}: je hebt een ticket', 'Goed nieuws {ad}!\n\nJe hebt een ticket voor {mac}.'],
+      ['{mac} : vous avez un billet', 'Bonne nouvelle {ad} !\n\nVous avez un billet pour {mac}.'],
+      ['{mac}: you have a ticket', 'Good news {ad}!\n\nYou have a ticket for {mac}.'],
+    ),
+  },
+  ticketReserve: {
+    name: 'Bilet: yedek liste', when: 'Üye yedek listeye kaldığında', uses: ['ad', 'mac'], needs: ['mac'],
+    words: words(
+      ['{mac}: yedek listedesin', 'Merhaba {ad},\n\n{mac} için bu kez yedek listedesin. Sıradaki dağıtımda bu dikkate alınır.'],
+      ['{mac}: je staat op de reservelijst', 'Dag {ad},\n\nVoor {mac} sta je deze keer op de reservelijst. Bij de volgende verdeling houden we daar rekening mee.'],
+      ['{mac} : vous êtes sur la liste de réserve', 'Bonjour {ad},\n\nPour {mac}, vous êtes cette fois sur la liste de réserve. Nous en tiendrons compte lors de la prochaine répartition.'],
+      ['{mac}: you are on the reserve list', 'Hello {ad},\n\nFor {mac} you are on the reserve list this time. We take that into account in the next round.'],
+    ),
+  },
+  eventRegistration: {
+    name: 'Etkinlik kaydı', when: 'Biri bir etkinliğe kaydolduğunda', uses: ['ad', 'etkinlik', 'tarih', 'baglanti'], needs: ['etkinlik'],
+    words: words(
+      ['{etkinlik}: yerin ayrıldı', 'Merhaba {ad},\n\n{etkinlik} için yerin ayrıldı. Tarih: {tarih}\n\nKapıda QR kodunu göster:\n{baglanti}'],
+      ['{etkinlik}: je plaats is gereserveerd', 'Dag {ad},\n\nJe plaats voor {etkinlik} is gereserveerd. Datum: {tarih}\n\nToon je QR-code aan de deur:\n{baglanti}'],
+      ['{etkinlik} : votre place est réservée', 'Bonjour {ad},\n\nVotre place pour {etkinlik} est réservée. Date : {tarih}\n\nMontrez votre code QR à l’entrée :\n{baglanti}'],
+      ['{etkinlik}: your place is reserved', 'Hello {ad},\n\nYour place for {etkinlik} is reserved. Date: {tarih}\n\nShow your QR code at the door:\n{baglanti}'],
+    ),
+  },
+  matchTimeChanged: {
+    name: 'Maç saati değişti', when: 'Kayıtlı olunan bir maçın saati değiştiğinde', uses: ['ad', 'mac', 'tarih'], needs: ['mac', 'tarih'],
+    words: words(
+      ['{mac}: saat değişti', 'Merhaba {ad},\n\n{mac} maçının yeni zamanı: {tarih}'],
+      ['{mac}: het uur is gewijzigd', 'Dag {ad},\n\nHet nieuwe tijdstip van {mac}: {tarih}'],
+      ['{mac} : l’heure a changé', 'Bonjour {ad},\n\nLe nouvel horaire de {mac} : {tarih}'],
+      ['{mac}: the time has changed', 'Hello {ad},\n\nThe new time of {mac}: {tarih}'],
+    ),
+  },
+  boardCode: {
+    name: 'Yönetim: giriş kodu', when: 'Bir yönetim kullanıcısı giriş yaparken', uses: ['kod'], needs: ['kod'],
+    board: { subject: 'Giriş kodun: {kod}', text: 'Yönetim paneline giriş kodun: {kod}\n\nKod 10 dakika geçerlidir. Giriş yapmaya çalışan sen değilsen parolanı değiştir.' },
+  },
+  boardInvitation: {
+    name: 'Yönetim: davet', when: 'Yeni bir yönetim kullanıcısı davet edildiğinde', uses: ['baglanti', 'sure'], needs: ['baglanti'],
+    board: { subject: 'Yönetim paneline davet edildin', text: 'Belçika Fenerbahçeliler Derneği yönetim paneline davet edildin. Parolanı buradan belirle:\n\n{baglanti}\n\nBağlantı {sure} geçerlidir ve bir kez kullanılabilir.' },
+  },
+  boardPassword: {
+    name: 'Yönetim: yeni parola', when: 'Parola unutulduğunda veya sıfırlandığında', uses: ['baglanti', 'sure'], needs: ['baglanti'],
+    board: { subject: 'Parolanı yenile', text: 'Yeni parolanı buradan belirle:\n\n{baglanti}\n\nBağlantı {sure} geçerlidir ve bir kez kullanılabilir. Bunu sen istemediysen bu mesajı yok say.' },
+  },
+} as const satisfies Record<string, Definition>;
+
+export type Message = keyof typeof MESSAGES;
+export const MESSAGE_KEYS = Object.keys(MESSAGES) as Message[];
+export const definition = (message: Message): Definition => MESSAGES[message];
+export const isMessage = (name: string): name is Message => Object.hasOwn(MESSAGES, name);
+/** The messages to Board Users are in Turkish only, like the portal. */
+export type BoardMessage = { [M in Message]: (typeof MESSAGES)[M] extends { board: Words } ? M : never }[Message];
+export type MemberMessage = Exclude<Message, BoardMessage>;
+export const MEMBER_MESSAGES = MESSAGE_KEYS.filter((key): key is MemberMessage => !('board' in MESSAGES[key]));
+
+export type Values<M extends Message> = Record<(typeof MESSAGES)[M]['uses'][number], string>;
+
+export const firstWords = (message: Message, language: Language): Words => {
+  const found = definition(message);
+  return 'board' in found ? found.board : found.words[language];
+};
+
+const BETWEEN_BRACES = /\{([^{}]*)\}/g;
+
+export const unknownIn = (message: Message, text: string) =>
+  [...text.matchAll(BETWEEN_BRACES)].filter(([, name]) => !definition(message).uses.some((known) => known === name)).map(([whole]) => whole);
+
+/** In one pass, so braces inside a value stay what they are. */
+export const fill = (text: string, values: Partial<Record<string, string>>) =>
+  text.replace(BETWEEN_BRACES, (whole, name: string) => (Object.hasOwn(values, name) ? values[name]! : whole));
+
+export const examples = (message: Message) => Object.fromEntries(definition(message).uses.map((name) => [name, PLACEHOLDERS[name].example]));
+
+/** For the CMS: true, or what is wrong. An empty field is fine, because then our first words come back. */
+export function checkWords(message: Message, part: keyof Words, text: unknown): true | string {
+  if (typeof text !== 'string' || !text.trim()) return true;
+  const unknown = unknownIn(message, text);
+  if (unknown.length) return `Bilinmeyen alan: ${unknown.join(', ')}. Kullanabileceklerin: ${definition(message).uses.map((name) => `{${name}}`).join(' ')}`;
+  const missing = part === 'text' ? definition(message).needs.filter((name) => !text.includes(`{${name}}`)) : [];
+  return missing.length ? `Bu mesaj ${missing.map((name) => `{${name}}`).join(' ve ')} olmadan işe yaramaz. Metne ekle.` : true;
+}

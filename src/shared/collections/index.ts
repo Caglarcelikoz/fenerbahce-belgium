@@ -3,11 +3,12 @@ import { may, nobody } from '@/shared/access';
 import { BoardUsers } from './board-users';
 import { LogEntries, logged } from './log-entries';
 import { Members } from './members';
+import { Messages, SentMessages } from './messages';
 import { siteGlobals } from './site';
 import { RecoveryCodes, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
-export const collections: CollectionConfig[] = [logged(Members), BoardUsers, LogEntries, SignInCodes, RecoveryCodes];
+export const collections: CollectionConfig[] = [logged(Members), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RecoveryCodes];
 
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {
@@ -19,4 +20,4 @@ const RoleLevels: GlobalConfig = {
   fields: [{ name: 'levels', type: 'json' }],
 };
 
-export const globals: GlobalConfig[] = [...siteGlobals, RoleLevels];
+export const globals: GlobalConfig[] = [...siteGlobals, Messages, RoleLevels];

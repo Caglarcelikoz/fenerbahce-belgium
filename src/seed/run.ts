@@ -3,6 +3,7 @@ import { getPayload } from 'payload';
 import { env } from '@/shared/env';
 import { isLocalDatabase } from '@/shared/local-database';
 import { secondBoardUser, seedBoardUser, seedEditor, seedMembers } from './data';
+import { seedMessages } from './messages';
 import { fillSite } from './site';
 
 if (!isLocalDatabase(env.databaseUrl)) throw new Error('Seed data only goes into a database on this computer.');
@@ -17,6 +18,7 @@ if (users.totalDocs || members.totalDocs) {
     await payload.create({ collection: 'board-users', data: { ...user, passwordSetAt: new Date().toISOString() } });
   }
   for (const data of seedMembers()) await payload.create({ collection: 'members', data });
+  await seedMessages(payload);
   console.log('Fictional data loaded.');
 }
 if (await fillSite(payload)) console.log('First menus and texts of the site loaded.');

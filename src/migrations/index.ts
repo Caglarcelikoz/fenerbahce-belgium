@@ -2,6 +2,7 @@ import * as migration_20261230_144929_members_and_board_users from './20261230_1
 import * as migration_20261230_153525_board_sign_in from './20261230_153525_board_sign_in';
 import * as migration_20261230_162903_roles_and_log from './20261230_162903_roles_and_log';
 import * as migration_20261230_164833_site_settings from './20261230_164833_site_settings';
+import * as migration_20261230_192800_messages from './20261230_192800_messages';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261230_164833_site_settings.up,
     down: migration_20261230_164833_site_settings.down,
-    name: '20261230_164833_site_settings'
+    name: '20261230_164833_site_settings',
+  },
+  {
+    up: migration_20261230_192800_messages.up,
+    down: migration_20261230_192800_messages.down,
+    name: '20261230_192800_messages'
   },
 ];

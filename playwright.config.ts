@@ -23,6 +23,7 @@ export default defineConfig({
       PORTAL_URL: `http://bestuur.localhost:${port}`,
       DATABASE_URL: 'postgres://fenerbahce:local@127.0.0.1:5434/fenerbahce_test',
       PAYLOAD_SECRET: 'only-for-tests',
+      CRON_SECRET: 'only-for-tests',
       LOCAL_MAIL_FILE: 'test.jsonl',
     },
   },

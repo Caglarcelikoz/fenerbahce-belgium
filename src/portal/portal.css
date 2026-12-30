@@ -34,6 +34,7 @@
   a { @apply underline underline-offset-3; }
   :focus-visible { outline: 3px solid #2F6BFF; outline-offset: 2px; }
   form { @apply grid gap-3.5; }
+  form > [role=status]:empty { @apply absolute; } /* no gap for an answer that is not there yet */
   label { @apply grid gap-1.25 text-sm font-semibold; }
   fieldset { @apply contents; }
   input, select { @apply min-h-12 w-full min-w-0 rounded-lg border-[1.5px] border-edge bg-white px-3 text-base/normal font-normal; }

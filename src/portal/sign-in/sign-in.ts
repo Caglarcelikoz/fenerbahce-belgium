@@ -1,6 +1,8 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { AuthenticationError, getFieldsToSign, jwtSign, LockedAuth, type Payload } from 'payload';
 import { SecondStepRequired, SESSION_SECONDS } from '@/shared/collections/board-users';
+import { MailError } from '@/shared/mail';
+import { sendToBoardUser } from '@/shared/messages/send';
 import { logUser } from './accounts';
 import { fingerprint, newCode, newToken, tidy } from './secrets';
 import { addSession, saveCode, takeAttempt, spendCode, spendRecoveryCode } from './store';
@@ -31,11 +33,12 @@ async function sendCode(payload: Payload, userId: number) {
   if (!(await saveCode(payload, { userId, browser: owner, code: fingerprint('code', `${owner}:${code}`) }))) {
     return { ok: false, reason: 'too-many' } as const;
   }
-  await payload.sendEmail({
-    to: email,
-    subject: `Giriş kodun: ${code}`,
-    text: `Yönetim paneline giriş kodun: ${code}\n\nKod 10 dakika geçerlidir. Giriş yapmaya çalışan sen değilsen parolanı değiştir.`,
-  });
+  try {
+    await sendToBoardUser(payload, 'boardCode', email, { kod: code });
+  } catch (error) {
+    if (error instanceof MailError) return { ok: false, reason: 'mail' } as const;
+    throw error;
+  }
   return { ok: true, browser } as const;
 }
 

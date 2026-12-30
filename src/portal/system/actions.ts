@@ -10,6 +10,7 @@ import { changeEmail, invite, logUser, resetPassword } from '@/portal/sign-in/ac
 import type { FormState } from '@/portal/sign-in/actions';
 import { block, endAccess, setRole } from '@/portal/sign-in/store';
 import { log } from '@/shared/collections/log-entries';
+import { MailError } from '@/shared/mail';
 import { AREA_NAMES, EDITABLE_ROLES, levelsFor, type Role, type RoleLevels, ROLES } from '@/shared/roles/roles';
 
 // Every function here can be called by anyone who knows its address, so each one checks for itself.
@@ -41,6 +42,10 @@ export async function inviteStep(_: FormState, form: FormData): Promise<FormStat
   try {
     await invite(await payloadClient(), { name, email, role }, me);
   } catch (error) {
+    if (error instanceof MailError) {
+      refresh();
+      return { error: `${name} eklendi ama davet gönderilemedi. Aşağıdan yeniden gönder.` };
+    }
     return taken(error, 'Bu e-posta adresi geçersiz veya zaten kullanılıyor.');
   }
   refresh();
@@ -91,7 +96,12 @@ export async function resetPasswordStep(_: FormState, form: FormData): Promise<F
   const me = await administrator();
   const user = await findUser(form);
   if (!user) return { error: 'Kullanıcı bulunamadı.' };
-  await resetPassword(await payloadClient(), user.id, me);
+  try {
+    await resetPassword(await payloadClient(), user.id, me);
+  } catch (error) {
+    if (error instanceof MailError) return { error: 'Oturumları kapatıldı ama bağlantı gönderilemedi. Tekrar dene.' };
+    throw error;
+  }
   if (user.id === me.id) redirect('/giris');
   refresh();
   return { done: 'Oturumları kapatıldı ve yeni bir bağlantı gönderildi.' };

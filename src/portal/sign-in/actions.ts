@@ -33,6 +33,7 @@ export async function passwordStep(_: FormState, form: FormData): Promise<FormSt
       error: {
         blocked: 'Hesabın kapatıldı. Bir yöneticiye sor.',
         'too-many': 'Bugün çok fazla kod istendi. Yarın tekrar dene veya bir yöneticiye sor.',
+        mail: 'Kod şu an gönderilemedi. Biraz sonra tekrar dene.',
         wrong: 'E-posta veya parola hatalı. Beş yanlış denemeden sonra hesap 15 dakika kapanır.',
       }[result.reason],
     };

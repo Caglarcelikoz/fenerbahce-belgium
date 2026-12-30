@@ -45,6 +45,9 @@ A push to `development` runs every check. When all pass and the repository varia
 | Vercel project | `DATABASE_URL`, `PAYLOAD_SECRET` | Secret. Never on your own computer |
 | Vercel project | `SITE_URL`, `PORTAL_URL` | The two addresses |
 | Vercel project, GitHub secret | `SITE_PASSWORD` | The shared password, at least 16 characters. Without it the site shows nothing online. `SITE_OPEN=yes` removes the gate at launch |
+| Vercel project | `RESEND_API_KEY` | Secret, for sending only. Without it messages wait, and nobody can sign in to the portal |
+| Vercel project | `CRON_SECRET` | Secret, at least 16 characters. Vercel sends it with the hourly call that sends what could not be sent before |
+| Vercel project | `MAIL_OPEN` | `yes` at launch. Until then only Board Users get mail, because the members are invented |
 | GitHub secret | `VERCEL_TOKEN` | Lets GitHub release |
 | GitHub variable | `ONLINE_URL` | The address of the site, for the test after a release |
 
@@ -56,6 +59,7 @@ A push to `development` runs every check. When all pass and the repository varia
 | `src/portal`, `src/app/(portal)` | The board portal, with the CMS on `/cms` and its API on `/api` |
 | `src/shared` | Rules and data both need. Lint refuses imports between site and portal |
 | `src/shared/roles`, `src/shared/access.ts` | Who may do what. A new collection uses `inArea(...)` |
+| `src/shared/messages` | Every automatic message: first words, `queueMessage` to a person, `sendToBoardUser` for a code or link someone waits for |
 | `src/shared/languages`, `src/shared/site-settings` | The four languages, and the fixed texts, colours and links the board manages in the CMS |
 | `src/proxy.ts`, `src/shared/hosts.ts` | Which address serves what. Portal pages live in `src/app/(portal)/portal` and appear without `/portal` in the address |
 | `src/seed` | Fictional data. Never real members |
