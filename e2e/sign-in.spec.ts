@@ -135,7 +135,7 @@ test('an invited person chooses a password and gets recovery codes once', async 
   await theirs.goto(user.link);
   await choosePassword(theirs, user.link, user.password);
   await expect(theirs.getByText('Parolan kaydedildi.')).toBeVisible();
-  const codes = await theirs.locator('.codes li').allTextContents();
+  const codes = await theirs.locator('main li').allTextContents();
   expect(codes).toHaveLength(8);
   expect(await sessionCookie(theirs)).toBeUndefined();
   expect(await isSignedIn(theirs)).toBe(false);
@@ -180,7 +180,7 @@ test('a forgotten password is renewed by email and ends every session', async ({
 
   await choosePassword(visitor, link, 'yepyeni-parola-1907');
   await expect(visitor.getByText('Parolan kaydedildi.')).toBeVisible();
-  expect(await visitor.locator('.codes').count()).toBe(0);
+  expect(await visitor.locator('main li').count()).toBe(0);
   expect(await isSignedIn(visitor)).toBe(false);
   expect(await isSignedIn(theirs)).toBe(false);
   await signIn(visitor, { ...user, password: 'yepyeni-parola-1907' });
@@ -230,7 +230,7 @@ test('five wrong passwords close the account for a while, without telling who ha
     await page.getByLabel('E-posta').fill(email);
     await page.getByLabel('Parola').fill(password);
     await page.getByRole('button', { name: 'Devam et' }).click();
-    return page.locator('.error').textContent();
+    return page.locator('[role=status] p').textContent();
   };
   const unknown = await attempt('niemand@example.com', 'x');
   for (let i = 0; i < 5; i++) expect(await attempt(secondBoardUser.email, `wrong ${i}`)).toBe(unknown);

@@ -14,12 +14,12 @@ export default async function AccountPage() {
       <main className="page">
         <h1>Hesabım</h1>
         <section className="card">
-          <div><b>{user.name}</b><br /><span className="muted mail">{user.email} · {ROLES[user.role]}</span></div>
-          <p className="muted">Adını, e-postanı veya rolünü bir yönetici değiştirebilir.</p>
+          <div><b>{user.name}</b><br /><span className="text-sm wrap-anywhere text-muted">{user.email} · {ROLES[user.role]}</span></div>
+          <p className="text-sm text-muted">Adını, e-postanı veya rolünü bir yönetici değiştirebilir.</p>
         </section>
         <section className="card">
           <h2>Kurtarma kodları</h2>
-          <p className="muted">E-posta çalışmadığında giriş yapmak için. Yeni kodlar eskilerin yerine geçer.</p>
+          <p className="text-sm text-muted">E-posta çalışmadığında giriş yapmak için. Yeni kodlar eskilerin yerine geçer.</p>
           <Form action={recoveryCodesStep} button="Yeni kurtarma kodları" quiet />
         </section>
       </main>

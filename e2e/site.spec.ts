@@ -43,14 +43,14 @@ test('the menu on a phone opens, closes with Escape and works without script', a
     const context = await browser.newContext({ ...phone, javaScriptEnabled });
     const page = await context.newPage();
     await page.goto('/nl');
-    const news = page.locator('.mobile').getByRole('link', { name: 'Nieuws' });
+    const news = page.locator('details').getByRole('link', { name: 'Nieuws' });
     await expect(news).toBeHidden();
-    await page.locator('.mobile summary').click();
+    await page.locator('summary').click();
     await expect(news).toBeVisible();
     if (javaScriptEnabled) {
       await page.keyboard.press('Escape');
       await expect(news).toBeHidden();
-      await expect(page.locator('.mobile summary')).toBeFocused();
+      await expect(page.locator('summary')).toBeFocused();
       await page.keyboard.press('Enter');
     }
     await news.click();
@@ -95,17 +95,17 @@ test('the board changes menu, texts and announcement in the CMS, and the site fo
   await save(page, 'menus?locale=nl', { header: [second, { ...first, label: 'Over ons' }, ...rest.map((row: object, i: number) => ({ ...row, visible: i > 0 }))] });
   await save(page, 'site-texts?locale=nl', { join: 'Doe mee' });
   await page.goto('/nl');
-  await expect(page.locator('.menu a')).toHaveText(['Nieuws', 'Over ons', 'Activiteiten', 'Galerij', 'Voordelen']);
-  await expect(page.locator('.join')).toHaveText('Doe mee');
+  await expect(page.locator('header nav').first().getByRole('link')).toHaveText(['Nieuws', 'Over ons', 'Activiteiten', 'Galerij', 'Voordelen']);
+  await expect(page.locator('header a[href$="/uye-ol"]')).toHaveText('Doe mee');
   await page.goto('/tr');
-  await expect(page.locator('.menu a').first()).toHaveText('Haberler'); // the other languages keep their own words
-  await expect(page.locator('.join')).toHaveText('Üye ol');
+  await expect(page.locator('header nav').first().getByRole('link').first()).toHaveText('Haberler'); // the other languages keep their own words
+  await expect(page.locator('header a[href$="/uye-ol"]')).toHaveText('Üye ol');
 
   // An emptied text gives the first one back.
   await save(page, 'site-texts?locale=nl', { join: '' });
   await save(page, 'menus?locale=nl', { header: menus.header });
   await page.goto('/nl');
-  await expect(page.locator('.join')).toHaveText('Word lid');
+  await expect(page.locator('header a[href$="/uye-ol"]')).toHaveText('Word lid');
 
   // The announcement, on the screen itself.
   await page.goto(`${portal}/cms/globals/site-settings?locale=tr`);
@@ -114,16 +114,16 @@ test('the board changes menu, texts and announcement in the CMS, and the site fo
   await page.getByRole('button', { name: 'Kaydet' }).click();
   await expect(page.getByText('Başarıyla güncellendi.')).toBeVisible();
   await page.goto('/en');
-  await expect(page.locator('.bar')).toHaveText('Örnek duyuru: üye kartları lokalde dağıtılıyor');
-  await expect(page.locator('.bar')).toHaveAttribute('lang', 'tr');
-  await expect(page.locator('.bar')).toHaveAttribute('href', '/en/etkinlikler');
+  const bar = page.getByText('Örnek duyuru: üye kartları lokalde dağıtılıyor');
+  await expect(bar).toHaveAttribute('lang', 'tr');
+  await expect(bar).toHaveAttribute('href', '/en/etkinlikler');
   await save(page, 'site-settings?locale=tr', { bar: { visible: false } });
   await page.goto('/en');
-  await expect(page.locator('.bar')).toHaveCount(0);
+  await expect(bar).toHaveCount(0);
 
   await page.goto(`${portal}/sistem/kayitlar`);
-  await expect(page.locator('.log li', { hasText: 'Dernek ve görünüm' }).first()).toContainText('Duyuru çubuğu');
-  await expect(page.locator('.log li', { hasText: 'Menüler' }).first()).toContainText('Üst menü');
+  await expect(page.locator('main li', { hasText: 'Dernek ve görünüm' }).first()).toContainText('Duyuru çubuğu');
+  await expect(page.locator('main li', { hasText: 'Menüler' }).first()).toContainText('Üst menü');
 });
 
 test('a pair of colours that is hard to read gives a warning, and a wrong link or colour is refused', async ({ page }) => {
@@ -138,7 +138,7 @@ test('a pair of colours that is hard to read gives a warning, and a wrong link o
   await page.getByRole('button', { name: 'Kaydet' }).click();
   await expect(page.getByText('Başarıyla güncellendi.')).toBeVisible();
   await page.goto('/tr');
-  await expect(page.locator('.header')).toHaveCSS('background-color', 'rgb(11, 30, 75)');
+  await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(11, 30, 75)');
   await save(page, 'site-settings?locale=tr', { navy: '#07132F' });
 
   for (const wrong of [{ navy: 'red' }, { navy: '#FFF;}' }, { bar: { link: 'javascript:alert(1)' } }, { socials: [{ label: 'x', url: 'http://example.com' }] }]) {

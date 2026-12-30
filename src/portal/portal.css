@@ -1,0 +1,53 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../app/(portal)/portal";
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-navy: #07132F;
+  --color-yellow: #FFD400;
+  --color-back: #EEF1F7;
+  --color-line: #C9CFDD;
+  --color-edge: #7E879B;
+  --color-muted: #4B556B;
+  --color-red: #A81420;
+  --color-red-pale: #FCE9EA;
+  --color-green: #17603A;
+  --color-green-pale: #E3F4EA;
+  --text-*: initial;
+  --text-xs: .875rem;
+  --text-sm: .9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.625rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Every form in the portal looks the same without a class. */
+@layer base {
+  h1 { @apply text-xl/[1.2] font-bold; }
+  h2 { @apply text-lg font-bold; }
+  a { @apply underline underline-offset-3; }
+  :focus-visible { outline: 3px solid #2F6BFF; outline-offset: 2px; }
+  form { @apply grid gap-3.5; }
+  label { @apply grid gap-1.25 text-sm font-semibold; }
+  fieldset { @apply contents; }
+  input, select { @apply min-h-12 w-full min-w-0 rounded-lg border-[1.5px] border-edge bg-white px-3 text-base/normal font-normal; }
+  select { @apply pr-1.5; }
+  :disabled:is(input, select), fieldset:disabled :is(input, select) { @apply cursor-not-allowed bg-[#E8EBF2] text-muted; }
+  button, .button { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg bg-navy px-4.5 text-base/normal font-[650] text-white no-underline; }
+  button:disabled { @apply cursor-progress opacity-60; }
+  summary { @apply flex min-h-11 cursor-pointer items-center text-sm font-semibold underline underline-offset-3; }
+}
+
+@layer components {
+  .page { @apply mx-auto grid max-w-250 grid-cols-1 gap-4.5 px-4 py-6; }
+  .card { @apply grid w-full gap-4 rounded-[14px] bg-white px-6 py-6.5; }
+  .fields { @apply grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-3.5; }
+  .links { @apply flex flex-wrap gap-x-4.5 gap-y-1 text-sm; }
+  .links a { @apply inline-flex min-h-11 items-center; }
+}

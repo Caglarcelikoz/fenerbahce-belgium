@@ -10,10 +10,10 @@ export default async function CodePage({ searchParams }: { searchParams: Promise
   return (
     <Door title="Kodu yaz" intro="E-postana 6 haneli bir kod gönderdik. Kod 10 dakika geçerlidir.">
       <Form action={codeStep} button="Giriş yap">
-        <label>Kod<input className="code" name="code" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} maxLength={20} required autoFocus /></label>
+        <label>Kod<input className="text-center text-xl tracking-[.16em] tabular-nums" name="code" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} maxLength={20} required autoFocus /></label>
         {typeof devam === 'string' && <input type="hidden" name="devam" value={devam} />}
       </Form>
-      <p className="muted">E-posta gelmedi mi? Spam klasörüne bak veya kurtarma kodlarından birini yaz.</p>
+      <p className="text-sm text-muted">E-posta gelmedi mi? Spam klasörüne bak veya kurtarma kodlarından birini yaz.</p>
       <p className="links"><Link href="/giris">Baştan başla</Link></p>
     </Door>
   );

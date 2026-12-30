@@ -158,7 +158,7 @@ test('an administrator changes levels, which count at once and are logged', asyn
   expect(await status(editor, '/members')).toBe(200);
 
   await page.goto(`${portal}/sistem/kayitlar`);
-  await expect(page.locator('.log li').first()).toContainText('İçerik editörü, Üyeler ve başvurular: Yok → Görür');
+  await expect(page.locator('main li').first()).toContainText('İçerik editörü, Üyeler ve başvurular: Yok → Görür');
 });
 
 const open = async (page: Page, email: string) => {
@@ -204,7 +204,7 @@ test('blocking works at once, everywhere, until it is undone', async ({ page, br
   const card = await open(page, secondBoardUser.email);
   await card.getByRole('button', { name: 'Engelle' }).click();
   await expect(card.getByText('Engellendi ve oturumları kapatıldı.')).toBeVisible();
-  await expect(card.locator('.badge')).toHaveText('Engelli');
+  await expect(card.locator('header > span')).toHaveText('Engelli');
 
   expect(await status(theirs, '/members')).toBe(403);
   await theirs.goto(portal);
@@ -225,7 +225,7 @@ test('blocking works at once, everywhere, until it is undone', async ({ page, br
   expect(mailCount()).toBe(mails);
 
   await card.getByRole('button', { name: 'Engeli kaldır' }).click();
-  await expect(card.locator('.badge')).toHaveText('Etkin');
+  await expect(card.locator('header > span')).toHaveText('Etkin');
   await signIn(theirs, secondBoardUser);
 });
 
@@ -261,13 +261,13 @@ test('the log tells who changed what, without the contents, and can be filtered'
   await page.getByLabel('İşlem').selectOption('Değiştirdi');
   await page.getByRole('button', { name: 'Filtrele' }).click();
   await expect(page).toHaveURL(/islem=changed/);
-  await expect(page.locator('.log li').first()).toContainText(`${secondBoardUser.name} · Değiştirdi · Üye: no. ${id}Soyad`);
-  for (const row of await page.locator('.log li').allTextContents()) expect(row).toContain(`${secondBoardUser.name} · Değiştirdi`);
+  await expect(page.locator('main li').first()).toContainText(`${secondBoardUser.name} · Değiştirdi · Üye: no. ${id}Soyad`);
+  for (const row of await page.locator('main li').allTextContents()) expect(row).toContain(`${secondBoardUser.name} · Değiştirdi`);
   await page.goto(`${portal}/sistem/kayitlar?son=2020-01-01`);
   await expect(page.getByText('Kayıt bulunamadı.')).toBeVisible();
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' }).format();
   await page.goto(`${portal}/sistem/kayitlar?ilk=${today}&son=${today}&kisi=abc&sayfa=-4`);
-  await expect(page.locator('.log li').first()).toBeVisible();
+  await expect(page.locator('main li').first()).toBeVisible();
 });
 
 test('an invitation carries the chosen role', async ({ page }) => {

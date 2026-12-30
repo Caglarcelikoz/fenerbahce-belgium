@@ -63,10 +63,10 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
       <main className="page">
         <div>
           <h1>Kayıtlar</h1>
-          <p className="muted">Kim, neyi, ne zaman değiştirdi. Kayıtlar değiştirilemez ve silinemez.</p>
+          <p className="text-sm text-muted">Kim, neyi, ne zaman değiştirdi. Kayıtlar değiştirilemez ve silinemez.</p>
         </div>
         <form className="card">
-          <div className="columns">
+          <div className="fields">
             <label>Kişi<select name="kisi" defaultValue={by || ''}><option value="">Herkes</option>{users.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}</select></label>
             <label>İşlem<select name="islem" defaultValue={action}><option value="">Hepsi</option>{Object.entries(LOG_ACTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <label>İlk gün<input name="ilk" type="date" defaultValue={from} /></label>
@@ -75,7 +75,7 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
           </div>
         </form>
         {entries.docs.length === 0 ? <p className="card">Kayıt bulunamadı.</p> : (
-          <ul className="card log">
+          <ul className="card gap-0 py-2">
             {entries.docs.map((entry) => {
               const config = entry.collection && entry.collection in payload.collections ? payload.collections[entry.collection as CollectionSlug].config : undefined;
               const settings = payload.config.globals.find(({ slug }) => slug === entry.collection);
@@ -84,9 +84,9 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
                 : settings ? String(settings.label) : entry.collection ? `${label}: ${titles.get(`${entry.collection}:${entry.record}`) ?? `no. ${entry.record}`}` : '';
               const details = describe(entry.details, (config ?? settings)?.flattenedFields ?? payload.collections['board-users'].config.flattenedFields);
               return (
-                <li key={entry.id}>
-                  <time dateTime={entry.createdAt}>{time.format(new Date(entry.createdAt))}</time>
-                  <div><b>{entry.by ? names.get(Number(entry.by)) ?? `Kullanıcı ${entry.by}` : 'Sistem'}</b> · {LOG_ACTIONS[entry.action]}{about && ` · ${about}`}{details && <span className="muted">{details}</span>}</div>
+                <li key={entry.id} className="grid grid-cols-1 gap-x-3.5 gap-y-0.5 border-t border-line py-3 wrap-anywhere first:border-0 sm:grid-cols-[150px_minmax(0,1fr)]">
+                  <time className="text-muted tabular-nums" dateTime={entry.createdAt}>{time.format(new Date(entry.createdAt))}</time>
+                  <div><b>{entry.by ? names.get(Number(entry.by)) ?? `Kullanıcı ${entry.by}` : 'Sistem'}</b> · {LOG_ACTIONS[entry.action]}{about && ` · ${about}`}{details && <span className="block text-sm text-muted">{details}</span>}</div>
                 </li>
               );
             })}

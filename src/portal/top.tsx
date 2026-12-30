@@ -4,6 +4,9 @@ import { type Area, AREA_NAMES, levelOf } from '@/shared/roles/roles';
 import { signOut } from './sign-in/actions';
 
 const SYSTEM = [['/sistem/kullanicilar', 'Kullanıcılar'], ['/sistem/roller', 'Roller'], ['/sistem/kayitlar', 'Kayıtlar']] as const;
+const BAR = 'mx-auto flex max-w-250 flex-wrap items-center gap-x-5 gap-y-1 px-4';
+const NAV = 'flex flex-1 flex-wrap gap-x-4.5';
+const LINK = 'inline-flex min-h-11 items-center font-semibold no-underline aria-[current=page]:shadow-[inset_0_-4px_var(--color-yellow)]';
 type Page = '/' | '/hesabim' | (typeof SYSTEM)[number][0];
 
 /** Shows only what this person can open. The pages check again for themselves. */
@@ -13,21 +16,21 @@ export async function Top({ current }: { current: Page }) {
   const system = current.startsWith('/sistem');
   const here = (yes: boolean) => (yes ? 'page' : undefined);
   return (
-    <header className="top">
-      <div>
-        <nav aria-label="Yönetim">
-          <Link href="/" aria-current={here(current === '/')}>Yönetim</Link>
+    <header className="bg-navy text-white">
+      <div className={`${BAR} py-2.5`}>
+        <nav className={NAV} aria-label="Yönetim">
+          <Link className={LINK} href="/" aria-current={here(current === '/')}>Yönetim</Link>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
-          {AREA_NAMES.some(sees) && <a href="/cms">İçerik</a>}
-          {sees('system') && <Link href={SYSTEM[0][0]} aria-current={here(system)}>Sistem</Link>}
-          <Link href="/hesabim" aria-current={here(current === '/hesabim')}>Hesabım</Link>
+          {AREA_NAMES.some(sees) && <a className={LINK} href="/cms">İçerik</a>}
+          {sees('system') && <Link className={LINK} href={SYSTEM[0][0]} aria-current={here(system)}>Sistem</Link>}
+          <Link className={LINK} href="/hesabim" aria-current={here(current === '/hesabim')}>Hesabım</Link>
         </nav>
-        <form action={signOut}><button>Çıkış yap</button></form>
+        <form action={signOut}><button className="min-h-11 bg-transparent inset-ring-[1.5px] inset-ring-[#8D9AB9]">Çıkış yap</button></form>
       </div>
       {system && (
-        <div className="sub">
-          <nav aria-label="Sistem">
-            {SYSTEM.map(([href, label]) => <Link key={href} href={href} aria-current={here(href === current)}>{label}</Link>)}
+        <div className={`${BAR} border-t border-[#2A3759]`}>
+          <nav className={NAV} aria-label="Sistem">
+            {SYSTEM.map(([href, label]) => <Link key={href} className={LINK} href={href} aria-current={here(href === current)}>{label}</Link>)}
           </nav>
         </div>
       )}

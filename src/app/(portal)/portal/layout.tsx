@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import './portal.css';
+import '@/portal/portal.css';
 
 const inter = localFont({ src: '../../../fonts/inter.woff2', weight: '100 900', variable: '--font-inter' });
 
@@ -11,7 +11,7 @@ export const viewport: Viewport = { themeColor: '#07132F' };
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr" className={inter.variable}>
-      <body>{children}</body>
+      <body className="min-h-svh bg-back font-sans text-navy">{children}</body>
     </html>
   );
 }
