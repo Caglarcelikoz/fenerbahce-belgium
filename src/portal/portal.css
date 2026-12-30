@@ -37,16 +37,21 @@
   form > [role=status]:empty { @apply absolute; } /* no gap for an answer that is not there yet */
   label { @apply grid gap-1.25 text-sm font-semibold; }
   fieldset { @apply contents; }
-  input, select { @apply min-h-12 w-full min-w-0 rounded-lg border-[1.5px] border-edge bg-white px-3 text-base/normal font-normal; }
-  select { @apply pr-1.5; }
+  input, select { @apply min-h-12 w-full min-w-0 rounded-[10px] border border-edge bg-white px-3.5 text-base/normal font-normal; }
+  select {
+    @apply appearance-none bg-[right_.75rem_center] bg-no-repeat pr-10 text-ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%234B556B' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E");
+  }
+  input[type=search]::-webkit-search-cancel-button { @apply hidden; }
   :disabled:is(input, select), fieldset:disabled :is(input, select) { @apply cursor-not-allowed bg-[#E8EBF2] text-muted; }
-  button, .button { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg bg-navy px-4.5 text-base/normal font-[650] text-white no-underline; }
+  button, .button { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-4.5 text-base/normal font-[650] text-white no-underline; }
   button:disabled { @apply cursor-progress opacity-60; }
   summary { @apply flex min-h-11 cursor-pointer items-center text-sm font-semibold underline underline-offset-3; }
 }
 
 @layer components {
   .page { @apply mx-auto grid max-w-250 grid-cols-1 gap-4.5 px-4 py-6; }
+  .page form > button { @apply sm:min-w-40 sm:justify-self-start; } /* full width only on a phone */
   .card { @apply grid w-full gap-4 rounded-[14px] bg-white px-6 py-6.5; }
   .fields { @apply grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-3.5; }
   .links { @apply flex flex-wrap gap-x-4.5 gap-y-1 text-sm; }

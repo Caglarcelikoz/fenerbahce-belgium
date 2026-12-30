@@ -27,11 +27,6 @@ export function readFilter(query: Record<string, string | string[] | undefined>)
   return Object.fromEntries(Object.keys(FILTERS).map((name) => [name, read(name as keyof typeof FILTERS)])) as Filter;
 }
 
-export const addressOf = (path: string, filter: Partial<Filter>, page = 1) => {
-  const search = new URLSearchParams(Object.entries({ ...filter, sayfa: page > 1 ? String(page) : '' }).filter(([, value]) => value));
-  return search.size ? `${path}?${search}` : path;
-};
-
 /** So that "isil" finds "Işıl" and "ISIL". */
 const plain = (text: string) => text.toLocaleLowerCase('tr').replaceAll('ı', 'i').normalize('NFD').replace(/\p{M}/gu, '');
 

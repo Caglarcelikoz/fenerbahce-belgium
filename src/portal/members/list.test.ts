@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { accountTotals, addressOf, choose, inOrder, readFilter, type Row, toCsv, withState } from './list';
+import { addressOf } from '@/portal/address';
+import { accountTotals, choose, inOrder, readFilter, type Row, toCsv, withState } from './list';
 
 const now = new Date('2026-12-30T12:00:00Z');
 let id = 0;

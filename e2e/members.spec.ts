@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { secondBoardUser, seedEditor } from '../src/seed/data';
 import { AREA_NAMES } from '../src/shared/roles/roles';
-import { database, portal, signIn } from './portal';
+import { choose, database, portal, signIn } from './portal';
 
 const row = (page: Page, text: string) => page.locator('main').getByRole('listitem').filter({ hasText: text });
 const idOf = (firstName: string) => database(`SELECT id FROM members WHERE first_name = '${firstName}'`);
@@ -31,19 +31,28 @@ test('the board finds members with search and filters, and downloads what it see
   await expect(page).toHaveURL(`${portal}/uyeler`);
 
   await page.getByLabel('Ad, numara').fill('isil');
-  await page.getByRole('button', { name: 'Filtrele' }).click();
+  await page.getByRole('button', { name: 'Ara' }).click();
   await expect(row(page, 'Işıl Deneme')).toBeVisible();
   await expect(row(page, 'Deniz Örnek')).toHaveCount(0);
   await page.goto(`${portal}/uyeler?ara=bulunmaz`);
   await expect(page.getByText('0 üye bulundu.')).toBeVisible();
 
   await page.goto(`${portal}/uyeler`);
-  await page.getByText('Daha fazla filtre').click();
-  await page.getByLabel('Ülke').selectOption('Belçika');
-  await page.getByLabel('Üye kartı').selectOption('Basılmamış');
-  await page.getByRole('button', { name: 'Filtrele' }).click();
+  await choose(page, 'Ülke', 'Belçika');
+  await choose(page, 'Üye kartı', 'Basılmamış');
   await expect(page).toHaveURL(/ulke=BE.*kart=yok/);
-  await expect(page.getByLabel('Ülke')).toBeVisible(); // stays open while it filters
+
+  // With the keyboard, and closing without choosing.
+  const status = page.getByRole('button', { name: 'Durum' });
+  await status.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Güncel üyeler' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(status).toBeFocused();
+  await expect(page.getByRole('group', { name: 'Durum' })).toHaveCount(0);
+  await choose(page, 'Durum', 'Aktif');
+  await page.getByRole('link', { name: 'Durum filtresini kaldır' }).click();
+  await expect(page).toHaveURL(/uyeler\?ulke=BE&kart=yok$/);
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'CSV indir' }).click();
   const file = await download;

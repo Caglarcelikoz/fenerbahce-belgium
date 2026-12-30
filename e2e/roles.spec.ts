@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { secondBoardUser, seedBoardUser, seedEditor } from '../src/seed/data';
 import { AREA_NAMES, type Area, type Level } from '../src/shared/roles/roles';
-import { database, giveCode, givePassword, invite, mailCount, portal, sessionCookie, signIn } from './portal';
+import { choose, database, giveCode, givePassword, invite, mailCount, portal, sessionCookie, signIn } from './portal';
 
 const api = (page: Page, path: string, method = 'GET', data?: object) => page.request.fetch(`${portal}/api${path}`, { method, headers: { origin: portal }, data });
 const status = async (...call: Parameters<typeof api>) => (await api(...call)).status();
@@ -258,13 +258,16 @@ test('the log tells who changed what, without the contents, and can be filtered'
   await page.context().clearCookies();
   await signIn(page);
   await page.goto(`${portal}/sistem/kayitlar`);
-  await page.getByLabel('Kişi').selectOption(secondBoardUser.name);
-  await page.getByLabel('İşlem').selectOption('Değiştirdi');
-  await page.getByRole('button', { name: 'Filtrele' }).click();
+  await choose(page, 'Kişi', secondBoardUser.name);
+  await choose(page, 'İşlem', 'Değiştirdi');
   await expect(page).toHaveURL(/islem=changed/);
   await expect(page.locator('main li').first()).toContainText(`${secondBoardUser.name} · Değiştirdi · Üye: no. ${id}Soyad`);
   for (const row of await page.locator('main li').allTextContents()) expect(row).toContain(`${secondBoardUser.name} · Değiştirdi`);
-  await page.goto(`${portal}/sistem/kayitlar?son=2020-01-01`);
+  await page.getByRole('button', { name: 'Tarih' }).click();
+  await page.getByLabel('Son gün').fill('2020-01-01');
+  await page.getByRole('button', { name: 'Uygula' }).click();
+  await expect(page.getByRole('button', { name: 'Tarih: 01.01.2020 ve öncesi' })).toBeVisible();
+  await expect(page).toHaveURL(/kisi=\d+&islem=changed&ilk=&son=2020-01-01/); // the other filters stay
   await expect(page.getByText('Kayıt bulunamadı.')).toBeVisible();
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' }).format();
   await page.goto(`${portal}/sistem/kayitlar?ilk=${today}&son=${today}&kisi=abc&sayfa=-4`);

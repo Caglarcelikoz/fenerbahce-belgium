@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import type { CollectionSlug, Where } from 'payload';
+import { addressOf } from '@/portal/address';
+import { Choice, Days } from '@/portal/filters';
 import { payloadClient, requireLevel } from '@/portal/session';
 import { describe } from '@/portal/system/details';
 import { Top } from '@/portal/top';
@@ -52,10 +54,8 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
     }
   }
 
-  const link = (number: number) => {
-    const search = new URLSearchParams(Object.entries({ kisi: by ? String(by) : '', islem: action, ilk: from, son: to, sayfa: String(number) }).filter(([, value]) => value));
-    return `/sistem/kayitlar?${search}`;
-  };
+  const list = { path: '/sistem/kayitlar', filter: { kisi: by ? String(by) : '', islem: action, ilk: from, son: to } };
+  const link = (number: number) => addressOf(list.path, list.filter, number);
 
   return (
     <>
@@ -65,15 +65,13 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
           <h1>Kayıtlar</h1>
           <p className="text-sm text-muted">Kim, neyi, ne zaman değiştirdi. Kayıtlar değiştirilemez ve silinemez.</p>
         </div>
-        <form className="card">
-          <div className="fields">
-            <label>Kişi<select name="kisi" defaultValue={by || ''}><option value="">Herkes</option>{users.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}</select></label>
-            <label>İşlem<select name="islem" defaultValue={action}><option value="">Hepsi</option>{Object.entries(LOG_ACTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-            <label>İlk gün<input name="ilk" type="date" defaultValue={from} /></label>
-            <label>Son gün<input name="son" type="date" defaultValue={to} /></label>
-            <button>Filtrele</button>
+        <div className="card px-4 py-4">
+          <div className="flex flex-wrap gap-2">
+            <Choice {...list} name="kisi" label="Kişi" options={[['', 'Herkes'], ...users.map((user): [string, string] => [String(user.id), user.name])]} />
+            <Choice {...list} name="islem" label="İşlem" options={[['', 'Hepsi'], ...Object.entries(LOG_ACTIONS)]} />
+            <Days {...list} from="ilk" to="son" />
           </div>
-        </form>
+        </div>
         {entries.docs.length === 0 ? <p className="card">Kayıt bulunamadı.</p> : (
           <ul className="card gap-0 py-2">
             {entries.docs.map((entry) => {

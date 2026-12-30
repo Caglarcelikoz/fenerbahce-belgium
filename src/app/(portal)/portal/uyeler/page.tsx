@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import { accountTotals, addressOf, choose, isCurrent, readFilter } from '@/portal/members/list';
+import { addressOf } from '@/portal/address';
+import { Choice, Search } from '@/portal/filters';
+import { accountTotals, choose, isCurrent, readFilter } from '@/portal/members/list';
 import { AccountBadge, StatusBadge } from '@/portal/members/badges';
 import { allRows } from '@/portal/members/rows';
 import { mayI, requireLevel } from '@/portal/session';
@@ -10,12 +12,13 @@ import { COUNTRIES, placeText, PROVINCES } from '@/shared/members/places';
 export const metadata = { title: 'Üyeler' };
 
 const PER_PAGE = 50;
-const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>);
+const ALL: [string, string] = ['', 'Hepsi'];
 
 export default async function MembersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requireLevel('members', 'view');
   const [rows, mayEdit, query] = [await allRows(me), await mayI('members', 'edit'), await searchParams];
   const filter = readFilter(query);
+  const list = { path: '/uyeler', filter };
   const found = choose(rows, filter);
   const totals = accountTotals(rows);
   const pages = Math.max(Math.ceil(found.length / PER_PAGE), 1);
@@ -45,24 +48,17 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
             </Link>
           ))}
         </nav>
-        {/* A new key after another filter, because a browser keeps what was chosen before. */}
-        <form className="card" key={addressOf('', filter)}>
-          <div className="fields">
-            <label>Ad, numara, telefon veya e-posta<input name="ara" type="search" defaultValue={filter.ara} maxLength={100} /></label>
-            <label>Durum<select name="durum" defaultValue={filter.durum}><option value="">Güncel üyeler</option>{options(STATUS_LABELS)}<option value="hepsi">Hepsi</option></select></label>
-            <button>Filtrele</button>
+        <div className="card gap-3 px-4 py-4">
+          <Search {...list} name="ara" label="Ad, numara, telefon veya e-posta" />
+          <div className="flex flex-wrap gap-2">
+            <Choice {...list} name="durum" label="Durum" options={[['', 'Güncel üyeler'], ...Object.entries(STATUS_LABELS), ['hepsi', 'Hepsi']]} />
+            <Choice {...list} name="hesap" label="Hesap" options={[ALL, ...Object.entries(ACCOUNT_LABELS)]} />
+            <Choice {...list} name="ulke" label="Ülke" options={[ALL, ...countries.map(({ value, label }): [string, string] => [value, label])]} />
+            <Choice {...list} name="il" label="İl" options={[ALL, ...Object.entries(PROVINCES)]} />
+            <Choice {...list} name="aidat" label="Aidat türü" options={[ALL, ...Object.entries(FEE_TYPES)]} />
+            <Choice {...list} name="kart" label="Üye kartı" options={[ALL, ['yok', 'Basılmamış']]} />
           </div>
-          <details open={!!(filter.hesap || filter.ulke || filter.il || filter.aidat || filter.kart)}>
-            <summary>Daha fazla filtre</summary>
-            <div className="fields pt-2">
-              <label>Hesap<select name="hesap" defaultValue={filter.hesap}><option value="">Hepsi</option>{options(ACCOUNT_LABELS)}</select></label>
-              <label>Ülke<select name="ulke" defaultValue={filter.ulke}><option value="">Hepsi</option>{countries.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label>
-              <label>İl<select name="il" defaultValue={filter.il}><option value="">Hepsi</option>{options(PROVINCES)}</select></label>
-              <label>Aidat türü<select name="aidat" defaultValue={filter.aidat}><option value="">Hepsi</option>{options(FEE_TYPES)}</select></label>
-              <label>Üye kartı<select name="kart" defaultValue={filter.kart}><option value="">Hepsi</option><option value="yok">Basılmamış</option></select></label>
-            </div>
-          </details>
-        </form>
+        </div>
         <p className="text-sm text-muted" role="status">{found.length} üye bulundu. {Object.values(filter).some(Boolean) && <Link href="/uyeler">Filtreyi temizle</Link>}</p>
         {found.length > 0 && (
           <ul className="card gap-0 py-2">

@@ -21,7 +21,7 @@ test('the board sees what went to whom, and nothing personal stays behind', asyn
   expect((await page.request.post(`${portal}/api/sent-messages`, { headers: { origin: portal }, data: { name: 'x' } })).status()).toBe(403);
 
   await page.getByLabel('Ad veya e-posta').fill('tolga');
-  await page.getByRole('button', { name: 'Filtrele' }).click();
+  await page.getByRole('button', { name: 'Ara' }).click();
   await expect(row(page, 'Tolga Eski')).toBeVisible();
   await expect(row(page, 'Deniz Örnek')).toHaveCount(0);
 });

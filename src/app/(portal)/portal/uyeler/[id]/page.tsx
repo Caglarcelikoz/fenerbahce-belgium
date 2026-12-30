@@ -106,7 +106,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                 <div className="pt-2"><Form action={deactivateStep} button="Üyelikten çıkar">
                   <input type="hidden" name="id" value={member.id} />
                   <p className="text-sm text-muted">Bu, yönetimin bilinçli kararıdır. Hatırlatma almaz ve hesabına giremez. Numarası onda kalır. İstersen geri alabilirsin.</p>
-                  <label>Neden<textarea name="reason" className="min-h-24 w-full rounded-lg border-[1.5px] border-edge bg-white px-3 py-2 text-base/normal font-normal" maxLength={1000} required /></label>
+                  <label>Neden<textarea name="reason" className="min-h-24 w-full rounded-[10px] border border-edge bg-white px-3.5 py-2 text-base/normal font-normal" maxLength={1000} required /></label>
                 </Form></div>
               </details>
             )}

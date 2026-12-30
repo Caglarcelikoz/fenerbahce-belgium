@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import type { Where } from 'payload';
+import { addressOf } from '@/portal/address';
+import { Choice, Search } from '@/portal/filters';
 import { Form } from '@/portal/form';
 import { sentByHandStep, tryAgainStep, trySendStep } from '@/portal/messages/actions';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
@@ -31,7 +33,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   const { docs: withText } = byHand.length ? await payload.find({ collection: 'sent-messages', where: { id: { in: byHand } }, pagination: false, depth: 0, select: { text: true } }) : { docs: [] };
   const texts = new Map(withText.map(({ id, text }) => [id, text ?? '']));
 
-  const link = (number: number) => `/mesajlar?${new URLSearchParams(Object.entries({ kisi: person, durum: state, sayfa: String(number) }).filter(([, value]) => value))}`;
+  const list = { path: '/mesajlar', filter: { kisi: person, durum: state } };
+  const link = (number: number) => addressOf(list.path, list.filter, number);
   return (
     <>
       <Top current="/mesajlar" />
@@ -53,13 +56,10 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
             </Form></div>
           </details>
         )}
-        <form className="card">
-          <div className="fields">
-            <label>Ad veya e-posta<input name="kisi" defaultValue={person} maxLength={100} /></label>
-            <label>Durum<select name="durum" defaultValue={state}><option value="">Hepsi</option>{Object.entries(MESSAGE_STATES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-            <button>Filtrele</button>
-          </div>
-        </form>
+        <div className="card gap-3 px-4 py-4">
+          <Search {...list} name="kisi" label="Ad veya e-posta" />
+          <div className="flex flex-wrap gap-2"><Choice {...list} name="durum" label="Durum" options={[['', 'Hepsi'], ...Object.entries(MESSAGE_STATES)]} /></div>
+        </div>
         {found.docs.length === 0 ? <p className="card">Mesaj bulunamadı.</p> : (
           <ul className="card gap-0 py-2">
             {found.docs.map((row) => (

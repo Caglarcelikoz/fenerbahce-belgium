@@ -55,3 +55,10 @@ export async function invite(page: Page, { name, email, role }: { name: string; 
   await expect(form.getByText(`${name} davet edildi.`)).toBeVisible();
   return (await lastMail(email)).link;
 }
+
+/** Picks something in one of the filter buttons above a list. */
+export async function choose(page: Page, filter: string, option: string) {
+  await page.getByRole('button', { name: new RegExp(`^${filter}(:|$)`) }).click();
+  await page.getByRole('group', { name: filter, exact: true }).getByRole('link', { name: option, exact: true }).click();
+  await expect(page.getByRole('button', { name: `${filter}: ${option}` })).toBeVisible();
+}
