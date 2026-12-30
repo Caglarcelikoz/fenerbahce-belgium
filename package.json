@@ -24,7 +24,8 @@
     "test": "vitest run",
     "test:browser": "pnpm db:up && playwright test",
     "test:online": "playwright test --config playwright.online.config.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:browser && pnpm audit"
+    "check:code": "pnpm lint && pnpm typecheck && pnpm test && pnpm audit",
+    "check": "pnpm check:code && pnpm test:browser"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.97.0",

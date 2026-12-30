@@ -6,5 +6,5 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 2, // a sleeping database needs a moment
   reporter: 'list',
-  use: { ...devices['Desktop Chrome'], baseURL: process.env.ONLINE_URL },
+  use: { ...devices['Desktop Chrome'], channel: process.env.CI ? 'chrome' : undefined, baseURL: process.env.ONLINE_URL },
 });

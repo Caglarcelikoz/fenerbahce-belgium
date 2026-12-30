@@ -3,12 +3,16 @@ on: push
 permissions:
   contents: read
 jobs:
+  # The same as `pnpm check`, in parts at the same time. The browser is the Chrome that GitHub's computers already have.
   check:
+    strategy:
+      matrix:
+        part: ['check:code', 'test:browser --shard=1/2', 'test:browser --shard=2/2']
     concurrency:
-      group: check-${{ github.ref }}
+      group: check-${{ github.ref }}-${{ matrix.part }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -17,8 +21,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm check
+      - run: pnpm ${{ matrix.part }}
 
   # Puts `development` on its own closed address, only after every check passed.
   # Off until the repository variable RELEASE_DEVELOPMENT is "yes". The project is named here, so the coming soon page can never be hit.
@@ -26,7 +29,7 @@ jobs:
     needs: check
     if: github.ref == 'refs/heads/development' && vars.RELEASE_DEVELOPMENT == 'yes'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     concurrency: release # never halfway through a database change
     steps:
       - uses: actions/checkout@v7
@@ -36,7 +39,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
       - name: Time to go back to in Neon, if the database change goes wrong
         run: date --utc +%FT%TZ
       - run: pnpm dlx vercel@69.11.1 deploy --prod --yes --project fenerbahce-belgium-preview --scope caglarcelikozs-projects

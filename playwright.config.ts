@@ -8,7 +8,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   workers: 1, // the tests share one database
   reporter: 'list',
-  use: { baseURL: `http://localhost:${port}`, actionTimeout: 10_000, trace: 'retain-on-failure' },
+  use: { channel: process.env.CI ? 'chrome' : undefined, baseURL: `http://localhost:${port}`, actionTimeout: 10_000, trace: 'retain-on-failure' },
   projects: [
     { name: 'computer', use: devices['Desktop Chrome'] },
     { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true }, testMatch: 'start.spec.ts' },
