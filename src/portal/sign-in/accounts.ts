@@ -30,6 +30,14 @@ export async function invite(payload: Payload, data: { name: string; email: stri
   await sendInvitation(payload, user.email);
 }
 
+/** Invites the first administrator, or again when that mail got lost. False once anyone has chosen a password: from then on the portal does it. */
+export async function inviteFirst(payload: Payload, { name, email }: { name: string; email: string }) {
+  if ((await payload.count({ collection: 'board-users', where: { passwordSetAt: { exists: true } } })).totalDocs) return false;
+  const known = await payload.count({ collection: 'board-users', where: { email: { equals: email.toLowerCase() } } });
+  await (known.totalDocs ? sendInvitation(payload, email) : invite(payload, { name, email, role: 'administrator' }));
+  return true;
+}
+
 /** Asked for by the person. Says nothing about whether the address is known. */
 export async function forgotPassword(payload: Payload, email: string) {
   const { docs: [user] } = await payload.find({ collection: 'board-users', where: { email: { equals: email.toLowerCase() } }, limit: 1, depth: 0 });

@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm env:local && pnpm db:up && pnpm db:migrate && pnpm db:seed && next dev --port 3100",
     "build": "next build",
-    "vercel-build": "payload migrate && payload run src/seed/first-content.ts && next build",
+    "vercel-build": "payload migrate && payload run src/seed/first-content.ts && next build && payload run src/portal/sign-in/invite-first.ts",
     "start": "next start",
     "env:local": "test -f .env.local || cp .env.example .env.local",
     "db:up": "docker compose up --detach --wait",

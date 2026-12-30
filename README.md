@@ -47,6 +47,7 @@ A push to `development` runs every check. When all pass and the repository varia
 | Vercel project, GitHub secret | `SITE_PASSWORD` | The shared password, at least 16 characters. Without it the site shows nothing online. `SITE_OPEN=yes` removes the gate at launch |
 | Vercel project | `RESEND_API_KEY` | Secret, for sending only. Without it messages wait, and nobody can sign in to the portal |
 | Vercel project | `CRON_SECRET` | Secret, at least 16 characters. Vercel sends it with the hourly call that sends what could not be sent before |
+| Vercel project | `FIRST_BOARD_USER` | `Ad Soyad <adres@example.com>`. Each release invites this person as administrator, until someone has chosen a password. Can be removed after that |
 | Vercel project | `MAIL_OPEN` | `yes` at launch. Until then only Board Users get mail, because the members are invented |
 | GitHub secret | `VERCEL_TOKEN` | Lets GitHub release |
 | GitHub variable | `ONLINE_URL` | The address of the site, for the test after a release |

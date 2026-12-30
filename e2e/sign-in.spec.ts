@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { secondBoardUser, seedBoardUser } from '../src/seed/data';
 import { database, giveCode, givePassword, invite, lastMail, mailCount, portal, sessionCookie, signIn } from './portal';
@@ -249,5 +250,36 @@ test('after signing in nobody is sent to another website', async ({ page }) => {
     await giveCode(page, (await lastMail(seedBoardUser.email, before)).code);
     await expect(page).toHaveURL(`${portal}/`);
     await page.context().clearCookies();
+  }
+});
+
+test('a release invites the first board user, until someone has a password', async ({ page }) => {
+  const email = `ilk-${Date.now()}@example.com`;
+  const release = (setting = `İlk Yönetici <${email}>`) =>
+    execFileSync('pnpm', ['board-user'], {
+      encoding: 'utf8',
+      env: { ...process.env, FIRST_BOARD_USER: setting, SITE_URL: 'http://localhost:3101', PORTAL_URL: portal, DATABASE_URL: 'postgres://fenerbahce:local@127.0.0.1:5434/fenerbahce_test', PAYLOAD_SECRET: 'only-for-tests', LOCAL_MAIL_FILE: 'test.jsonl' },
+    });
+  const users = () => database(`SELECT count(*) FROM board_users WHERE email = '${email}' AND role = 'administrator'`);
+
+  expect(release()).toContain('Nobody was invited');
+  expect(users()).toBe('0');
+
+  const active = database('SELECT string_agg(id::text, \',\') FROM board_users WHERE password_set_at IS NOT NULL');
+  database(`UPDATE board_users SET password_set_at = NULL WHERE id IN (${active})`);
+  try {
+    release('wrong');
+    release();
+    const first = (await lastMail(email)).link;
+    const before = mailCount();
+    release(); // the mail got lost: a new link, not a second user
+    const { link } = await lastMail(email, before);
+    expect(link).not.toBe(first);
+    expect(users()).toBe('1');
+    await choosePassword(page, link, 'uzun-bir-parola-1907');
+    await expect(page.getByText('kurtarma', { exact: false }).first()).toBeVisible();
+    expect(release()).toContain('Nobody was invited');
+  } finally {
+    database(`UPDATE board_users SET password_set_at = now() WHERE id IN (${active})`);
   }
 });
