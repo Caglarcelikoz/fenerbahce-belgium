@@ -12,6 +12,10 @@ it.each([...collections, ...globals].filter(({ slug }) => !closed.includes(slug)
   expect(access?.update).toBeTypeOf('function');
 });
 
+it.each(globals.filter(({ slug }) => slug !== 'role-levels'))('changes in $slug are logged', ({ hooks }) => {
+  expect(hooks?.afterChange?.some(({ name }) => name === 'afterGlobalChange')).toBe(true);
+});
+
 it.each(collections.filter(({ slug }) => !['board-users', 'log-entries', ...closed].includes(slug)))('changes in $slug are logged', ({ hooks }) => {
   expect(hooks?.afterChange?.length).toBeGreaterThan(0);
   expect(hooks?.afterDelete?.length).toBeGreaterThan(0);

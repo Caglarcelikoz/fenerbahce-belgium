@@ -1,0 +1,131 @@
+import type { Field, GlobalAfterChangeHook, GlobalConfig, TextField } from 'payload';
+import { revalidateTag } from 'next/cache';
+import { may } from '@/shared/access';
+import { type Language, MAIN } from '@/shared/languages/languages';
+import type { Area } from '@/shared/roles/roles';
+import { COLOURS, isColour } from '@/shared/site-settings/colours';
+import { checkLink } from '@/shared/site-settings/links';
+import { TEXT_KEYS, TEXTS } from '@/shared/site-settings/texts';
+import { loggedGlobal } from './log-entries';
+
+/** What the site keeps ready carries this mark, so a change shows at once. */
+export const SITE_TAG = 'site';
+
+const refreshSite: GlobalAfterChangeHook = () => {
+  try {
+    revalidateTag(SITE_TAG, { expire: 0 });
+  } catch {
+    // A command such as the seed runs outside the site. Pages renew themselves within a minute anyway.
+  }
+};
+
+const siteGlobal = (area: Area, global: Omit<GlobalConfig, 'access' | 'custom'>): GlobalConfig =>
+  loggedGlobal({ ...global, admin: { ...global.admin, hideAPIURL: true }, custom: { area }, access: { read: may(area, 'view'), update: may(area, 'edit') }, hooks: { afterChange: [refreshSite] } });
+
+/** Turkish must be there; the others may follow later. */
+const translated = (field: Omit<TextField, 'type' | 'localized' | 'validate' | 'hasMany' | 'maxRows' | 'minRows'>, type: 'text' | 'textarea' = 'text') =>
+  ({
+    ...field,
+    type,
+    localized: true,
+    validate: (value: unknown, { req }: { req: { locale?: string | null } }) => ((req.locale ?? MAIN) === MAIN && !value ? 'Türkçe metin zorunlu.' : true),
+  }) as Field;
+
+const link: Field = { name: 'link', label: 'Bağlantı', type: 'text', required: true, validate: checkLink, admin: { description: 'Sitedeki bir sayfa: /haberler. Başka bir site: https://…' } };
+
+const menu = (name: string, label: string): Field => ({
+  name,
+  label,
+  type: 'array',
+  labels: { singular: 'Bağlantı', plural: 'Bağlantılar' },
+  maxRows: 10,
+  admin: { initCollapsed: true, components: { RowLabel: '/portal/cms/menu-row#MenuRow' } },
+  fields: [translated({ name: 'label', label: 'Yazı' }), link, { name: 'visible', label: 'Sitede görünsün', type: 'checkbox', defaultValue: true }],
+});
+
+const colour = (name: keyof typeof COLOURS, label: string): Field => ({
+  name,
+  label,
+  type: 'text',
+  required: true,
+  defaultValue: COLOURS[name],
+  validate: (value: unknown) => isColour(value) || 'Rengi #FFD400 gibi yaz.',
+  admin: { components: { Field: '/portal/cms/colour#Colour' } },
+});
+
+const reviewed: Field = {
+  name: 'reviewed',
+  label: 'Bu dildeki metinleri kontrol ettim',
+  type: 'checkbox',
+  localized: true,
+  admin: { position: 'sidebar', description: 'Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.' },
+};
+
+export const siteGlobals: GlobalConfig[] = [
+  siteGlobal('content', {
+    slug: 'home',
+    label: 'Ana sayfa',
+    admin: { group: 'İçerik' },
+    fields: [translated({ name: 'title', label: 'Başlık' }), translated({ name: 'text', label: 'Metin' }, 'textarea'), reviewed],
+  }),
+  siteGlobal('settings', {
+    slug: 'site-settings',
+    label: 'Dernek ve görünüm',
+    admin: { group: 'Site ayarları' },
+    fields: [
+      {
+        type: 'tabs',
+        tabs: [
+          {
+            label: 'Dernek',
+            fields: [
+              translated({ name: 'name', label: 'Sitedeki kısa ad' }),
+              { name: 'legalName', label: 'Resmi ad', type: 'text', required: true },
+              { name: 'address', label: 'Adres', type: 'text' },
+              { name: 'companyNumber', label: 'KBO numarası', type: 'text' },
+              { name: 'email', label: 'E-posta', type: 'email' },
+              {
+                name: 'socials', label: 'Sosyal medya', type: 'array', labels: { singular: 'Hesap', plural: 'Hesaplar' },
+                fields: [{ name: 'label', label: 'Ad', type: 'text', required: true }, { name: 'url', label: 'Adres', type: 'text', required: true, validate: (value: unknown) => (typeof value === 'string' && value.startsWith('https://') && checkLink(value) === true) || 'https:// ile başlayan tam adresi yaz.' }],
+              },
+            ],
+          },
+          {
+            label: 'Duyuru çubuğu',
+            fields: [
+              {
+                name: 'bar', label: 'Duyuru çubuğu', type: 'group',
+                fields: [
+                  { name: 'visible', label: 'Sitede görünsün', type: 'checkbox', defaultValue: false },
+                  { name: 'text', label: 'Metin', type: 'text', localized: true, maxLength: 140 },
+                  { ...link, required: false, validate: (value: unknown) => !value || checkLink(value) } as Field,
+                ],
+              },
+            ],
+          },
+          {
+            label: 'Renkler',
+            fields: [colour('yellow', 'Sarı'), colour('navy', 'Lacivert'), { name: 'contrast', type: 'ui', admin: { components: { Field: '/portal/cms/colour#Contrast' } } }],
+          },
+        ],
+      },
+    ],
+  }),
+  siteGlobal('settings', { slug: 'menus', label: 'Menüler', admin: { group: 'Site ayarları' }, fields: [menu('header', 'Üst menü'), menu('footer', 'Alt menü')] }),
+  siteGlobal('settings', {
+    slug: 'site-texts',
+    label: 'Sabit metinler',
+    admin: { group: 'Site ayarları', description: 'Düğmeler ve kısa metinler. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.' },
+    fields: [
+      ...TEXT_KEYS.map((key): Field => ({
+        name: key,
+        label: TEXTS[key].tr,
+        type: 'text',
+        localized: true,
+        admin: { description: TEXTS[key].where },
+        hooks: { afterRead: [({ value, req }) => value || TEXTS[key][(req.locale ?? MAIN) as Language]] },
+      })),
+      reviewed,
+    ],
+  }),
+];

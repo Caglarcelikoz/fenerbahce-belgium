@@ -92,14 +92,23 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale:
+    ('false' | 'none' | 'null') | false | null | ('tr' | 'nl' | 'fr' | 'en') | ('tr' | 'nl' | 'fr' | 'en')[];
   globals: {
+    home: Home;
+    'site-settings': SiteSetting;
+    menus: Menu;
+    'site-texts': SiteText;
     'role-levels': RoleLevel;
   };
   globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    menus: MenusSelect<false> | MenusSelect<true>;
+    'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
     'role-levels': RoleLevelsSelect<false> | RoleLevelsSelect<true>;
   };
-  locale: null;
+  locale: 'tr' | 'nl' | 'fr' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -435,6 +444,134 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  title?: string | null;
+  text?: string | null;
+  /**
+   * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
+   */
+  reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  name?: string | null;
+  legalName: string;
+  address?: string | null;
+  companyNumber?: string | null;
+  email?: string | null;
+  socials?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  bar?: {
+    visible?: boolean | null;
+    text?: string | null;
+    /**
+     * Sitedeki bir sayfa: /haberler. Başka bir site: https://…
+     */
+    link?: string | null;
+  };
+  yellow: string;
+  navy: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menus".
+ */
+export interface Menu {
+  id: number;
+  header?:
+    | {
+        label?: string | null;
+        /**
+         * Sitedeki bir sayfa: /haberler. Başka bir site: https://…
+         */
+        link: string;
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  footer?:
+    | {
+        label?: string | null;
+        /**
+         * Sitedeki bir sayfa: /haberler. Başka bir site: https://…
+         */
+        link: string;
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Düğmeler ve kısa metinler. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-texts".
+ */
+export interface SiteText {
+  id: number;
+  /**
+   * Klavye ve ekran okuyucu
+   */
+  skip?: string | null;
+  /**
+   * Üst menü, telefonda
+   */
+  menu?: string | null;
+  /**
+   * Dil seçimi, ekran okuyucu
+   */
+  languages?: string | null;
+  /**
+   * Üst menü
+   */
+  signIn?: string | null;
+  /**
+   * Üst menüdeki sarı düğme
+   */
+  join?: string | null;
+  /**
+   * Çevirisi olmayan sayfa
+   */
+  notTranslated?: string | null;
+  /**
+   * Sayfa bulunamadı
+   */
+  notFoundTitle?: string | null;
+  /**
+   * Sayfa bulunamadı
+   */
+  notFoundText?: string | null;
+  /**
+   * Sayfa bulunamadı
+   */
+  home?: string | null;
+  /**
+   * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
+   */
+  reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "role-levels".
  */
 export interface RoleLevel {
@@ -450,6 +587,92 @@ export interface RoleLevel {
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  name?: T;
+  legalName?: T;
+  address?: T;
+  companyNumber?: T;
+  email?: T;
+  socials?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  bar?:
+    | T
+    | {
+        visible?: T;
+        text?: T;
+        link?: T;
+      };
+  yellow?: T;
+  navy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menus_select".
+ */
+export interface MenusSelect<T extends boolean = true> {
+  header?:
+    | T
+    | {
+        label?: T;
+        link?: T;
+        visible?: T;
+        id?: T;
+      };
+  footer?:
+    | T
+    | {
+        label?: T;
+        link?: T;
+        visible?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-texts_select".
+ */
+export interface SiteTextsSelect<T extends boolean = true> {
+  skip?: T;
+  menu?: T;
+  languages?: T;
+  signIn?: T;
+  join?: T;
+  notTranslated?: T;
+  notFoundTitle?: T;
+  notFoundText?: T;
+  home?: T;
+  reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

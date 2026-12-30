@@ -14,7 +14,8 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true }, testMatch: 'start.spec.ts' },
   ],
   webServer: {
-    command: `pnpm db:reset && pnpm build && pnpm start --port ${port}`,
+    // Next.js keeps texts of the site between builds; the emptied database must not meet those of the previous run.
+    command: `rm -rf .next/cache/fetch-cache && pnpm db:reset && pnpm build && pnpm start --port ${port}`,
     port,
     timeout: 300_000,
     env: {

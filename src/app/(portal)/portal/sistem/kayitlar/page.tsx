@@ -78,10 +78,11 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
           <ul className="card log">
             {entries.docs.map((entry) => {
               const config = entry.collection && entry.collection in payload.collections ? payload.collections[entry.collection as CollectionSlug].config : undefined;
+              const settings = payload.config.globals.find(({ slug }) => slug === entry.collection);
               const label = typeof config?.labels.singular === 'string' ? config.labels.singular : entry.collection;
               const about = entry.about && entry.about === entry.by ? '' : entry.about ? names.get(Number(entry.about)) ?? `Kullanıcı ${entry.about}`
-                : entry.collection ? `${label}: ${titles.get(`${entry.collection}:${entry.record}`) ?? `no. ${entry.record}`}` : '';
-              const details = describe(entry.details, config?.flattenedFields ?? payload.collections['board-users'].config.flattenedFields);
+                : settings ? String(settings.label) : entry.collection ? `${label}: ${titles.get(`${entry.collection}:${entry.record}`) ?? `no. ${entry.record}`}` : '';
+              const details = describe(entry.details, (config ?? settings)?.flattenedFields ?? payload.collections['board-users'].config.flattenedFields);
               return (
                 <li key={entry.id}>
                   <time dateTime={entry.createdAt}>{time.format(new Date(entry.createdAt))}</time>

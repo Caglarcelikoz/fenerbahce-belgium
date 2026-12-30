@@ -72,7 +72,7 @@ export const BoardUsers: CollectionConfig = {
     { name: 'role', label: 'Rol', type: 'select', required: true, options: Object.entries(ROLES).map(([value, label]) => ({ value, label })) },
     // Needed to act as a Reference (R7). One account per member.
     { name: 'member', label: 'Üye kaydı', type: 'relationship', relationTo: 'members', unique: true },
-    { name: 'passwordSetAt', type: 'date' },
-    { name: 'blockedAt', type: 'date' },
+    { name: 'passwordSetAt', type: 'date', admin: { hidden: true } },
+    { name: 'blockedAt', type: 'date', admin: { hidden: true } },
   ],
 };

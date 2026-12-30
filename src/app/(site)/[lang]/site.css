@@ -1,0 +1,64 @@
+/* --navy and --yellow come from the CMS, on <html>. */
+:root { --side: clamp(18px, 4vw, 64px); --muted: #535F76; --line: #DDE2EC; --soft: #D3DCF0; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); background: #fff; color: var(--navy); font: 16px/1.55 var(--font-inter), "Helvetica Neue", Arial, sans-serif; }
+h1, p { margin: 0; }
+h1 { font: 800 clamp(42px, 7vw, 100px)/.95 var(--font-barlow), "Arial Narrow", sans-serif; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 4px; }
+.header :focus-visible, .footer :focus-visible { outline-color: var(--yellow); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 650; text-decoration: none; }
+.skip { position: absolute; z-index: 9; top: 0; left: 0; padding: 12px 18px; background: #fff; transform: translateY(-110%); }
+.skip:focus { transform: none; }
+
+/* The rows of the page: bar and header together, then the content, then the footer. */
+body { grid-template-rows: auto auto 1fr auto; }
+.bar { grid-row: 1; padding: 10px var(--side); background: var(--yellow); color: var(--navy); font-weight: 650; text-align: center; text-decoration: none; }
+a.bar:hover { text-decoration: underline; }
+.header { grid-row: 2; position: relative; display: flex; align-items: center; gap: 20px; padding: 11px var(--side); background: var(--navy); color: #fff; }
+main { grid-row: 3; }
+.footer { grid-row: 4; }
+
+.header a { text-decoration: none; }
+.header :where(nav, .mobile) a, .sign-in { display: inline-flex; align-items: center; min-height: 44px; }
+.header a:hover { text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: 11px; font: 800 22px/1 var(--font-barlow), "Arial Narrow", sans-serif; text-transform: uppercase; }
+.brand img { flex: none; width: 50px; height: 50px; }
+.menu { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 20px; margin-left: auto; font-weight: 500; }
+.languages { display: flex; font-size: 14px; color: var(--soft); }
+.languages a { min-width: 32px; justify-content: center; }
+.languages [aria-current] { color: var(--yellow); font-weight: 700; }
+.sign-in { white-space: nowrap; font-size: 15px; }
+.header .join { background: var(--yellow); color: var(--navy); white-space: nowrap; }
+.mobile { display: none; }
+
+.footer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 34px; padding: 30px var(--side); border-top: 8px solid var(--yellow); background: var(--navy); color: var(--soft); font-size: 15px; }
+.footer address { flex: 1 1 260px; font-style: normal; overflow-wrap: anywhere; }
+.footer .links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.footer .links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.notice { grid-column: 1 / -1; padding: 12px var(--side); background: #FFF1C2; color: #5C4300; }
+.home { display: grid; grid-template-rows: auto minmax(230px, 1fr) auto; background: var(--yellow); overflow: hidden; }
+.home .scarf { grid-row: 2; display: block; width: 100%; height: 0; min-height: 100%; }
+.home .text { grid-row: 3; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px 40px; align-items: end; padding: 20px var(--side) clamp(22px, 4vh, 44px); }
+.home .text p { font-size: clamp(16px, 1.35vw, 19px); max-width: 48ch; }
+.missing { display: grid; align-content: center; justify-items: start; gap: 18px; padding: 60px var(--side); }
+.missing h1 { font-size: clamp(42px, 6vw, 76px); }
+
+@media (max-width: 1080px) {
+  .menu, .sign-in { display: none; }
+  .languages { margin-left: auto; }
+  .mobile { display: block; }
+  .mobile summary { display: grid; place-items: center; width: 44px; height: 44px; list-style: none; cursor: pointer; }
+  .mobile summary::-webkit-details-marker { display: none; }
+  .mobile div { position: absolute; z-index: 5; inset: 100% 0 auto; display: grid; padding: 8px var(--side) 18px; background: var(--navy); border-top: 1px solid #ffffff30; }
+  .mobile div a { min-height: 50px; border-bottom: 1px solid #ffffff20; font-size: 18px; }
+}
+@media (max-width: 640px) {
+  .header { gap: 8px; }
+  .brand b { display: none; }
+  .brand img { width: 44px; height: 44px; }
+  .languages a { min-width: 30px; }
+  .header .button { min-height: 44px; padding: 4px 12px; font-size: 15px; line-height: 1.15; text-align: center; white-space: normal; }
+  .home .text { grid-template-columns: minmax(0, 1fr); }
+}

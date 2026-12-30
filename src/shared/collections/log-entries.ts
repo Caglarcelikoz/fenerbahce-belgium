@@ -1,4 +1,4 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, PayloadRequest } from 'payload';
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, FlattenedField, GlobalAfterChangeHook, GlobalConfig, PayloadRequest } from 'payload';
 import { may, nobody } from '@/shared/access';
 
 export const LOG_ACTIONS = {
@@ -48,10 +48,16 @@ export async function log(req: PayloadRequest, entry: Entry) {
 
 const TECHNICAL = ['id', 'createdAt', 'updatedAt'];
 
+type Doc = Record<string, unknown>;
+const changedFields = (fields: FlattenedField[], doc: Doc, previous: Doc | undefined) =>
+  fields
+    .filter((field) => !('virtual' in field && field.virtual) && !TECHNICAL.includes(field.name))
+    .map(({ name }) => name)
+    .filter((name) => JSON.stringify(doc[name] ?? null) !== JSON.stringify(previous?.[name] ?? null));
+
 const afterChange: CollectionAfterChangeHook = async ({ collection, doc, previousDoc, operation, req }) => {
   if (!req.user) return;
-  const fields = collection.flattenedFields.filter((field) => !('virtual' in field && field.virtual) && !TECHNICAL.includes(field.name)).map(({ name }) => name);
-  const changed = operation === 'create' ? [] : fields.filter((name) => JSON.stringify(doc[name] ?? null) !== JSON.stringify(previousDoc[name] ?? null));
+  const changed = operation === 'create' ? [] : changedFields(collection.flattenedFields, doc, previousDoc);
   if (operation === 'update' && !changed.length) return;
   await log(req, { action: operation === 'create' ? 'created' : 'changed', collection: collection.slug, record: String(doc.id), details: changed.join(',') || undefined });
 };
@@ -68,4 +74,16 @@ export const logged = (collection: CollectionConfig): CollectionConfig => ({
     afterChange: [...(collection.hooks?.afterChange ?? []), afterChange],
     afterDelete: [...(collection.hooks?.afterDelete ?? []), afterDelete],
   },
+});
+
+const afterGlobalChange: GlobalAfterChangeHook = async ({ global, doc, previousDoc, req }) => {
+  if (!req.user) return;
+  const changed = changedFields(global.flattenedFields, doc, previousDoc);
+  if (changed.length) await log(req, { action: 'changed', collection: global.slug, details: changed.join(',') });
+};
+
+/** The same for a page with settings, of which there is only one. */
+export const loggedGlobal = (global: GlobalConfig): GlobalConfig => ({
+  ...global,
+  hooks: { ...global.hooks, afterChange: [...(global.hooks?.afterChange ?? []), afterGlobalChange] },
 });

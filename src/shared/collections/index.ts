@@ -3,6 +3,7 @@ import { may, nobody } from '@/shared/access';
 import { BoardUsers } from './board-users';
 import { LogEntries, logged } from './log-entries';
 import { Members } from './members';
+import { siteGlobals } from './site';
 import { RecoveryCodes, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
@@ -11,10 +12,11 @@ export const collections: CollectionConfig[] = [logged(Members), BoardUsers, Log
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {
   slug: 'role-levels',
+  label: 'Roller',
   admin: { hidden: true },
   custom: { area: 'system' },
   access: { read: may('system', 'view'), update: nobody },
   fields: [{ name: 'levels', type: 'json' }],
 };
 
-export const globals: GlobalConfig[] = [RoleLevels];
+export const globals: GlobalConfig[] = [...siteGlobals, RoleLevels];

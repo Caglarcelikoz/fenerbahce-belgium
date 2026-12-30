@@ -8,7 +8,7 @@ const day = { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' }
 export const Members: CollectionConfig = {
   slug: 'members',
   labels: { singular: 'Üye', plural: 'Üyeler' },
-  admin: { useAsTitle: 'lastName', defaultColumns: ['memberNumber', 'firstName', 'lastName', 'status', 'validUntil'] },
+  admin: { group: 'Üyelik', hideAPIURL: true, useAsTitle: 'lastName', defaultColumns: ['memberNumber', 'firstName', 'lastName', 'status', 'validUntil'] },
   ...inArea('members'),
   fields: [
     { name: 'firstName', label: 'Ad', type: 'text', required: true },

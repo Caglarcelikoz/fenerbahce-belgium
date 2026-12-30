@@ -1,4 +1,4 @@
-import { NAME, ROWS, SOON, type Scarf } from './stitches';
+import { NAME, ROWS, type Scarf } from './stitches';
 
 const SPRITE_LIMIT = 15800; // widest canvas that browsers draw reliably, minus some room
 const STEP = 4; // width in px of the slices that make the wave
@@ -61,9 +61,8 @@ export function runScarves(canvas: HTMLCanvasElement) {
     bands = [knit(NAME, stitch)];
     bands[0].offset = bands[0].length - (phone ? width * .05 : (width - NAME.head * stitch) / 2);
     if (phone || height > scarfHeight * 2.15) {
-      const soon = knit(SOON, stitch);
-      soon.offset = (soon.length + (SOON.head * stitch - width) / 2) % soon.length;
-      bands.push(soon);
+      // The same scarf again, further along and the other way.
+      bands.push({ ...bands[0], direction: -1, offset: bands[0].length * .55 });
     }
     // A phone hides its address bar while scrolling: keep the scarves where they were.
     if (sameWidth) bands.forEach((band, i) => { if (old[i]) band.offset = old[i].offset / old[i].length * band.length; });

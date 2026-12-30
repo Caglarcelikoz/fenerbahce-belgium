@@ -1,6 +1,7 @@
 import * as migration_20261230_144929_members_and_board_users from './20261230_144929_members_and_board_users';
 import * as migration_20261230_153525_board_sign_in from './20261230_153525_board_sign_in';
 import * as migration_20261230_162903_roles_and_log from './20261230_162903_roles_and_log';
+import * as migration_20261230_164833_site_settings from './20261230_164833_site_settings';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261230_162903_roles_and_log.up,
     down: migration_20261230_162903_roles_and_log.down,
-    name: '20261230_162903_roles_and_log'
+    name: '20261230_162903_roles_and_log',
+  },
+  {
+    up: migration_20261230_164833_site_settings.up,
+    down: migration_20261230_164833_site_settings.down,
+    name: '20261230_164833_site_settings'
   },
 ];

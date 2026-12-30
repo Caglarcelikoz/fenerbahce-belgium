@@ -28,7 +28,11 @@ test('the site refuses every portal and API route', async () => {
   expect(paths).toEqual(expect.arrayContaining(['/cms/login', '/api/login']));
   for (const path of [...paths, '/cms', '/api', '/api/members', '/api/board-users/login', '/api/board-users/first-register', '/api/graphql', '/giris', '/giris/kod', '/parola', '/sistem/kullanicilar', '/sistem/kayitlar', '/hesabim']) {
     for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
-      expect((await ask(hosts.site, path, { method })).status, `${method} ${path}`).toBe(404);
+      const { status, headers } = await ask(hosts.site, path, { method });
+      // Outside /cms, /api and /portal the site first adds its language, and then has no such page.
+      const closed = /^\/(cms|api|portal)(\/|$)/.test(path);
+      if (closed) expect(status, `${method} ${path}`).toBe(404);
+      else expect([status, (await ask(hosts.site, headers.location!, { method })).status], `${method} ${path}`).toEqual([307, 404]);
     }
   }
 });
@@ -54,7 +58,7 @@ test('the site refuses the server functions of the portal, even with a portal se
   });
 
   expect((await call(hosts.portal, '/cms')).text).toContain('memberNumber'); // the call itself is right
-  for (const path of ['/', '/boyle-bir-sayfa-yok']) expect((await call(hosts.site, path)).text, path).not.toContain('memberNumber');
+  for (const path of ['/', '/tr', '/tr/boyle-bir-sayfa-yok']) expect((await call(hosts.site, path)).text, path).not.toContain('memberNumber');
   expect((await call(hosts.site, '/cms')).status).toBe(404);
 
   // Our own functions too: none of them does anything on the site.
@@ -62,7 +66,7 @@ test('the site refuses the server functions of the portal, even with a portal se
   expect(own.length).toBeGreaterThan(10);
   const before = mailCount();
   for (const [action] of own) {
-    const { headers, text } = await ask(hosts.site, '/', {
+    const { headers, text } = await ask(hosts.site, '/tr', {
       method: 'POST',
       headers: { cookie, origin: `http://${hosts.site}`, 'next-action': action, 'content-type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify([{}, {}]),
@@ -76,7 +80,7 @@ test('the site refuses the server functions of the portal, even with a portal se
 test('the portal refuses every page of the site', async () => {
   const paths = routes('(site)').filter((path) => path !== '/'); // the portal has its own start there
   expect(paths).toContain('/login');
-  for (const path of [...paths, '/haberler', '/logo.svg', '/robots.txt']) expect((await ask(hosts.portal, path)).status, path).toBe(404);
+  for (const path of [...paths, '/tr', '/nl/haberler', '/haberler', '/logo.svg', '/robots.txt']) expect((await ask(hosts.portal, path)).status, path).toBe(404);
   const start = await ask(hosts.portal, '/');
   expect(start.status).toBe(307);
   expect(start.headers.location).toBe('/giris');
@@ -87,6 +91,6 @@ test('an unknown address shows nothing', async () => {
 });
 
 test('the portal gives no data without signing in and stays out of search engines', async () => {
-  for (const path of ['/api/members', '/api/board-users', '/api/sign-in-codes', '/api/recovery-codes', '/api/log-entries']) expect((await ask(hosts.portal, path)).status, path).toBe(403);
+  for (const path of ['/api/members', '/api/board-users', '/api/sign-in-codes', '/api/recovery-codes', '/api/log-entries', '/api/globals/home', '/api/globals/menus', '/api/globals/site-settings', '/api/globals/site-texts']) expect((await ask(hosts.portal, path)).status, path).toBe(403);
   expect((await ask(hosts.portal, '/giris')).headers['x-robots-tag']).toContain('noindex');
 });

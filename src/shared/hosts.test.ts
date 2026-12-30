@@ -19,9 +19,13 @@ describe('answerFor', () => {
     'keeps %s off the site', (path) => expect(answerFor('site', path)).toBe('not-found'),
   );
 
-  it.each(['/', '/haberler', '/cmsx', '/apinin-hikayesi', '/logo.svg'])('serves %s on the site', (path) => expect(answerFor('site', path)).toBe('serve'));
+  it.each(['/tr', '/nl/haberler', '/tr/cms', '/logo.svg', '/_next/image'])('serves %s on the site', (path) => expect(answerFor('site', path)).toBe('serve'));
+
+  it.each(['/', '/haberler', '/cmsx', '/apinin-hikayesi', '/de', '/TR', '/trx', '/constructor'])('puts a language in front of %s', (path) => expect(answerFor('site', path)).toBe('choose-language'));
 
   it.each(['/cms', '/cms/collections/members', '/api/members', '/_next/image'])('serves %s on the portal', (path) => expect(answerFor('portal', path)).toBe('serve'));
+
+  it('replaces the account page of Payload by our own', () => expect(answerFor('portal', '/cms/account')).toBe('portal-account'));
 
   it.each(['/cms/login', '/cms/forgot', '/cms/reset/abc', '/cms/create-first-user'])('replaces %s by our own sign-in', (path) =>
     expect(answerFor('portal', path)).toBe('portal-sign-in'),

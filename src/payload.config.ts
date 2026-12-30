@@ -5,8 +5,10 @@ import { tr } from '@payloadcms/translations/languages/tr';
 import { buildConfig } from 'payload';
 import { collections, globals } from '@/shared/collections';
 import { env } from '@/shared/env';
+import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH, MAIN } from '@/shared/languages/languages';
 import { isLocalDatabase } from '@/shared/local-database';
 import { localMail } from '@/shared/mail';
+import { leftInEnglish } from '@/shared/payload-turkish';
 
 const src = path.dirname(fileURLToPath(import.meta.url));
 
@@ -30,11 +32,15 @@ export default buildConfig({
   }),
   admin: {
     user: 'board-users',
+    dateFormat: 'dd.MM.yyyy HH:mm',
+    components: { graphics: { Icon: '/portal/cms/brand#Icon' }, beforeNavLinks: ['/portal/cms/brand#BackToPortal'] },
     avatar: 'default', // the other choice asks an outside service
     meta: { titleSuffix: ' | BFBD Yönetim' },
     importMap: { baseDir: src, importMapFile: path.join(src, 'app/(portal)/(cms)/cms/importMap.js') },
   },
-  i18n: { supportedLanguages: { tr }, fallbackLanguage: 'tr' },
+  // The portal itself is in Turkish only; the content of the site has four languages.
+  i18n: { supportedLanguages: { tr }, fallbackLanguage: 'tr', translations: { tr: leftInEnglish } },
+  localization: { locales: LANGUAGE_CODES.map((code) => ({ code, label: LANGUAGES_IN_TURKISH[code] })), defaultLocale: MAIN, fallback: false },
   graphQL: { disable: true },
   telemetry: false,
   typescript: { outputFile: path.join(src, 'payload-types.ts') },

@@ -2,18 +2,25 @@ import { expect, test } from '@playwright/test';
 import { secondBoardUser } from '../src/seed/data';
 import { lastMail, portal } from './portal';
 
-test('a visitor sees the home page, and "not found" for a wrong address', async ({ page }) => {
-  let script = 0;
+test('the home page fits, stays light and sets no cookies', async ({ page }) => {
+  const weight = { script: 0, all: 0 };
   page.on('response', async (response) => {
-    if (response.request().resourceType() === 'script') script += (await response.request().sizes()).responseBodySize;
+    const { responseBodySize } = await response.request().sizes().catch(() => ({ responseBodySize: 0 }));
+    weight.all += responseBodySize;
+    if (response.request().resourceType() === 'script') weight.script += responseBodySize;
   });
-  await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('YAKINDA BURADAYIZ');
+  await page.goto('/tr', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Belçika’daki Fenerbahçeliler bir arada');
   expect(await page.context().cookies()).toEqual([]);
-  expect(script, 'script on the home page, in bytes').toBeLessThan(200_000);
+  console.log('home page, in bytes', weight);
+  expect(weight.script, 'script on the home page, in bytes').toBeLessThan(200_000);
+  expect(weight.all, 'everything on the home page, in bytes').toBeLessThan(400_000);
 
-  expect((await page.goto('/boyle-bir-sayfa-yok'))!.status()).toBe(404);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('SAYFA BULUNAMADI');
+  for (const path of ['/tr', '/nl', '/fr', '/en', '/fr/boyle-bir-sayfa-yok']) {
+    const response = (await page.goto(path))!;
+    expect(response.status()).toBe(path.includes('sayfa') ? 404 : 200);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} is wider than the screen`).toBeLessThanOrEqual(0);
+  }
 });
 
 test('a board user signs in on the portal and sees members in every status', async ({ page }) => {
