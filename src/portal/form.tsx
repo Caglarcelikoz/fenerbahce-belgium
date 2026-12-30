@@ -37,12 +37,6 @@ export function Form({ action, button, quiet, once, readOnly, email, children, a
         {state.error && <p className="rounded-lg bg-red-pale px-3.25 py-2.75 text-sm text-red">{state.error}</p>}
         {state.done && <p className="rounded-lg bg-green-pale px-3.25 py-2.75 text-sm text-green">{state.done}</p>}
       </div>
-      {!!state.codes?.length && (
-        <>
-          <p><b>Kurtarma kodların.</b> E-posta çalışmazsa kod yerine birini yaz. Her biri bir kez çalışır. Şimdi güvenli bir yere yaz: bir daha gösterilmez.</p>
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2 rounded-lg bg-back p-3.5 font-mono leading-[normal] font-semibold">{state.codes.map((code) => <li key={code}>{code}</li>)}</ul>
-        </>
-      )}
       {once && state.done ? after : !readOnly && <Submit quiet={quiet}>{button}</Submit>}
     </form>
   );

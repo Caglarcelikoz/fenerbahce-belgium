@@ -3,7 +3,7 @@ import { log, type LogAction } from '@/shared/collections/log-entries';
 import { env } from '@/shared/env';
 import { sendToBoardUser } from '@/shared/messages/send';
 import type { Role } from '@/shared/roles/roles';
-import { fingerprint, newRecoveryCode, newToken, tidy } from './secrets';
+import { newToken } from './secrets';
 import { endAccess } from './store';
 
 const HOUR = 60 * 60 * 1000;
@@ -61,7 +61,7 @@ export async function changeEmail(payload: Payload, userId: number, email: strin
   await logUser(payload, 'email-changed', userId, by);
 }
 
-/** Returns recovery codes the first time someone sets a password. Undefined when the link is no longer valid. */
+/** False when the link is no longer valid. */
 export async function setPassword(payload: Payload, token: string, password: string) {
   const req = await createLocalReq({ context: { settingPassword: true } }, payload);
   let userId: number;
@@ -69,20 +69,12 @@ export async function setPassword(payload: Payload, token: string, password: str
     const { user } = await payload.resetPassword({ collection: 'board-users', data: { token, password }, overrideAccess: true, req });
     userId = Number(user.id);
   } catch (error) {
-    if (error instanceof APIError && error.status === 403) return undefined;
+    if (error instanceof APIError && error.status === 403) return false;
     throw error;
   }
   await endAccess(payload, userId); // also the session Payload just made: signing in still asks for a code
   const user = await self(payload, userId);
   await payload.update({ collection: 'board-users', id: userId, data: { passwordSetAt: new Date().toISOString() } });
   await logUser(payload, 'password-set', userId, user);
-  return { recoveryCodes: user.passwordSetAt ? [] : await makeRecoveryCodes(payload, user) };
-}
-
-export async function makeRecoveryCodes(payload: Payload, user: TypedUser & { id: number }) {
-  const codes = Array.from({ length: 8 }, newRecoveryCode);
-  await payload.delete({ collection: 'recovery-codes', where: { user: { equals: user.id } } });
-  for (const code of codes) await payload.create({ collection: 'recovery-codes', data: { user: user.id, code: fingerprint('recovery', tidy(code)) } });
-  await logUser(payload, 'recovery-codes-made', user.id, user);
-  return codes;
+  return true;
 }

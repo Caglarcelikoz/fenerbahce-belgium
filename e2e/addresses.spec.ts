@@ -91,6 +91,6 @@ test('an unknown address shows nothing', async () => {
 });
 
 test('the portal gives no data without signing in and stays out of search engines', async () => {
-  for (const path of ['/api/members', '/api/board-users', '/api/sign-in-codes', '/api/recovery-codes', '/api/log-entries', '/api/globals/home', '/api/globals/menus', '/api/globals/site-settings', '/api/globals/site-texts']) expect((await ask(hosts.portal, path)).status, path).toBe(403);
+  for (const path of ['/api/members', '/api/board-users', '/api/sign-in-codes', '/api/log-entries', '/api/globals/home', '/api/globals/menus', '/api/globals/site-settings', '/api/globals/site-texts']) expect((await ask(hosts.portal, path)).status, path).toBe(403);
   expect((await ask(hosts.portal, '/giris')).headers['x-robots-tag']).toContain('noindex');
 });

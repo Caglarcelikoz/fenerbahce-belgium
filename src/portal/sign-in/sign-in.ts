@@ -3,9 +3,8 @@ import { AuthenticationError, getFieldsToSign, jwtSign, LockedAuth, type Payload
 import { SecondStepRequired, SESSION_SECONDS } from '@/shared/collections/board-users';
 import { MailError } from '@/shared/mail';
 import { sendToBoardUser } from '@/shared/messages/send';
-import { logUser } from './accounts';
 import { fingerprint, newCode, newToken, tidy } from './secrets';
-import { addSession, saveCode, takeAttempt, spendCode, spendRecoveryCode } from './store';
+import { addSession, saveCode, takeAttempt, spendCode } from './store';
 
 /** Step 1. Payload checks the password and counts wrong ones; our hook stops it before there is a session. */
 export async function checkPassword(payload: Payload, email: string, password: string) {
@@ -49,16 +48,12 @@ export async function checkCode(payload: Payload, browser: string | undefined, t
   if (!attempt) return { ok: false, reason: 'expired' } as const;
 
   const { userId } = attempt;
-  const entered = tidy(typed);
-  const right = fingerprint('code', `${owner}:${entered}`) === attempt.code;
-  const recovered = !right && (await spendRecoveryCode(payload, userId, fingerprint('recovery', entered)));
-  if (!right && !recovered) return { ok: false, reason: 'wrong' } as const;
+  if (fingerprint('code', `${owner}:${tidy(typed)}`) !== attempt.code) return { ok: false, reason: 'wrong' } as const;
   if (!(await spendCode(payload, attempt.id))) return { ok: false, reason: 'expired' } as const;
 
   const user = await payload.findByID({ collection: 'board-users', id: userId, depth: 0 });
   const sid = await addSession(payload, userId);
   if (!sid) return { ok: false, reason: 'expired' } as const; // blocked a moment ago
-  if (recovered) await logUser(payload, 'recovery-code-used', userId, { ...user, collection: 'board-users' });
   const { token } = await jwtSign({
     fieldsToSign: getFieldsToSign({ collectionConfig: payload.collections['board-users'].config, email: user.email, sid, user: { ...user, collection: 'board-users' } }),
     secret: payload.secret,

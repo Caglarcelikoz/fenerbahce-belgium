@@ -12,6 +12,7 @@ export const LOG_ACTIONS = {
   'password-reset': 'Parolasını sıfırladı',
   'password-set': 'Parola belirledi',
   'email-changed': 'E-postasını değiştirdi',
+  // No longer happens; old entries still hold these two.
   'recovery-codes-made': 'Kurtarma kodları oluşturdu',
   'recovery-code-used': 'Kurtarma koduyla girdi',
   'levels-changed': 'Yetkileri değiştirdi',

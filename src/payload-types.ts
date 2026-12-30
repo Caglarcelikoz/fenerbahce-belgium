@@ -72,7 +72,6 @@ export interface Config {
     'log-entries': LogEntry;
     'sent-messages': SentMessage;
     'sign-in-codes': SignInCode;
-    'recovery-codes': RecoveryCode;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -85,7 +84,6 @@ export interface Config {
     'log-entries': LogEntriesSelect<false> | LogEntriesSelect<true>;
     'sent-messages': SentMessagesSelect<false> | SentMessagesSelect<true>;
     'sign-in-codes': SignInCodesSelect<false> | SignInCodesSelect<true>;
-    'recovery-codes': RecoveryCodesSelect<false> | RecoveryCodesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -254,17 +252,6 @@ export interface SignInCode {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "recovery-codes".
- */
-export interface RecoveryCode {
-  id: number;
-  user: number | BoardUser;
-  code: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -306,10 +293,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'sign-in-codes';
         value: number | SignInCode;
-      } | null)
-    | ({
-        relationTo: 'recovery-codes';
-        value: number | RecoveryCode;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -442,16 +425,6 @@ export interface SignInCodesSelect<T extends boolean = true> {
   attempts?: T;
   expiresAt?: T;
   usedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "recovery-codes_select".
- */
-export interface RecoveryCodesSelect<T extends boolean = true> {
-  user?: T;
-  code?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -36,10 +36,6 @@ export async function spendCode(payload: Payload, id: number) {
   return (await run(payload, sql`UPDATE sign_in_codes SET used_at = now() WHERE id = ${id} AND used_at IS NULL RETURNING id`)).length === 1;
 }
 
-export async function spendRecoveryCode(payload: Payload, userId: number, code: string) {
-  return (await run(payload, sql`DELETE FROM recovery_codes WHERE user_id = ${userId} AND code = ${code} RETURNING id`)).length === 1;
-}
-
 /** Undefined for someone who is blocked. */
 export async function addSession(payload: Payload, userId: number) {
   const id = randomUUID();

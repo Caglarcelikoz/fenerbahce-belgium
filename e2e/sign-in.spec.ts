@@ -122,12 +122,12 @@ test('nothing outside our own screens changes users, codes or the log', async ({
   expect((await api(page, '/board-users', { name: 'x', email: 'x@example.com', password: 'x' })).status()).toBe(403);
   expect((await api(page, `/board-users/${id}`, undefined, 'DELETE')).status()).toBe(403);
   expect((await api(page, '/log-entries', { action: 'invited' })).status()).toBe(403);
-  for (const path of ['/sign-in-codes', '/recovery-codes']) expect((await api(page, path, undefined, 'GET')).status(), path).toBe(403);
+  expect((await api(page, '/sign-in-codes', undefined, 'GET')).status()).toBe(403);
   const users = await (await api(page, '/board-users', undefined, 'GET')).text();
   for (const secret of ['hash', 'salt', 'resetPasswordToken']) expect(users).not.toContain(secret);
 });
 
-test('an invited person chooses a password and gets recovery codes once', async ({ page, browser }) => {
+test('an invited person chooses a password once and signs in with it', async ({ page, browser }) => {
   await signIn(page);
   const user = await newUser(page, 'davetli');
   await expect(card(page, user.email)).toContainText('Davet bekliyor');
@@ -136,23 +136,13 @@ test('an invited person chooses a password and gets recovery codes once', async 
   await theirs.goto(user.link);
   await choosePassword(theirs, user.link, user.password);
   await expect(theirs.getByText('Parolan kaydedildi.')).toBeVisible();
-  const codes = await theirs.locator('main li').allTextContents();
-  expect(codes).toHaveLength(8);
   expect(await sessionCookie(theirs)).toBeUndefined();
   expect(await isSignedIn(theirs)).toBe(false);
-  expect(database('SELECT code FROM recovery_codes LIMIT 1')).toMatch(/^[0-9a-f]{64}$/);
 
   await choosePassword(theirs, user.link, 'nog-een-keer-1907');
   await expect(theirs.getByText('Bu bağlantı artık geçerli değil')).toBeVisible();
 
-  await givePassword(theirs, user);
-  await giveCode(theirs, codes[0].toLowerCase());
-  await expect(theirs).toHaveURL(`${portal}/`);
-  await theirs.getByRole('button', { name: 'Çıkış yap' }).click();
-  await expect(theirs).toHaveURL(`${portal}/giris`);
-  await givePassword(theirs, user);
-  await giveCode(theirs, codes[0]);
-  await expect(theirs.getByText('Kod hatalı')).toBeVisible();
+  await signIn(theirs, user);
 
   await page.reload();
   await expect(card(page, user.email)).toContainText('Etkin');
@@ -181,7 +171,6 @@ test('a forgotten password is renewed by email and ends every session', async ({
 
   await choosePassword(visitor, link, 'yepyeni-parola-1907');
   await expect(visitor.getByText('Parolan kaydedildi.')).toBeVisible();
-  expect(await visitor.locator('main li').count()).toBe(0);
   expect(await isSignedIn(visitor)).toBe(false);
   expect(await isSignedIn(theirs)).toBe(false);
   await signIn(visitor, { ...user, password: 'yepyeni-parola-1907' });
@@ -277,7 +266,7 @@ test('a release invites the first board user, until someone has a password', asy
     expect(link).not.toBe(first);
     expect(users()).toBe('1');
     await choosePassword(page, link, 'uzun-bir-parola-1907');
-    await expect(page.getByText('kurtarma', { exact: false }).first()).toBeVisible();
+    await expect(page.getByText('Parolan kaydedildi.')).toBeVisible();
     expect(release()).toContain('Nobody was invited');
   } finally {
     database(`UPDATE board_users SET password_set_at = now() WHERE id IN (${active})`);

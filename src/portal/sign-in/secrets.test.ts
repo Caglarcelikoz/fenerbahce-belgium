@@ -1,5 +1,5 @@
 import { beforeAll, expect, it } from 'vitest';
-import { fingerprint, newCode, newRecoveryCode, tidy } from './secrets';
+import { fingerprint, newCode, tidy } from './secrets';
 
 beforeAll(() => { process.env.PAYLOAD_SECRET = 'only-for-tests'; });
 
@@ -9,13 +9,11 @@ it('makes codes of six digits, also when they start with zero', () => {
   expect(codes.some((code) => code.startsWith('0'))).toBe(true);
 });
 
-it('makes recovery codes that are easy to copy, and reads them back in any notation', () => {
-  const code = newRecoveryCode();
-  expect(code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
-  expect(tidy(` ${code.toLowerCase().replace('-', ' ')} `)).toBe(code.replaceAll('-', ''));
+it('reads a code in any notation', () => {
+  expect(tidy(' 012 3-45 ')).toBe('012345');
 });
 
 it('gives the same text another fingerprint for another purpose', () => {
   expect(fingerprint('code', '123456')).toBe(fingerprint('code', '123456'));
-  expect(fingerprint('code', '123456')).not.toBe(fingerprint('recovery', '123456'));
+  expect(fingerprint('code', '123456')).not.toBe(fingerprint('browser', '123456'));
 });
