@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { secondBoardUser, seedBoardUser } from '../src/seed/data';
-import { database, giveCode, givePassword, lastMail, mailCount, portal, sessionCookie, signIn } from './portal';
+import { database, giveCode, givePassword, invite, lastMail, mailCount, portal, sessionCookie, signIn } from './portal';
 
 const json = { 'content-type': 'application/json', origin: portal };
 const api = (page: Page, path: string, data?: object, method = 'POST') => page.request.fetch(`${portal}/api${path}`, { method, headers: json, data });
@@ -9,12 +9,7 @@ const isSignedIn = async (page: Page) => (await (await api(page, '/board-users/m
 /** Someone invited by the seed user, with a password of their own. */
 async function newUser(page: Page, name: string) {
   const user = { name, email: `${name}-${Date.now()}@example.com`, password: 'uzun-bir-parola-1907' };
-  await page.goto(`${portal}/kullanicilar`);
-  await page.getByLabel('Ad soyad').fill(name);
-  await page.getByLabel('E-posta', { exact: true }).fill(user.email);
-  await page.getByRole('button', { name: 'Davet gönder' }).click();
-  await expect(page.getByText(`${name} davet edildi.`)).toBeVisible();
-  return { ...user, link: (await lastMail(user.email)).link };
+  return { ...user, link: await invite(page, { ...user, role: 'board-member' }) };
 }
 
 async function choosePassword(page: Page, link: string, password: string) {
@@ -31,7 +26,7 @@ test('the right password alone gives no session, in any way', async ({ page }) =
   const before = sessions();
   await givePassword(page);
   expect(await sessionCookie(page)).toBeUndefined();
-  await page.goto(`${portal}/kullanicilar`);
+  await page.goto(`${portal}/sistem/kullanicilar`);
   await expect(page).toHaveURL(`${portal}/giris`);
 
   const { email, password } = seedBoardUser;

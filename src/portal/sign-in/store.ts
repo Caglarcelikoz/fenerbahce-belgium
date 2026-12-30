@@ -40,13 +40,17 @@ export async function spendRecoveryCode(payload: Payload, userId: number, code: 
   return (await run(payload, sql`DELETE FROM recovery_codes WHERE user_id = ${userId} AND code = ${code} RETURNING id`)).length === 1;
 }
 
+/** Undefined for someone who is blocked. */
 export async function addSession(payload: Payload, userId: number) {
   const id = randomUUID();
   await run(payload, sql`DELETE FROM board_users_sessions WHERE _parent_id = ${userId} AND expires_at < now()`);
-  await run(payload, sql`
+  const added = await run(payload, sql`
     INSERT INTO board_users_sessions (id, _parent_id, _order, created_at, expires_at)
     SELECT ${id}, ${userId}, coalesce(max(_order), 0) + 1, now(), now() + make_interval(secs => ${SESSION_SECONDS})
-    FROM board_users_sessions WHERE _parent_id = ${userId}`);
+    FROM board_users_sessions WHERE _parent_id = ${userId}
+    HAVING EXISTS (SELECT 1 FROM board_users WHERE id = ${userId} AND blocked_at IS NULL)
+    RETURNING id`);
+  if (!added.length) return undefined;
   await run(payload, sql`UPDATE board_users SET login_attempts = 0, lock_until = NULL WHERE id = ${userId}`);
   return id;
 }
@@ -57,3 +61,21 @@ export async function endAccess(payload: Payload, userId: number) {
   await run(payload, sql`UPDATE sign_in_codes SET used_at = now() WHERE user_id = ${userId} AND used_at IS NULL`);
   await run(payload, sql`UPDATE board_users SET reset_password_token = NULL, reset_password_expiration = NULL WHERE id = ${userId}`);
 }
+
+/** False when nobody would be left who can manage users. One change at a time, so two administrators cannot remove each other. */
+export const setRole = (payload: Payload, userId: number, role: string) =>
+  keepAdministrator(payload, userId, role === 'administrator', sql`role = ${role}::enum_board_users_role`);
+
+export const block = (payload: Payload, userId: number) => keepAdministrator(payload, userId, false, sql`blocked_at = now()`);
+
+const keepAdministrator = (payload: Payload, userId: number, staysAdministrator: boolean, change: ReturnType<typeof sql>) =>
+  payload.db.drizzle.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('board-users-administrator'))`);
+    const { rows } = await tx.execute(sql`
+      UPDATE board_users u SET ${change}, updated_at = now()
+      WHERE id = ${userId} AND (
+        ${staysAdministrator} OR role <> 'administrator' OR blocked_at IS NOT NULL
+        OR EXISTS (SELECT 1 FROM board_users o WHERE o.id <> u.id AND o.role = 'administrator' AND o.blocked_at IS NULL AND o.password_set_at IS NOT NULL)
+      ) RETURNING id`);
+    return rows.length === 1;
+  });

@@ -1,6 +1,7 @@
 import type { CollectionConfig, PayloadHandler } from 'payload';
-import { boardUsersOnly } from '@/shared/access';
+import { levelFor, nobody } from '@/shared/access';
 import { env } from '@/shared/env';
+import { AREA_NAMES, reaches, ROLES } from '@/shared/roles/roles';
 
 export const SESSION_SECONDS = 12 * 60 * 60;
 
@@ -19,7 +20,6 @@ declare module 'payload' {
 }
 
 const refuse: PayloadHandler = () => Response.json({ message: 'Not Found' }, { status: 404 });
-const nobody = () => false;
 
 export const BoardUsers: CollectionConfig = {
   slug: 'board-users',
@@ -31,11 +31,15 @@ export const BoardUsers: CollectionConfig = {
     removeTokenFromResponses: true,
     cookies: { sameSite: 'Lax', secure: env.portalUrl.startsWith('https:') },
   },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'email', 'passwordSetAt'] },
-  // Changes go through the page Kullanıcılar, which logs them and ends sessions.
+  admin: { useAsTitle: 'name', hidden: true }, // has its own page, which logs changes and ends sessions
+  custom: { area: 'system' },
   access: {
-    admin: ({ req }) => req.user?.collection === 'board-users',
-    read: boardUsersOnly,
+    admin: async ({ req }) => (await Promise.all(AREA_NAMES.map((area) => levelFor(req, area)))).some((level) => level !== 'none'),
+    // Everyone sees their own account; the others only with access to the system area.
+    read: async ({ req }) => {
+      if (reaches(await levelFor(req, 'system'), 'view')) return true;
+      return req.user?.collection === 'board-users' && { id: { equals: req.user.id } };
+    },
     create: nobody,
     update: nobody,
     delete: nobody,
@@ -65,6 +69,10 @@ export const BoardUsers: CollectionConfig = {
   })),
   fields: [
     { name: 'name', label: 'Ad soyad', type: 'text', required: true },
-    { name: 'passwordSetAt', label: 'Parola belirlendi', type: 'date', admin: { readOnly: true } },
+    { name: 'role', label: 'Rol', type: 'select', required: true, options: Object.entries(ROLES).map(([value, label]) => ({ value, label })) },
+    // Needed to act as a Reference (R7). One account per member.
+    { name: 'member', label: 'Üye kaydı', type: 'relationship', relationTo: 'members', unique: true },
+    { name: 'passwordSetAt', type: 'date' },
+    { name: 'blockedAt', type: 'date' },
   ],
 };

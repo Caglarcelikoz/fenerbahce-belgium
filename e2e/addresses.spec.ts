@@ -26,7 +26,7 @@ function routes(group: '(site)' | '(portal)') {
 test('the site refuses every portal and API route', async () => {
   const paths = routes('(portal)');
   expect(paths).toEqual(expect.arrayContaining(['/cms/login', '/api/login']));
-  for (const path of [...paths, '/cms', '/api', '/api/members', '/api/board-users/login', '/api/board-users/first-register', '/api/graphql', '/giris', '/giris/kod', '/parola', '/kullanicilar']) {
+  for (const path of [...paths, '/cms', '/api', '/api/members', '/api/board-users/login', '/api/board-users/first-register', '/api/graphql', '/giris', '/giris/kod', '/parola', '/sistem/kullanicilar', '/sistem/kayitlar', '/hesabim']) {
     for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
       expect((await ask(hosts.site, path, { method })).status, `${method} ${path}`).toBe(404);
     }
@@ -58,8 +58,8 @@ test('the site refuses the server functions of the portal, even with a portal se
   expect((await call(hosts.site, '/cms')).status).toBe(404);
 
   // Our own functions too: none of them does anything on the site.
-  const own = Object.entries(manifest.node).filter(([, { filename }]) => filename === 'src/portal/sign-in/actions.ts');
-  expect(own.length).toBeGreaterThan(5);
+  const own = Object.entries(manifest.node).filter(([, { filename }]) => filename.startsWith('src/portal/'));
+  expect(own.length).toBeGreaterThan(10);
   const before = mailCount();
   for (const [action] of own) {
     const { headers, text } = await ask(hosts.site, '/', {

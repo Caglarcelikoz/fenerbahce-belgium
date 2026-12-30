@@ -43,6 +43,7 @@ Run `pnpm exec playwright install chromium` once before the first `pnpm check`. 
 | `src/site`, `src/app/(site)` | The public site |
 | `src/portal`, `src/app/(portal)` | The board portal, with the CMS on `/cms` and its API on `/api` |
 | `src/shared` | Rules and data both need. Lint refuses imports between site and portal |
+| `src/shared/roles`, `src/shared/access.ts` | Who may do what. A new collection uses `inArea(...)` |
 | `src/proxy.ts`, `src/shared/hosts.ts` | Which address serves what. Portal pages live in `src/app/(portal)/portal` and appear without `/portal` in the address |
 | `src/seed` | Fictional data. Never real members |
 

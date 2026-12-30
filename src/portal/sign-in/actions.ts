@@ -1,15 +1,14 @@
 'use server';
 
-import { refresh } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
-import { ValidationError } from 'payload';
 import { portalOnly } from '@/portal/portal-only';
 import { currentBoardUser, payloadClient, requireBoardUser } from '@/portal/session';
 import { SESSION_SECONDS } from '@/shared/collections/board-users';
 import { env } from '@/shared/env';
-import { changeEmail, forgotPassword, invite, makeRecoveryCodes, PASSWORD_LENGTH, resetPassword, setPassword } from './accounts';
+import { forgotPassword, makeRecoveryCodes, PASSWORD_LENGTH, setPassword } from './accounts';
+import { looksLikeEmail, text } from '@/portal/form-data';
 import { checkCode, checkPassword } from './sign-in';
 
 // Every function here can be called by anyone who knows its address, so each one checks for itself.
@@ -18,13 +17,8 @@ export type FormState = { error?: string; done?: string; codes?: string[]; email
 
 const BROWSER_COOKIE = 'giris';
 const cookie = { httpOnly: true, secure: env.portalUrl.startsWith('https:') };
-const text = (form: FormData, name: string) => {
-  const value = form.get(name);
-  return typeof value === 'string' ? value.trim() : '';
-};
 /** Only ever back to the CMS, never to an outside address. */
 const nextPage = (form: FormData) => (/^\/cms(?:[/?]|$)/.test(text(form, 'devam')) ? text(form, 'devam') : '/');
-const looksLikeEmail = (email: string) => email.length < 255 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 export async function passwordStep(_: FormState, form: FormData): Promise<FormState> {
   await portalOnly();
@@ -36,9 +30,11 @@ export async function passwordStep(_: FormState, form: FormData): Promise<FormSt
   if (!result.ok) {
     return {
       email,
-      error: result.reason === 'too-many'
-        ? 'Bugün çok fazla kod istendi. Yarın tekrar dene veya bir yöneticiye sor.'
-        : 'E-posta veya parola hatalı. Beş yanlış denemeden sonra hesap 15 dakika kapanır.',
+      error: {
+        blocked: 'Hesabın kapatıldı. Bir yöneticiye sor.',
+        'too-many': 'Bugün çok fazla kod istendi. Yarın tekrar dene veya bir yöneticiye sor.',
+        wrong: 'E-posta veya parola hatalı. Beş yanlış denemeden sonra hesap 15 dakika kapanır.',
+      }[result.reason],
     };
   }
   (await cookies()).set(BROWSER_COOKIE, result.browser, { ...cookie, sameSite: 'strict', path: '/giris', maxAge: 600 });
@@ -91,55 +87,8 @@ export async function setPasswordStep(_: FormState, form: FormData): Promise<For
   return { done: 'Parolan kaydedildi.', codes: result.recoveryCodes };
 }
 
-// FB-03 limits what follows to administrators. Until then every Board User may do it.
-
-const emailProblem = (error: unknown): FormState => {
-  if (error instanceof ValidationError) return { error: 'Bu e-posta adresi geçersiz veya zaten kullanılıyor.' };
-  throw error;
-};
-
-export async function inviteStep(_: FormState, form: FormData): Promise<FormState> {
-  await portalOnly();
-  const user = await requireBoardUser();
-  const [name, email] = [text(form, 'name'), text(form, 'email')];
-  if (!name || name.length > 100 || !looksLikeEmail(email)) return { error: 'Ad soyad ve geçerli bir e-posta adresi yaz.' };
-  try {
-    await invite(await payloadClient(), { name, email }, user.id);
-  } catch (error) {
-    return emailProblem(error);
-  }
-  refresh();
-  return { done: `${name} davet edildi.` };
-}
-
-export async function resetPasswordStep(_: FormState, form: FormData): Promise<FormState> {
-  await portalOnly();
-  const user = await requireBoardUser();
-  const id = Number(text(form, 'id'));
-  if (!Number.isInteger(id) || id < 1) return { error: 'Kullanıcı bulunamadı.' };
-  await resetPassword(await payloadClient(), id, user.id);
-  if (id === user.id) redirect('/giris');
-  refresh();
-  return { done: 'Oturumları kapatıldı ve yeni bir bağlantı gönderildi.' };
-}
-
-export async function changeEmailStep(_: FormState, form: FormData): Promise<FormState> {
-  await portalOnly();
-  const user = await requireBoardUser();
-  const [id, email] = [Number(text(form, 'id')), text(form, 'email')];
-  if (!Number.isInteger(id) || id < 1 || !looksLikeEmail(email)) return { error: 'Geçerli bir e-posta adresi yaz.' };
-  try {
-    await changeEmail(await payloadClient(), id, email, user.id);
-  } catch (error) {
-    return emailProblem(error);
-  }
-  if (id === user.id) redirect('/giris');
-  refresh();
-  return { done: 'E-posta değiştirildi ve oturumları kapatıldı.' };
-}
-
 export async function recoveryCodesStep(): Promise<FormState> {
   await portalOnly();
   const user = await requireBoardUser();
-  return { done: 'Yeni kurtarma kodların hazır. Eskileri artık çalışmaz.', codes: await makeRecoveryCodes(await payloadClient(), user.id) };
+  return { done: 'Yeni kurtarma kodların hazır. Eskileri artık çalışmaz.', codes: await makeRecoveryCodes(await payloadClient(), user) };
 }

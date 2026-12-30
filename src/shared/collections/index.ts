@@ -1,0 +1,20 @@
+import type { CollectionConfig, GlobalConfig } from 'payload';
+import { may, nobody } from '@/shared/access';
+import { BoardUsers } from './board-users';
+import { LogEntries, logged } from './log-entries';
+import { Members } from './members';
+import { RecoveryCodes, SignInCodes } from './sign-in';
+
+/** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
+export const collections: CollectionConfig[] = [logged(Members), BoardUsers, LogEntries, SignInCodes, RecoveryCodes];
+
+/** One field, so a new area needs no database change. Changed on the page Roller. */
+const RoleLevels: GlobalConfig = {
+  slug: 'role-levels',
+  admin: { hidden: true },
+  custom: { area: 'system' },
+  access: { read: may('system', 'view'), update: nobody },
+  fields: [{ name: 'levels', type: 'json' }],
+};
+
+export const globals: GlobalConfig[] = [RoleLevels];

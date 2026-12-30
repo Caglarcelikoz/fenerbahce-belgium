@@ -1,0 +1,71 @@
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, PayloadRequest } from 'payload';
+import { may, nobody } from '@/shared/access';
+
+export const LOG_ACTIONS = {
+  created: 'Ekledi',
+  changed: 'Değiştirdi',
+  deleted: 'Sildi',
+  invited: 'Davet etti',
+  'user-changed': 'Kullanıcıyı değiştirdi',
+  blocked: 'Engelledi',
+  unblocked: 'Engeli kaldırdı',
+  'password-reset': 'Parolasını sıfırladı',
+  'password-set': 'Parola belirledi',
+  'email-changed': 'E-postasını değiştirdi',
+  'recovery-codes-made': 'Kurtarma kodları oluşturdu',
+  'recovery-code-used': 'Kurtarma koduyla girdi',
+  'levels-changed': 'Yetkileri değiştirdi',
+} as const;
+export type LogAction = keyof typeof LOG_ACTIONS;
+
+/**
+ * Who did what, and when. Holds the names of changed fields, never their contents,
+ * so no personal data or identity number can end up here.
+ */
+export const LogEntries: CollectionConfig = {
+  slug: 'log-entries',
+  labels: { singular: 'Kayıt', plural: 'Kayıtlar' },
+  defaultSort: '-createdAt',
+  admin: { hidden: true }, // has its own page
+  custom: { area: 'system' },
+  access: { create: nobody, read: may('system', 'view'), update: nobody, delete: nobody },
+  fields: [
+    { name: 'action', type: 'select', required: true, index: true, options: Object.entries(LOG_ACTIONS).map(([value, label]) => ({ value, label })) },
+    { name: 'by', type: 'relationship', relationTo: 'board-users' },
+    { name: 'about', type: 'relationship', relationTo: 'board-users' },
+    { name: 'collection', type: 'text' },
+    { name: 'record', type: 'text' },
+    { name: 'details', type: 'text' },
+  ],
+};
+
+type Entry = { action: LogAction; about?: number; collection?: string; record?: string; details?: string };
+
+/** Written in the same transaction as the change itself: both happen, or neither. */
+export async function log(req: PayloadRequest, entry: Entry) {
+  await req.payload.create({ collection: 'log-entries', data: { ...entry, by: req.user?.collection === 'board-users' ? req.user.id : undefined }, req });
+}
+
+const TECHNICAL = ['id', 'createdAt', 'updatedAt'];
+
+const afterChange: CollectionAfterChangeHook = async ({ collection, doc, previousDoc, operation, req }) => {
+  if (!req.user) return;
+  const fields = collection.flattenedFields.filter((field) => !('virtual' in field && field.virtual) && !TECHNICAL.includes(field.name)).map(({ name }) => name);
+  const changed = operation === 'create' ? [] : fields.filter((name) => JSON.stringify(doc[name] ?? null) !== JSON.stringify(previousDoc[name] ?? null));
+  if (operation === 'update' && !changed.length) return;
+  await log(req, { action: operation === 'create' ? 'created' : 'changed', collection: collection.slug, record: String(doc.id), details: changed.join(',') || undefined });
+};
+
+const afterDelete: CollectionAfterDeleteHook = async ({ collection, id, req }) => {
+  if (req.user) await log(req, { action: 'deleted', collection: collection.slug, record: String(id) });
+};
+
+/** Every change by a Board User in this collection lands in the log. */
+export const logged = (collection: CollectionConfig): CollectionConfig => ({
+  ...collection,
+  hooks: {
+    ...collection.hooks,
+    afterChange: [...(collection.hooks?.afterChange ?? []), afterChange],
+    afterDelete: [...(collection.hooks?.afterDelete ?? []), afterDelete],
+  },
+});

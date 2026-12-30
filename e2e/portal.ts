@@ -34,7 +34,7 @@ export async function giveCode(page: Page, code: string) {
 }
 
 /** Signs in and returns the session cookie. */
-export async function signIn(page: Page, user = seedBoardUser) {
+export async function signIn(page: Page, user: { email: string; password: string } = seedBoardUser) {
   await giveCode(page, await givePassword(page, user));
   await expect(page).toHaveURL(`${portal}/`);
   return (await sessionCookie(page))!.value;
@@ -44,3 +44,14 @@ export const sessionCookie = async (page: Page) => (await page.context().cookies
 
 export const database = (query: string) =>
   execFileSync('docker', ['compose', 'exec', '-T', 'db', 'psql', '-U', 'fenerbahce', '-d', 'fenerbahce_test', '-tAc', query], { encoding: 'utf8' }).trim();
+
+export async function invite(page: Page, { name, email, role }: { name: string; email: string; role: string }) {
+  await page.goto(`${portal}/sistem/kullanicilar`);
+  const form = page.locator('section', { hasText: 'Yeni kullanıcı davet et' });
+  await form.getByLabel('Ad soyad').fill(name);
+  await form.getByLabel('E-posta').fill(email);
+  await form.locator('[name=role]').selectOption(role);
+  await form.getByRole('button', { name: 'Davet gönder' }).click();
+  await expect(form.getByText(`${name} davet edildi.`)).toBeVisible();
+  return (await lastMail(email)).link;
+}

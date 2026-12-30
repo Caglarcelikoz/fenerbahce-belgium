@@ -93,8 +93,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'role-levels': RoleLevel;
+  };
+  globalsSelect: {
+    'role-levels': RoleLevelsSelect<false> | RoleLevelsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -145,7 +149,10 @@ export interface Member {
 export interface BoardUser {
   id: number;
   name: string;
+  role: 'administrator' | 'board-member' | 'content-editor';
+  member?: (number | null) | Member;
   passwordSetAt?: string | null;
+  blockedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -173,9 +180,24 @@ export interface BoardUser {
 export interface LogEntry {
   id: number;
   action:
-    'invited' | 'password-reset' | 'password-set' | 'email-changed' | 'recovery-codes-made' | 'recovery-code-used';
+    | 'created'
+    | 'changed'
+    | 'deleted'
+    | 'invited'
+    | 'user-changed'
+    | 'blocked'
+    | 'unblocked'
+    | 'password-reset'
+    | 'password-set'
+    | 'email-changed'
+    | 'recovery-codes-made'
+    | 'recovery-code-used'
+    | 'levels-changed';
   by?: (number | null) | BoardUser;
   about?: (number | null) | BoardUser;
+  collection?: string | null;
+  record?: string | null;
+  details?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -311,7 +333,10 @@ export interface MembersSelect<T extends boolean = true> {
  */
 export interface BoardUsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
+  member?: T;
   passwordSetAt?: T;
+  blockedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -338,6 +363,9 @@ export interface LogEntriesSelect<T extends boolean = true> {
   action?: T;
   by?: T;
   about?: T;
+  collection?: T;
+  record?: T;
+  details?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -404,6 +432,34 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-levels".
+ */
+export interface RoleLevel {
+  id: number;
+  levels?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-levels_select".
+ */
+export interface RoleLevelsSelect<T extends boolean = true> {
+  levels?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

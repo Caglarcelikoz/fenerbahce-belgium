@@ -10,13 +10,15 @@ type Props = {
   quiet?: boolean;
   /** Hide the fields once it worked, for a form that makes sense only once. */
   once?: boolean;
+  /** Shows everything, but nothing can be changed or sent. */
+  readOnly?: boolean;
   /** What the person typed as email address stays there after a mistake. */
   email?: { label: string; autoFocus?: boolean };
   children?: React.ReactNode;
   after?: React.ReactNode;
 };
 
-export function Form({ action, button, quiet, once, email, children, after }: Props) {
+export function Form({ action, button, quiet, once, readOnly, email, children, after }: Props) {
   const [state, submit] = useActionState(action, {});
   return (
     <form action={submit}>
@@ -28,7 +30,7 @@ export function Form({ action, button, quiet, once, email, children, after }: Pr
               <input key={state.email} name="email" type="email" autoComplete="username" required defaultValue={state.email} autoFocus={email.autoFocus && !state.email} />
             </label>
           )}
-          {children}
+          <fieldset disabled={readOnly}>{children}</fieldset>
         </>
       )}
       <div role="status" aria-live="polite">
@@ -41,7 +43,7 @@ export function Form({ action, button, quiet, once, email, children, after }: Pr
           <ul className="codes">{state.codes.map((code) => <li key={code}>{code}</li>)}</ul>
         </>
       )}
-      {once && state.done ? after : <Submit quiet={quiet}>{button}</Submit>}
+      {once && state.done ? after : !readOnly && <Submit quiet={quiet}>{button}</Submit>}
     </form>
   );
 }

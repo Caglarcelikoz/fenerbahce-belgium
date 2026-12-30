@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { boardUsersOnly } from '@/shared/access';
+import { inArea } from '@/shared/access';
 import { memberStatus } from '@/shared/members/status';
 
 const day = { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' } } as const;
@@ -9,7 +9,7 @@ export const Members: CollectionConfig = {
   slug: 'members',
   labels: { singular: 'Üye', plural: 'Üyeler' },
   admin: { useAsTitle: 'lastName', defaultColumns: ['memberNumber', 'firstName', 'lastName', 'status', 'validUntil'] },
-  access: { create: boardUsersOnly, read: boardUsersOnly, update: boardUsersOnly, delete: boardUsersOnly },
+  ...inArea('members'),
   fields: [
     { name: 'firstName', label: 'Ad', type: 'text', required: true },
     { name: 'lastName', label: 'Soyad', type: 'text', required: true },

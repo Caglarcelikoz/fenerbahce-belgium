@@ -3,9 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { tr } from '@payloadcms/translations/languages/tr';
 import { buildConfig } from 'payload';
-import { BoardUsers } from '@/shared/collections/board-users';
-import { Members } from '@/shared/collections/members';
-import { LogEntries, RecoveryCodes, SignInCodes } from '@/shared/collections/sign-in';
+import { collections, globals } from '@/shared/collections';
 import { env } from '@/shared/env';
 import { isLocalDatabase } from '@/shared/local-database';
 import { localMail } from '@/shared/mail';
@@ -22,7 +20,8 @@ export default buildConfig({
   secret: env.payloadSecret,
   routes: { admin: '/cms' },
   auth: { jwtOrder: ['cookie'] },
-  collections: [Members, BoardUsers, LogEntries, SignInCodes, RecoveryCodes],
+  collections,
+  globals,
   email: localMail,
   db: postgresAdapter({
     pool: { connectionString: env.databaseUrl },
@@ -30,7 +29,7 @@ export default buildConfig({
     migrationDir: path.join(src, 'migrations'),
   }),
   admin: {
-    user: BoardUsers.slug,
+    user: 'board-users',
     avatar: 'default', // the other choice asks an outside service
     meta: { titleSuffix: ' | BFBD Yönetim' },
     importMap: { baseDir: src, importMapFile: path.join(src, 'app/(portal)/(cms)/cms/importMap.js') },

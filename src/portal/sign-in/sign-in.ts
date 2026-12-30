@@ -1,6 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { AuthenticationError, getFieldsToSign, jwtSign, LockedAuth, type Payload } from 'payload';
 import { SecondStepRequired, SESSION_SECONDS } from '@/shared/collections/board-users';
+import { logUser } from './accounts';
 import { fingerprint, newCode, newToken, tidy } from './secrets';
 import { addSession, saveCode, takeAttempt, spendCode, spendRecoveryCode } from './store';
 
@@ -22,7 +23,8 @@ export async function checkPassword(payload: Payload, email: string, password: s
 }
 
 async function sendCode(payload: Payload, userId: number) {
-  const { email } = await payload.findByID({ collection: 'board-users', id: userId, depth: 0 });
+  const { email, blockedAt } = await payload.findByID({ collection: 'board-users', id: userId, depth: 0 });
+  if (blockedAt) return { ok: false, reason: 'blocked' } as const;
   const browser = newToken();
   const code = newCode();
   const owner = fingerprint('browser', browser);
@@ -49,10 +51,11 @@ export async function checkCode(payload: Payload, browser: string | undefined, t
   const recovered = !right && (await spendRecoveryCode(payload, userId, fingerprint('recovery', entered)));
   if (!right && !recovered) return { ok: false, reason: 'wrong' } as const;
   if (!(await spendCode(payload, attempt.id))) return { ok: false, reason: 'expired' } as const;
-  if (recovered) await payload.create({ collection: 'log-entries', data: { action: 'recovery-code-used', by: userId, about: userId } });
 
   const user = await payload.findByID({ collection: 'board-users', id: userId, depth: 0 });
   const sid = await addSession(payload, userId);
+  if (!sid) return { ok: false, reason: 'expired' } as const; // blocked a moment ago
+  if (recovered) await logUser(payload, 'recovery-code-used', userId, { ...user, collection: 'board-users' });
   const { token } = await jwtSign({
     fieldsToSign: getFieldsToSign({ collectionConfig: payload.collections['board-users'].config, email: user.email, sid, user: { ...user, collection: 'board-users' } }),
     secret: payload.secret,

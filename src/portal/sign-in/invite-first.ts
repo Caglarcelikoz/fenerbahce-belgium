@@ -6,5 +6,5 @@ import { invite } from './accounts';
 
 const [name, email] = process.argv.slice(-2);
 if (!email?.includes('@') || name.includes('/')) throw new Error('Use: pnpm board-user "Ad Soyad" adres@example.com');
-await invite(await getPayload({ config }), { name, email });
+await invite(await getPayload({ config }), { name, email, role: 'administrator' });
 process.exit(0);
