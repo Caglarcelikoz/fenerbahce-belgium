@@ -45,7 +45,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="wrap-anywhere">
             <h1>{member.firstName} {member.lastName}</h1>
-            <p className="text-muted">{member.memberNumber ? memberNumberText(member.memberNumber) : member.feeType === 'child' ? 'Numara yok' : 'İlk ödeme onaylanınca numara alır'}</p>
+            <p className="text-muted">{member.memberNumber ? memberNumberText(member.memberNumber) : 'İlk ödeme onaylanınca numara alır'}</p>
           </div>
           <StatusBadge state={state} />
         </div>

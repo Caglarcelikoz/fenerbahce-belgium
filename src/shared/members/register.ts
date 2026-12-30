@@ -17,6 +17,17 @@ async function together<Result>(req: PayloadRequest, work: () => Promise<Result>
   }
 }
 
+/** One change of the register at a time, until the change is saved. */
+const alone = async (payload: Payload, req: PayloadRequest) => (await databaseOf(payload, req)).execute(sql`SELECT pg_advisory_xact_lock(hashtext('member-register'))`);
+
+/** The next Member Number. Nobody else gets one until this change is saved. */
+export async function nextNumber(payload: Payload, req: PayloadRequest) {
+  await alone(payload, req);
+  // Someone with a number cannot be deleted, so the highest one is always still there.
+  const { rows } = await (await databaseOf(payload, req)).execute(sql`SELECT coalesce(max(member_number), 0)::int + 1 AS next FROM members`);
+  return Number(rows[0].next);
+}
+
 /**
  * What a confirmed payment does: a new Membership Period, and the Member Number with the first one.
  * One at a time, so two confirmations at the same moment never give the same number or the same period.
@@ -24,15 +35,12 @@ async function together<Result>(req: PayloadRequest, work: () => Promise<Result>
 export async function addPeriod(payload: Payload, memberId: number, paidOn: string, req?: PayloadRequest) {
   const change = req ?? (await createLocalReq({}, payload));
   return together(change, async () => {
-    const db = await databaseOf(payload, change);
-    await db.execute(sql`SELECT pg_advisory_xact_lock(hashtext('member-register'))`);
+    await alone(payload, change);
     const member = await payload.findByID({ collection: 'members', id: memberId, depth: 0, req: change });
     const period = nextPeriod(paidOn, member.validUntil && dayInBelgium(member.validUntil));
     const [startsOn, endsOn] = [storedDay(period.startsOn), storedDay(period.endsOn)];
     await payload.create({ collection: 'membership-periods', data: { member: memberId, startsOn, endsOn }, req: change });
-    // Someone with a number cannot be deleted, so the highest one is always still there.
-    const { rows } = await db.execute(sql`SELECT coalesce(max(member_number), 0)::int + 1 AS next FROM members`);
-    const memberNumber = member.memberNumber ?? Number(rows[0].next);
+    const memberNumber = member.memberNumber ?? (await nextNumber(payload, change));
     await payload.update({ collection: 'members', id: memberId, data: { validUntil: endsOn, memberNumber }, req: change });
     return { ...period, memberNumber };
   });

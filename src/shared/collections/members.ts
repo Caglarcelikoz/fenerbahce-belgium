@@ -3,6 +3,7 @@ import { inArea, may, nobody } from '@/shared/access';
 import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
 import { ACCOUNT_LABELS, FEE_TYPES, GENDERS, optionsOf, STATUS_LABELS } from '@/shared/members/labels';
 import { storedDay } from '@/shared/members/periods';
+import { nextNumber } from '@/shared/members/register';
 import { COUNTRIES, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
 import { dayInBelgium, memberStatus } from '@/shared/members/status';
 
@@ -20,6 +21,12 @@ const onePlace: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
   return country === HOME_COUNTRY ? { ...data, city: null } : { ...data, province: null };
 };
 
+/** An exempt child never pays, so it gets its number at once. */
+const numberForChild: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
+  const { feeType, memberNumber } = { ...originalDoc, ...data };
+  return feeType === 'child' && !memberNumber ? { ...data, memberNumber: await nextNumber(req.payload, req) } : data;
+};
+
 const access = inArea('members');
 
 export const Members: CollectionConfig = {
@@ -32,7 +39,7 @@ export const Members: CollectionConfig = {
     // Someone with a number stays, so the number can never go to another person.
     delete: async (args) => (await may('members', 'edit')(args)) && { memberNumber: { exists: false } },
   },
-  hooks: { beforeChange: [onePlace] },
+  hooks: { beforeChange: [onePlace, numberForChild] },
   fields: [
     row({ name: 'firstName', label: 'Ad', type: 'text', required: true }, { name: 'lastName', label: 'Soyad', type: 'text', required: true }),
     row(

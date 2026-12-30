@@ -19,7 +19,7 @@ test('the board finds members with search and filters, and downloads what it see
   await expect(row(page, 'Deniz Örnek')).toContainText('BFBD1');
   await expect(row(page, 'Deniz Örnek')).toContainText('Oost-Vlaanderen');
   await expect(row(page, 'Çağrı Son Gün')).toContainText('Rotterdam, Hollanda');
-  await expect(row(page, 'Ege Örnek')).toContainText('Aktif'); // an exempt child
+  await expect(row(page, 'Ege Örnek')).toContainText(/BFBD7.*Aktif/); // an exempt child has a number without paying
   await expect(row(page, 'Ümit Ayrılan')).toHaveCount(0);
 
   const accounts = page.getByRole('navigation', { name: 'Üye hesapları' });
@@ -100,8 +100,8 @@ test('payments confirmed at the same moment never give the same number or period
     env: { ...process.env, SITE_URL: 'http://localhost:3101', PORTAL_URL: portal, DATABASE_URL: 'postgres://fenerbahce:local@127.0.0.1:5434/fenerbahce_test', PAYLOAD_SECRET: 'only-for-tests' },
   });
   const highest = Number(database("SELECT max(member_number) FROM members WHERE last_name <> 'Deneme Numara'"));
-  const { first, twice } = JSON.parse(/RESULT (.*)/.exec(output)![1]) as Record<'first' | 'twice', { memberNumber: number; startsOn: string; endsOn: string }[]>;
-  expect(first.map(({ memberNumber }) => memberNumber).sort((a, b) => a - b)).toEqual(Array.from({ length: 8 }, (_, i) => highest + 1 + i));
+  const { first, children, twice } = JSON.parse(/RESULT (.*)/.exec(output)![1]) as Record<'first' | 'twice', { memberNumber: number; startsOn: string; endsOn: string }[]> & { children: number[] };
+  expect([...first.map(({ memberNumber }) => memberNumber), ...children].sort((a, b) => a - b)).toEqual(Array.from({ length: 12 }, (_, i) => highest + 1 + i));
   expect(new Set(first.map(({ endsOn }) => endsOn))).toEqual(new Set(['2027-03-14']));
   expect(twice.map(({ endsOn }) => endsOn).sort()).toEqual(['2028-03-14', '2029-03-14']);
   database("DELETE FROM membership_periods WHERE member_id IN (SELECT id FROM members WHERE last_name = 'Deneme Numara'); DELETE FROM members WHERE last_name = 'Deneme Numara'");
