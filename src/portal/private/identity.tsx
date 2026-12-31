@@ -1,5 +1,6 @@
 import { Badge } from '@/portal/badge';
 import { Form } from '@/portal/form';
+import { Select } from '@/portal/select';
 import { mayI, payloadClient } from '@/portal/session';
 import { fileOf } from '@/shared/files/private-files';
 import { NUMBER_KINDS, type NumberKind } from '@/shared/identity/numbers';
@@ -58,7 +59,7 @@ export async function Identity({ owner }: { owner: Owner }) {
             <Form action={saveNumberStep} button="Kaydet">
               {id}
               <div className="fields">
-                <label>Tür<select name="kind">{KINDS.map(([kind, name]) => <option key={kind} value={kind}>{name}</option>)}</select></label>
+                <Select name="kind" label="Tür" options={KINDS} defaultValue={KINDS[0][0]} />
                 <label>Numara<input name="number" inputMode="numeric" autoComplete="off" maxLength={20} required /></label>
               </div>
             </Form>

@@ -1,5 +1,6 @@
 import { Badge } from '@/portal/badge';
 import { Form } from '@/portal/form';
+import { Select } from '@/portal/select';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { blockStep, changeEmailStep, changeUserStep, inviteStep, resetPasswordStep } from '@/portal/system/actions';
 import { Top } from '@/portal/top';
@@ -8,7 +9,7 @@ import { ROLES } from '@/shared/roles/roles';
 
 export const metadata = { title: 'Kullanıcılar' };
 
-const roleOptions = Object.entries(ROLES).map(([value, label]) => <option key={value} value={value}>{label}</option>);
+const roles = Object.entries(ROLES);
 
 export default async function UsersPage() {
   const me = await requireLevel('system', 'view');
@@ -20,6 +21,7 @@ export default async function UsersPage() {
       ? payload.find({ collection: 'members', sort: 'lastName', pagination: false, depth: 0, select: { firstName: true, lastName: true, memberNumber: true }, user: me, overrideAccess: false })
       : { docs: [] },
   ]);
+  const memberChoices = [['', 'Bağlı değil'], ...members.map(({ id, firstName, lastName, memberNumber }) => [String(id), `${lastName} ${firstName}${memberNumber ? `, ${memberNumberText(memberNumber)}` : ''}`])] as [string, string][];
   return (
     <>
       <Top current="/sistem/kullanicilar" />
@@ -32,7 +34,7 @@ export default async function UsersPage() {
               <div className="fields">
                 <label>Ad soyad<input name="name" maxLength={100} autoComplete="off" required /></label>
                 <label>E-posta<input name="email" type="email" autoComplete="off" required /></label>
-                <label>Rol<select name="role" required defaultValue=""><option value="" disabled>Seç</option>{roleOptions}</select></label>
+                <Select name="role" label="Rol" options={roles} placeholder="Seç" required />
               </div>
             </Form>
           </section>
@@ -54,16 +56,8 @@ export default async function UsersPage() {
                       <input type="hidden" name="id" value={user.id} />
                       <div className="fields">
                         <label>Ad soyad<input key={user.name} name="name" maxLength={100} autoComplete="off" required defaultValue={user.name} /></label>
-                        <label>Rol<select key={user.role} name="role" defaultValue={user.role}>{roleOptions}</select></label>
-                        <label>
-                          Üye kaydı
-                          <select key={String(user.member)} name="member" defaultValue={String(user.member ?? '')}>
-                            <option value="">Bağlı değil</option>
-                            {members.map((member) => (
-                              <option key={member.id} value={member.id}>{member.lastName} {member.firstName}{member.memberNumber ? `, ${memberNumberText(member.memberNumber)}` : ''}</option>
-                            ))}
-                          </select>
-                        </label>
+                        <Select key={`role-${user.role}`} name="role" label="Rol" options={roles} defaultValue={user.role} />
+                        <Select key={`member-${user.member}`} name="member" label="Üye kaydı" options={memberChoices} defaultValue={String(user.member ?? '')} />
                       </div>
                     </Form>
                     <div className="fields border-t border-line pt-4.5">

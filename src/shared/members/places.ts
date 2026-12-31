@@ -21,7 +21,7 @@ export const isFormCountry = (code: string) => FORM_COUNTRIES.includes(code);
 
 export function countriesIn(language: Language) {
   const inLanguage = new Intl.DisplayNames(language, { type: 'region' });
-  return FORM_COUNTRIES.map((code) => ({ value: code, label: inLanguage.of(code) ?? code }));
+  return FORM_COUNTRIES.map((code) => [code, inLanguage.of(code) ?? code] as const);
 }
 
 /** Belgium first, the others by name. */

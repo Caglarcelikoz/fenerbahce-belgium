@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
 import { secondBoardUser, seedEditor } from '../src/seed/data';
-import { database, portal, signIn } from './portal';
+import { database, pick, portal, signIn } from './portal';
 
 const storage = 'http://localhost:4101/fenerbahce-belgium-private';
 const fresh = async (browser: Browser) => (await browser.newContext()).newPage();
@@ -78,7 +78,7 @@ test('only an administrator opens identity data, and every opening is logged', a
   await page.goto(`${portal}/uyeler/${id}`);
   await page.getByText('Numara ekle veya düzelt').click();
   const save = async (number: string) => {
-    await page.locator('[name=kind]').last().selectOption('T.C. kimlik no');
+    await pick(page, 'kind', 'tc-number');
     await page.getByLabel('Numara', { exact: true }).fill(number);
     await page.getByRole('button', { name: 'Kaydet' }).click();
   };

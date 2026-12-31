@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { seedBoardUser } from '../src/seed/data';
 
 export const portal = 'http://portal.localhost:3101';
@@ -45,12 +45,20 @@ export const sessionCookie = async (page: Page) => (await page.context().cookies
 export const database = (query: string) =>
   execFileSync('docker', ['compose', 'exec', '-T', 'db', 'psql', '-U', 'fenerbahce', '-d', 'fenerbahce_test', '-tAc', query], { encoding: 'utf8' }).trim();
 
+/** Chooses from one of our own lists, as someone with a mouse does. */
+export async function pick(scope: Page | Locator, name: string, value: string) {
+  const list = scope.locator(`span:has(> input[name="${name}"])`);
+  await list.getByRole('combobox').click();
+  await list.locator(`[role=option][data-value="${value}"]`).click();
+  await expect(list.locator('input')).toHaveValue(value);
+}
+
 export async function invite(page: Page, { name, email, role }: { name: string; email: string; role: string }) {
   await page.goto(`${portal}/sistem/kullanicilar`);
   const form = page.locator('section', { hasText: 'Yeni kullanıcı davet et' });
   await form.getByLabel('Ad soyad').fill(name);
   await form.getByLabel('E-posta').fill(email);
-  await form.locator('[name=role]').selectOption(role);
+  await pick(form, 'role', role);
   await form.getByRole('button', { name: 'Davet gönder' }).click();
   await expect(form.getByText(`${name} davet edildi.`)).toBeVisible();
   return (await lastMail(email)).link;

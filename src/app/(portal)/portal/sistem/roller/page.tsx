@@ -1,4 +1,5 @@
 import { Form } from '@/portal/form';
+import { Select } from '@/portal/select';
 import { mayI, requireLevel, savedLevels } from '@/portal/session';
 import { levelsStep } from '@/portal/system/actions';
 import { Top } from '@/portal/top';
@@ -27,9 +28,7 @@ export default async function RolesPage() {
                     <th scope="row" className="py-2 pr-3 text-left text-sm font-semibold max-sm:col-span-full max-sm:p-0 max-sm:pb-1.5">{AREAS[area]}</th>
                     {EDITABLE_ROLES.map((role) => (
                       <td key={role} data-role={ROLES[role]} className="w-[26%] py-1.5 pl-3 max-sm:w-auto max-sm:p-0 max-sm:before:block max-sm:before:text-xs max-sm:before:text-muted max-sm:before:content-[attr(data-role)]">
-                        <select key={levels[role][area]} name={`${role}.${area}`} defaultValue={levels[role][area]} aria-label={`${ROLES[role]}: ${AREAS[area]}`}>
-                          {levelsFor(area).map((level) => <option key={level} value={level}>{LEVEL_LABELS[level]}</option>)}
-                        </select>
+                        <Select key={levels[role][area]} name={`${role}.${area}`} defaultValue={levels[role][area]} label={`${ROLES[role]}: ${AREAS[area]}`} quiet options={levelsFor(area).map((level) => [level, LEVEL_LABELS[level]])} />
                       </td>
                     ))}
                   </tr>

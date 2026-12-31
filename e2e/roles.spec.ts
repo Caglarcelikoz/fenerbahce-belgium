@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { secondBoardUser, seedBoardUser, seedEditor } from '../src/seed/data';
 import { AREA_NAMES, type Area, type Level } from '../src/shared/roles/roles';
-import { choose, database, giveCode, givePassword, invite, mailCount, portal, sessionCookie, signIn } from './portal';
+import { choose, database, giveCode, givePassword, invite, mailCount, pick, portal, sessionCookie, signIn } from './portal';
 
 const api = (page: Page, path: string, method = 'GET', data?: object) => page.request.fetch(`${portal}/api${path}`, { method, headers: { origin: portal }, data });
 const status = async (...call: Parameters<typeof api>) => (await api(...call)).status();
@@ -150,11 +150,12 @@ test('an administrator changes levels, which count at once and are logged', asyn
   await signIn(page);
   await page.goto(`${portal}/sistem/roller`);
   const select = page.getByLabel('İçerik editörü: Üyeler ve başvurular');
-  await expect(select).toHaveValue('none');
-  await select.selectOption('view');
+  await expect(select).toHaveText(/Yok/);
+  await select.click();
+  await page.getByRole('option', { name: 'Görür' }).click();
   await page.getByRole('button', { name: 'Kaydet' }).click();
   await expect(page.getByText('Yetkiler hemen geçerli')).toBeVisible();
-  await expect(select).toHaveValue('view');
+  await expect(select).toHaveText(/Görür/);
   expect(await status(editor, '/members')).toBe(200);
 
   await page.goto(`${portal}/sistem/kayitlar`);
@@ -169,7 +170,7 @@ const open = async (page: Page, email: string) => {
 };
 const saveRole = async (page: Page, email: string, role: string) => {
   const card = await open(page, email);
-  await card.locator('[name=role]').selectOption(role);
+  await pick(card, 'role', role);
   await card.getByRole('button', { name: 'Kaydet' }).click();
   return card;
 };
@@ -188,7 +189,7 @@ test('one active administrator always remains', async ({ page, browser }) => {
   const other = await fresh(browser);
   await signIn(other, secondBoardUser);
   const cards = [await open(page, secondBoardUser.email), await open(other, seedBoardUser.email)];
-  for (const card of cards) await card.locator('[name=role]').selectOption('board-member');
+  for (const card of cards) await pick(card, 'role', 'board-member');
   await Promise.all(cards.map((card) => card.getByRole('button', { name: 'Kaydet' }).click()));
   await expect.poll(() => database("SELECT count(*) FROM board_users WHERE role = 'administrator'")).toBe('1');
   await page.waitForTimeout(500);
@@ -233,13 +234,13 @@ test('a user is linked to one member record', async ({ page }) => {
   await signIn(page);
   const link = async (email: string) => {
     const card = await open(page, email);
-    await card.getByLabel('Üye kaydı').selectOption(aMember());
+    await pick(card, 'member', aMember());
     await card.getByRole('button', { name: 'Kaydet' }).click();
     return card;
   };
   const card = await link(secondBoardUser.email);
   await expect(card.getByText('Kaydedildi.')).toBeVisible();
-  await expect(card.getByLabel('Üye kaydı')).toHaveValue(aMember());
+  await expect(card.locator('[name=member]')).toHaveValue(aMember());
   await expect((await link(seedEditor.email)).getByText('başka bir kullanıcıya bağlı')).toBeVisible();
 });
 

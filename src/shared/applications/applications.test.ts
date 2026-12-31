@@ -82,6 +82,6 @@ it('gives the lowest fee that fits', () => {
 });
 
 it('names countries and provinces in every language', () => {
-  expect(countriesIn('nl').map(({ label }) => label)).toEqual(['België', 'Nederland', 'Duitsland', 'Luxemburg', 'Frankrijk', 'Verenigd Koninkrijk', 'Turkije', 'Oostenrijk', 'Zwitserland', 'Denemarken', 'Noorwegen', 'Zweden']);
+  expect(countriesIn('nl').map(([, label]) => label)).toEqual(['België', 'Nederland', 'Duitsland', 'Luxemburg', 'Frankrijk', 'Verenigd Koninkrijk', 'Turkije', 'Oostenrijk', 'Zwitserland', 'Denemarken', 'Noorwegen', 'Zweden']);
   for (const names of Object.values(PROVINCES_IN)) expect(Object.keys(names)).toEqual(Object.keys(PROVINCES));
 });

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
 import { secondBoardUser, seedEditor } from '../src/seed/data';
-import { database, lastMail, mailCount, portal, signIn } from './portal';
+import { database, lastMail, mailCount, pick, portal, signIn } from './portal';
 
 const photo = () => sharp({ create: { width: 3000, height: 4000, channels: 3, background: '#17603A' } }).jpeg().toBuffer();
 const files = (page: Page) => ({ portrait: page.locator('#portrait'), copy: page.locator('#copy') });
@@ -14,7 +14,7 @@ async function fillIn(page: Page, email: string, changes: Record<string, string>
     referenceName0: 'Işıl Deneme', referenceContact0: 'isil@example.com', referenceName1: 'Tolga Eski', referenceContact1: '0470 11 11 11', ...changes,
   };
   for (const [name, value] of Object.entries(values)) await field(page, name).fill(value);
-  await field(page, 'gender').selectOption('male');
+  await pick(page, 'gender', 'male');
 }
 
 async function addFiles(page: Page) {
@@ -38,7 +38,7 @@ test('someone applies on a phone, and the board sees it', async ({ browser }) =>
   await expect(field(page, 'province')).toHaveValue('BE22');
   await page.getByRole('button', { name: 'Brussel' }).press('Enter');
   await expect(field(page, 'province')).toHaveValue('BE10');
-  await field(page, 'province').selectOption('BE21');
+  await pick(page, 'province', 'BE21');
   await expect(page.getByRole('button', { name: 'Antwerpen' })).toHaveAttribute('aria-pressed', 'true');
 
   // Nothing filled in: every mistake is shown and the first one has the focus.
@@ -51,8 +51,10 @@ test('someone applies on a phone, and the board sees it', async ({ browser }) =>
   const email = 'basvuru@example.com';
   await fillIn(page, email);
   await expect(page.locator('aside')).toContainText('€ 80');
-  await expect(field(page, 'gender').locator('option')).toHaveText(['Kies', 'Vrouw', 'Man']);
-  await field(page, 'gender').selectOption('female');
+  await page.getByLabel('Geslacht').click();
+  await expect(page.getByRole('option')).toHaveText(['Vrouw', 'Man']);
+  await page.getByLabel('Geslacht').press('Escape');
+  await pick(page, 'gender', 'female');
   await expect(page.locator('aside')).toContainText('€ 50');
   await page.getByLabel('Je opleiding').fill('Bachelor');
 
@@ -109,10 +111,10 @@ test('someone applies on a phone, and the board sees it', async ({ browser }) =>
 
 test('another country asks a city, and only what belongs there is sent', async ({ page }) => {
   await page.goto('/tr/uye-ol');
-  const names = await field(page, 'country').locator('option').allTextContents();
-  expect(names).toEqual(['Belçika', 'Hollanda', 'Almanya', 'Lüksemburg', 'Fransa', 'Birleşik Krallık', 'Türkiye', 'Avusturya', 'İsviçre', 'Danimarka', 'Norveç', 'İsveç']);
-  await field(page, 'province').selectOption('BE22');
-  await field(page, 'country').selectOption('DE');
+  await page.getByLabel('Ülke').click();
+  await expect(page.getByRole('option')).toHaveText(['Belçika', 'Hollanda', 'Almanya', 'Lüksemburg', 'Fransa', 'Birleşik Krallık', 'Türkiye', 'Avusturya', 'İsviçre', 'Danimarka', 'Norveç', 'İsveç']);
+  await pick(page, 'province', 'BE22');
+  await pick(page, 'country', 'DE');
   await expect(field(page, 'province')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Belçika haritası' })).toHaveCount(0);
   await fillIn(page, 'yurtdisi@example.com', { phone: '0170 0000000', 'tc-number': '', referenceContact1: '+32 470 11 11 11' });
@@ -139,7 +141,7 @@ test('someone under 18 is refused, also by the server, and so are programs', asy
     if (!body) return route.continue();
     await route.continue({ postData: Buffer.from(body.toString('latin1').replace(from, to), 'latin1') });
   });
-  await field(page, 'province').selectOption('BE10');
+  await pick(page, 'province', 'BE10');
   await fillIn(page, 'genc@example.com');
   await addFiles(page);
   const send = page.getByRole('button', { name: 'Send application' });
@@ -164,7 +166,7 @@ test('the same address cannot apply over and over', async ({ page }) => {
   const email = 'cok@example.com';
   database(`INSERT INTO applications (first_name, last_name, birth_date, gender, phone, email, country, address, language, occupation, bylaws_version, key) SELECT 'Çok', 'Deneme', '1990-01-01', 'male', '+32470000000', '${email}', 'BE', 'x', 'tr', 'x', 'x', 'spam-' || n FROM generate_series(1, 3) n`);
   await page.goto('/tr/uye-ol');
-  await field(page, 'province').selectOption('BE10');
+  await pick(page, 'province', 'BE10');
   await fillIn(page, email);
   await addFiles(page);
   await page.getByRole('button', { name: 'Başvuruyu gönder' }).click();
@@ -184,7 +186,8 @@ test('the board changes the questions and closes the form', async ({ page }) => 
     await page.goto('/tr/uye-ol');
     const part = page.locator('section', { hasText: 'Birkaç soru daha' });
     await expect(part.locator('label')).toHaveText(['Bizi nereden duydun?', 'Eğitim durumun (isteğe bağlı)']);
-    await expect(part.locator('select option')).toHaveText(['Seç', 'Arkadaş', 'Instagram']);
+    await part.getByRole('combobox').click();
+    await expect(part.getByRole('option')).toHaveText(['Arkadaş', 'Instagram']);
     await expect(page.getByRole('note')).toContainText('Kısa uyarı');
     await page.goto('/nl/uye-ol'); // not translated yet: better in Turkish than not at all
     await expect(page.getByLabel('Bizi nereden duydun?')).toBeVisible();
@@ -213,4 +216,45 @@ test('applications follow the levels', async ({ browser }) => {
   const list = await (await member.request.get(`${portal}/api/applications`, { headers: { origin: portal } })).text();
   expect(list).not.toMatch(/"(key|source)":/);
   for (const method of ['POST', 'PATCH', 'DELETE']) expect((await member.request.fetch(`${portal}/api/applications${method === 'POST' ? '' : `/${id}`}`, { method, headers: { origin: portal }, data: {} })).status(), method).toBe(403);
+});
+
+test('the list works with the keyboard, and stays on a small screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/tr/uye-ol');
+  const country = page.getByLabel('Ülke');
+  const active = () => country.evaluate((button) => document.getElementById(button.getAttribute('aria-activedescendant') ?? '')?.textContent);
+  await country.focus();
+  await country.press('Enter');
+  expect(await active()).toBe('Belçika');
+  await country.press('ArrowDown');
+  expect(await active()).toBe('Hollanda');
+  await country.press('End');
+  expect(await active()).toBe('İsveç');
+  await country.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(field(page, 'country')).toHaveValue('BE');
+  await country.press('i'); // opens and goes to the first with this letter
+  expect(await active()).toBe('İsviçre');
+  const box = (await page.getByRole('listbox').boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(box.y + box.height).toBeLessThanOrEqual(700);
+  await country.press('Enter');
+  await expect(field(page, 'country')).toHaveValue('CH');
+  await expect(country).toBeFocused();
+  // The city takes the place of the province, with a label that can be read.
+  await expect(page.getByText('Şehir', { exact: true })).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await country.click();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+});
+
+test('Turkish letters come from our own fonts', async ({ page }) => {
+  await page.goto('/tr/uye-ol');
+  const missing = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const loaded = [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family.replaceAll('"', ''));
+    return ['--font-barlow-more', '--font-inter-more'].filter((name) => !loaded.some((family) => getComputedStyle(document.documentElement).getPropertyValue(name).includes(family)));
+  });
+  expect(missing).toEqual([]);
 });

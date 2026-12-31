@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { secondBoardUser, seedBoardUser, seedEditor } from '../src/seed/data';
-import { database, givePassword, lastMail, mailCount, portal, signIn } from './portal';
+import { database, givePassword, lastMail, mailCount, pick, portal, signIn } from './portal';
 
 const row = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text });
 const hourly = (page: Page, secret = 'only-for-tests') => page.request.get(`${portal}/api/hourly`, { headers: { authorization: `Bearer ${secret}` } });
@@ -61,8 +61,8 @@ test('the board changes the words, with a preview and a warning, and the next me
   const before = mailCount();
   await page.goto(`${portal}/mesajlar`);
   await page.getByText('Kendine deneme gönder').click();
-  await page.locator('[name=message]').selectOption('welcome');
-  await page.locator('[name=language]').selectOption('nl');
+  await pick(page, 'message', 'welcome');
+  await pick(page, 'language', 'nl');
   await page.getByRole('button', { name: 'Deneme gönder' }).click();
   await expect(page.getByText(`Deneme ${seedBoardUser.email} adresine gönderiliyor.`)).toBeVisible();
   expect((await lastMail(seedBoardUser.email, before)).text).toBe('Hallo Deniz, van het bestuur.');

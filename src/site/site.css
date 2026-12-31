@@ -21,12 +21,12 @@
 @theme inline {
   --color-navy: var(--navy);
   --color-yellow: var(--yellow);
-  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-inter-more), var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-barlow-more), var(--font-barlow), "Arial Narrow", sans-serif;
 }
 
 @layer base {
-  h1 { font: 800 clamp(42px, 7vw, 100px)/.95 var(--font-barlow), "Arial Narrow", sans-serif; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+  h1 { font: 800 clamp(42px, 7vw, 100px)/.95 var(--font-barlow-more), var(--font-barlow), "Arial Narrow", sans-serif; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
   a { text-decoration: underline; text-underline-offset: 4px; }
   /* A dark area sets --focus to yellow. */
   :focus-visible { outline: 3px solid var(--focus, var(--navy)); outline-offset: 3px; border-radius: 4px; }

@@ -4,10 +4,11 @@ import { addressOf } from '@/portal/address';
 import { Choice, Search } from '@/portal/filters';
 import { Form } from '@/portal/form';
 import { sentByHandStep, tryAgainStep, trySendStep } from '@/portal/messages/actions';
+import { Select } from '@/portal/select';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { MESSAGE_STATES, type MessageState } from '@/shared/collections/messages';
-import { isLanguage, LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
+import { isLanguage, LANGUAGES_IN_TURKISH, MAIN } from '@/shared/languages/languages';
 import { definition, isMessage, MEMBER_MESSAGES } from '@/shared/messages/messages';
 import { whatsappLink } from '@/shared/messages/whatsapp';
 
@@ -50,8 +51,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
             <summary>Kendine deneme gönder</summary>
             <div className="pt-2 pb-3"><Form action={trySendStep} button="Deneme gönder" quiet>
               <div className="fields">
-                <label>Mesaj<select name="message">{MEMBER_MESSAGES.map((key) => <option key={key} value={key}>{definition(key).name}</option>)}</select></label>
-                <label>Dil<select name="language">{Object.entries(LANGUAGES_IN_TURKISH).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
+                <Select name="message" label="Mesaj" options={MEMBER_MESSAGES.map((key) => [key, definition(key).name])} defaultValue={MEMBER_MESSAGES[0]} />
+                <Select name="language" label="Dil" options={Object.entries(LANGUAGES_IN_TURKISH)} defaultValue={MAIN} />
               </div>
             </Form></div>
           </details>

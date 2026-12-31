@@ -1,3 +1,4 @@
+import { Dropdown, type Look, type Option } from '@/shared/dropdown';
 import { FIELD } from '@/site/member/field';
 
 type Shared = { name: string; label: string; hint?: string; /** Behind the label, for what may stay empty. */ optional?: string; problem?: string; wide?: boolean };
@@ -23,20 +24,21 @@ export function Input({ value, change, ...field }: Shared & Value & Pick<React.C
   const { name, label, hint, optional, problem, wide, ...input } = field;
   return (
     <Field {...{ name, label, hint, optional, problem, wide }}>
-      {(props) => <input {...props} {...input} value={value} onChange={({ currentTarget }) => change(name, currentTarget.value)} aria-required={!optional || undefined} />}
+      {(props) => <input {...props} {...input} className={`${props.className} text-navy`} value={value} onChange={({ currentTarget }) => change(name, currentTarget.value)} aria-required={!optional || undefined} />}
     </Field>
   );
 }
 
-export function Select({ value, change, children, ...field }: Shared & Value & { children: React.ReactNode }) {
+const LOOK: Look = {
+  button: `${FIELD} flex cursor-pointer items-center justify-between gap-2 pr-3 text-left text-navy`,
+  list: 'rounded-xl border-2 border-navy bg-white p-1.5 text-navy shadow-[0_12px_32px_rgb(7_19_47/.24)]',
+  option: 'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-lg/snug data-active:bg-navy data-active:text-white aria-selected:font-semibold',
+};
+
+export function Select({ value, change, options, placeholder, ...field }: Shared & Value & { options: readonly Option[]; placeholder?: string }) {
   return (
     <Field {...field}>
-      {(props) => (
-        <span className="relative grid text-navy">
-          <select {...props} className={`${props.className} appearance-none pr-11 text-ellipsis`} value={value} onChange={({ currentTarget }) => change(field.name, currentTarget.value)} aria-required={!field.optional || undefined}>{children}</select>
-          <svg viewBox="0 0 20 20" className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg>
-        </span>
-      )}
+      {({ id, ...props }) => <Dropdown id={id} name={field.name} aria-describedby={props['aria-describedby']} aria-invalid={props['aria-invalid']} look={LOOK} value={value} change={(chosen) => change(field.name, chosen)} options={options} placeholder={placeholder} aria-required={!field.optional || undefined} />}
     </Field>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { ADULT, ageOn, type ApplicantFees, feeFor, isBirthDate, type Problem as Mistake, type Problems, readApplication } from '@/shared/applications/read';
 import type { FormTextKey, FormTexts } from '@/shared/applications/texts';
+import type { Option } from '@/shared/dropdown';
 import type { Language } from '@/shared/languages/languages';
 import { HOME_COUNTRY, type Province } from '@/shared/members/places';
 import { money } from '@/shared/payments/money';
@@ -13,10 +14,9 @@ import { Field, Input, Problem, Select } from './fields';
 import { type Chosen, FileField } from './file';
 import { ProvinceMap } from './map';
 
-type Country = { value: string; label: string };
 type Props = {
   language: Language; texts: FormTexts; today: string; mail: string; warning: string; bylawsPage: string; privacyPage: string;
-  questions: AskedQuestion[]; fees: ApplicantFees; countries: Country[]; provinces: Record<Province, string>;
+  questions: AskedQuestion[]; fees: ApplicantFees; countries: Option[]; provinces: Record<Province, string>;
 };
 
 const MISTAKES: Record<Mistake, FormTextKey> = {
@@ -141,15 +141,9 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
             {home && <ProvinceMap label={texts.joMap} names={provinces} chosen={value('province')} choose={(province) => change('province', province)} />}
             {home && <p className="-mt-3 text-xs text-soft">© EuroGeographics</p>}
             <div className={FIELDS}>
-              <Select {...field('country', texts.joCountry)}>
-                {countries.map((country) => <option key={country.value} value={country.value}>{country.label}</option>)}
-              </Select>
-              {home ? (
-                <Select {...field('province', texts.joProvince)}>
-                  <option value="">{texts.joChoose}</option>
-                  {Object.entries(provinces).sort(([, a], [, b]) => a.localeCompare(b, language)).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-                </Select>
-              ) : <span className="contents text-navy"><Input {...field('city', texts.joCity)} autoComplete="address-level2" maxLength={100} /></span>}
+              <Select {...field('country', texts.joCountry)} options={countries} />
+              {home ? <Select {...field('province', texts.joProvince)} placeholder={texts.joChoose} options={Object.entries(provinces).sort(([, a], [, b]) => a.localeCompare(b, language))} />
+                : <Input {...field('city', texts.joCity)} autoComplete="address-level2" maxLength={100} />}
             </div>
           </div>
         </div>
@@ -163,10 +157,7 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
                 <Input {...field('firstName', texts.joFirstName)} autoComplete="given-name" maxLength={80} />
                 <Input {...field('lastName', texts.joLastName)} autoComplete="family-name" maxLength={80} />
                 <Input {...field('birthDate', texts.joBirthDate)} type="date" autoComplete="bday" max={today} problem={age !== null && age < ADULT ? texts.joYoung : mistake('birthDate')} />
-                <Select {...field('gender', texts.joGender)}>
-                  <option value="">{texts.joChoose}</option>
-                  <option value="female">{texts.joFemale}</option><option value="male">{texts.joMale}</option>
-                </Select>
+                <Select {...field('gender', texts.joGender)} placeholder={texts.joChoose} options={[['female', texts.joFemale], ['male', texts.joMale]]} />
                 <Input {...field('email', texts.joEmail)} type="email" autoComplete="email" maxLength={254} />
                 <Input {...field('phone', texts.joPhone)} type="tel" autoComplete="tel" maxLength={40} hint={texts.joPhoneHint} />
                 <Input {...field('address', texts.joAddress)} autoComplete="street-address" maxLength={200} hint={texts.joAddressHint} wide />
@@ -210,8 +201,9 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
                     const props = { ...field(`question-${id}`, label), optional: required ? undefined : texts.joOptional };
                     if (kind === 'text') return <Input key={id} {...props} maxLength={200} />;
                     if (kind === 'long') return <Field key={id} {...props} wide>{(area) => <textarea {...area} className={`${area.className} min-h-28 py-2.5`} maxLength={2000} value={props.value} onChange={({ currentTarget }) => change(props.name, currentTarget.value)} />}</Field>;
-                    const options = kind === 'choice' ? choices.map((choice) => [choice, names[choice]]) : [['yes', texts.joYes], ['no', texts.joNo]];
-                    return <Select key={id} {...props}><option value="">{texts.joChoose}</option>{options.map(([choice, name]) => <option key={choice} value={choice}>{name}</option>)}</Select>;
+                    const options: Option[] = kind === 'choice' ? choices.map((choice) => [choice, names[choice]]) : [['yes', texts.joYes], ['no', texts.joNo]];
+                    // What may stay empty can be emptied again.
+                    return <Select key={id} {...props} placeholder={texts.joChoose} options={props.optional ? [['', texts.joChoose], ...options] : options} />;
                   })}
                 </div>
               </Part>
