@@ -59,7 +59,7 @@ test('from the link to a paid membership', async ({ page, browser }) => {
   await expect(guest.getByText('Wil je cash betalen?')).toBeVisible();
   expect(await answer.text()).not.toMatch(/Gizliad|Sayfa Denemesi/); // no name, nowhere in the page
 
-  expect(await scan(guest)).toEqual(['BCD', '002', '1', 'SCT', '', 'Belçika Fenerbahçeliler Derneği', IBAN, 'EUR80.00', '', reference]);
+  expect(await scan(guest)).toEqual(['BCD', '002', '1', 'SCT', '', 'BELCIKA FENERBAHCELILER DERNEGI ASBL', IBAN, 'EUR80.00', '', reference]);
   for (const [what, text] of [['Bedrag', '80'], ['IBAN', IBAN], ['Gestructureerde mededeling', reference]]) {
     await guest.getByRole('button', { name: `Kopieer: ${what}` }).click();
     await expect(guest.getByRole('button', { name: `Kopieer: ${what}` })).toHaveText('Gekopieerd');
@@ -130,6 +130,10 @@ test('only an administrator changes the account, and all of them hear about it',
   await page.getByLabel('IBAN').fill('BE68 5390 0754 7035');
   await page.getByRole('button', { name: 'Kaydet' }).click();
   await expect(page.getByText('Bu IBAN doğru değil.').first()).toBeVisible();
+  await page.getByLabel('Hesap sahibinin tam adı').fill('Derneği');
+  await page.getByRole('button', { name: 'Kaydet' }).click();
+  await expect(page.getByText(/^Türkçe harf kullanma/).first()).toBeVisible();
+  await page.getByLabel('Hesap sahibinin tam adı').fill('BELCIKA FENERBAHCELILER DERNEGI ASBL');
   const before = mailCount();
   await page.getByLabel('IBAN').fill('nl91 abna 0417 1643 00');
   await page.getByRole('button', { name: 'Kaydet' }).click();
@@ -149,6 +153,6 @@ test('only an administrator changes the account, and all of them hear about it',
   await expect(other.getByText('Ödeme bilgileri henüz hazır değil.')).toBeVisible();
   await page.goto(`${portal}/aidat`);
   await expect(page.getByText('Banka hesabı henüz girilmemiş.')).toBeVisible();
-  database(`INSERT INTO payment_details (account_name, iban, created_at, updated_at) VALUES ('Belçika Fenerbahçeliler Derneği', '${IBAN}', now(), now())`);
+  database(`INSERT INTO payment_details (account_name, iban, created_at, updated_at) VALUES ('BELCIKA FENERBAHCELILER DERNEGI ASBL', '${IBAN}', now(), now())`);
   await other.context().close();
 });

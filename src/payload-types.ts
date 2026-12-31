@@ -1129,7 +1129,7 @@ export interface SiteText {
 export interface PaymentDetail {
   id: number;
   /**
-   * Bankadaki adla aynı olsun; bankalar ad ile hesap numarasını karşılaştırır.
+   * Bankadaki adla aynı olsun, Türkçe harf olmadan: örneğin DERNEGI. Bankalar ad ile hesap numarasını karşılaştırır.
    */
   accountName: string;
   iban: string;

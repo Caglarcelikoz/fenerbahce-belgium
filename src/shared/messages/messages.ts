@@ -13,7 +13,7 @@ export const PLACEHOLDERS = {
   tutar: { label: 'Tutar', example: '50 €' },
   tarih: { label: 'Tarih', example: '31.12.2027' },
   kisi: { label: 'Değişikliği yapan', example: 'Deniz Örnek' },
-  sahip: { label: 'Hesap sahibi', example: 'Belçika Fenerbahçeliler Derneği' },
+  sahip: { label: 'Hesap sahibi', example: 'BELCIKA FENERBAHCELILER DERNEGI ASBL' },
   iban: { label: 'IBAN', example: 'BE68 5390 0754 7034' },
   sure: { label: 'Geçerlilik süresi', example: '1 saat' },
   mac: { label: 'Maç', example: 'Fenerbahçe - Örnekspor' },

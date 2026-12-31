@@ -11,3 +11,6 @@ export function isIban(typed: string) {
   const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (letter) => String(letter.charCodeAt(0) - 55));
   return BigInt(digits) % 97n === 1n;
 }
+
+/** The letters and signs that every bank in Europe accepts in a transfer. No Turkish letters. */
+export const isBankName = (name: string) => /^[A-Za-z0-9/?:().,'+ -]{1,70}$/.test(name) && !!name.trim();

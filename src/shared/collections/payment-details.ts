@@ -2,7 +2,7 @@ import type { GlobalAfterChangeHook, GlobalConfig } from 'payload';
 import { may } from '@/shared/access';
 import { env } from '@/shared/env';
 import { queueMessage } from '@/shared/messages/send';
-import { ibanText, isIban, plainIban } from '@/shared/payments/iban';
+import { ibanText, isBankName, isIban, plainIban } from '@/shared/payments/iban';
 import { loggedGlobal } from './log-entries';
 
 /** Someone who changes the account in secret could collect every fee, so all administrators hear about it at once. */
@@ -33,7 +33,11 @@ export const PaymentDetails: GlobalConfig = loggedGlobal({
   },
   hooks: { afterChange: [tellAdministrators] },
   fields: [
-    { name: 'accountName', label: 'Hesap sahibinin tam adı', type: 'text', required: true, maxLength: 70, admin: { description: 'Bankadaki adla aynı olsun; bankalar ad ile hesap numarasını karşılaştırır.' } },
+    {
+      name: 'accountName', label: 'Hesap sahibinin tam adı', type: 'text', required: true, maxLength: 70,
+      validate: (value: unknown) => (typeof value === 'string' && isBankName(value)) || 'Türkçe harf kullanma (DERNEGI gibi yaz). En fazla 70 karakter.',
+      admin: { description: 'Bankadaki adla aynı olsun, Türkçe harf olmadan: örneğin DERNEGI. Bankalar ad ile hesap numarasını karşılaştırır.' },
+    },
     {
       name: 'iban', label: 'IBAN', type: 'text', required: true,
       validate: (value: unknown) => (typeof value === 'string' && isIban(value)) || 'Bu IBAN doğru değil. Rakamları kontrol et.',

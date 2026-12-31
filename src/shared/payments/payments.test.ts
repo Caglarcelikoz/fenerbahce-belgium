@@ -1,7 +1,7 @@
 import jsQR from 'jsqr';
 import { describe, expect, it, vi } from 'vitest';
 import { transferQr, transferText } from './bank-qr';
-import { ibanText, isIban } from './iban';
+import { ibanText, isBankName, isIban } from './iban';
 import { memberOfPayCode, payCode, payLink } from './pay-link';
 import { feeReference, readFeeReference } from './reference';
 
@@ -43,10 +43,15 @@ it('knows a wrong account number', () => {
   expect(ibanText('be68539007547034')).toBe('BE68 5390 0754 7034');
 });
 
+it('takes only the letters that every bank knows', () => {
+  expect(isBankName('BELCIKA FENERBAHCELILER DERNEGI ASBL')).toBe(true);
+  for (const wrong of ['', ' ', 'Derneği', 'BELÇİKA', 'A & B', 'A'.repeat(71)]) expect(isBankName(wrong)).toBe(false);
+});
+
 describe('the QR code for a banking app', () => {
-  const transfer = { name: 'Belçika Fenerbahçeliler Derneği', iban: 'BE68 5390 0754 7034', amount: 80.5, reference: feeReference(12, 1) };
+  const transfer = { name: 'BELCIKA FENERBAHCELILER DERNEGI ASBL', iban: 'BE68 5390 0754 7034', amount: 80.5, reference: feeReference(12, 1) };
   it('holds the fields in the agreed order', () =>
-    expect(transferText(transfer).split('\n')).toEqual(['BCD', '002', '1', 'SCT', '', 'Belçika Fenerbahçeliler Derneği', 'BE68539007547034', 'EUR80.50', '', '+++100/0012/00107+++']));
+    expect(transferText(transfer).split('\n')).toEqual(['BCD', '002', '1', 'SCT', '', 'BELCIKA FENERBAHCELILER DERNEGI ASBL', 'BE68539007547034', 'EUR80.50', '', '+++100/0012/00107+++']));
   it('gives the same text back when another program reads the picture', () => {
     const { size, path } = transferQr(transfer);
     const dark = new Set([...path.matchAll(/M(\d+) (\d+)/g)].map(([, x, y]) => `${x},${y}`));
