@@ -4,6 +4,7 @@ import { Badge } from '@/portal/badge';
 import { Form } from '@/portal/form';
 import { deactivateStep, reactivateStep } from '@/portal/members/actions';
 import { AccountBadge, StatusBadge } from '@/portal/members/badges';
+import { MemberPayments } from '@/portal/payments/member-payments';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
@@ -92,7 +93,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
             </section>
           </div>
         </div>
-        <p className="card text-sm text-muted">Ödemeler, etkinlikler, biletler, referanslar ve aile bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
+        {(await mayI('payments', 'view')) && <MemberPayments member={member} me={me} />}
+        <p className="card text-sm text-muted">Etkinlikler, biletler, referanslar ve aile bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
         {mayEdit && (
           <section className="card">
             {member.deactivatedOn ? (

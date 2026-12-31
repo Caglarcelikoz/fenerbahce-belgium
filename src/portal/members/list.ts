@@ -36,19 +36,23 @@ function matches(row: Row, words: string[]) {
   return words.every((word) => text.includes(word));
 }
 
+/** By name, number, phone or email, with the words in any order. */
+export function search<Found extends Row>(rows: Found[], typed: string) {
+  const words = plain(typed).split(/\s+/).filter(Boolean);
+  return rows.filter((row) => matches(row, words));
+}
+
 /** Without a chosen status the list leaves out whoever was removed. */
 export const isCurrent = (row: Row) => row.state !== 'deactivated';
 
 export function choose(rows: Row[], filter: Filter) {
-  const words = plain(filter.ara).split(/\s+/).filter(Boolean);
-  return rows.filter((row) =>
+  return search(rows, filter.ara).filter((row) =>
     (filter.durum === 'hepsi' || (filter.durum ? row.state === filter.durum : isCurrent(row))) &&
     (!filter.hesap || row.accountStatus === filter.hesap) &&
     (!filter.ulke || row.country === filter.ulke) &&
     (!filter.il || row.province === filter.il) &&
     (!filter.aidat || row.feeType === filter.aidat) &&
-    (!filter.kart || !row.cardPrinted) &&
-    matches(row, words));
+    (!filter.kart || !row.cardPrinted));
 }
 
 /** By number; whoever has none yet comes last, by name. */

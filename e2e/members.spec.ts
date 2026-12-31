@@ -109,11 +109,12 @@ test('payments confirmed at the same moment never give the same number or period
     env: { ...process.env, SITE_URL: 'http://localhost:3101', PORTAL_URL: portal, DATABASE_URL: 'postgres://fenerbahce:local@127.0.0.1:5434/fenerbahce_test', PAYLOAD_SECRET: 'only-for-tests' },
   });
   const highest = Number(database("SELECT max(member_number) FROM members WHERE last_name <> 'Deneme Numara'"));
-  const { first, children, twice } = JSON.parse(/RESULT (.*)/.exec(output)![1]) as Record<'first' | 'twice', { memberNumber: number; startsOn: string; endsOn: string }[]> & { children: number[] };
+  const { first, children, twice, sentTwice } = JSON.parse(/RESULT (.*)/.exec(output)![1]) as Record<'first' | 'twice', { memberNumber: number; startsOn: string; endsOn: string }[]> & { children: number[]; sentTwice: string[] };
   expect([...first.map(({ memberNumber }) => memberNumber), ...children].sort((a, b) => a - b)).toEqual(Array.from({ length: 12 }, (_, i) => highest + 1 + i));
   expect(new Set(first.map(({ endsOn }) => endsOn))).toEqual(new Set(['2027-03-14']));
   expect(twice.map(({ endsOn }) => endsOn).sort()).toEqual(['2028-03-14', '2029-03-14']);
-  database("DELETE FROM membership_periods WHERE member_id IN (SELECT id FROM members WHERE last_name = 'Deneme Numara'); DELETE FROM members WHERE last_name = 'Deneme Numara'");
+  expect(sentTwice).toEqual(['fulfilled', 'rejected']);
+  database("DELETE FROM payments WHERE member_id IN (SELECT id FROM members WHERE last_name = 'Deneme Numara'); DELETE FROM membership_periods WHERE member_id IN (SELECT id FROM members WHERE last_name = 'Deneme Numara'); DELETE FROM members WHERE last_name = 'Deneme Numara'");
 });
 
 test('numbers, periods, account and removal cannot be changed from outside', async ({ page }) => {

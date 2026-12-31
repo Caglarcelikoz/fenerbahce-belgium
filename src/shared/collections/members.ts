@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, CollectionConfig, Field } from 'payload';
+import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeDeleteHook, type CollectionConfig, type Field } from 'payload';
 import { inArea, may, nobody } from '@/shared/access';
 import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
 import { ACCOUNT_LABELS, FEE_TYPES, GENDERS, optionsOf, STATUS_LABELS } from '@/shared/members/labels';
@@ -27,6 +27,12 @@ const numberForChild: CollectionBeforeChangeHook = async ({ data, originalDoc, r
   return feeType === 'child' && !memberNumber ? { ...data, memberNumber: await nextNumber(req.payload, req) } : data;
 };
 
+/** Money that came in stays on record, also a part of the fee from someone without a number, and also when it was reversed. */
+const keepWhoPaid: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const { totalDocs } = await req.payload.count({ collection: 'payments', where: { member: { equals: id } }, req });
+  if (totalDocs) throw new APIError('Bu üyenin ödeme kaydı var, silinemez.', 400, undefined, true);
+};
+
 const access = inArea('members');
 
 export const Members: CollectionConfig = {
@@ -39,7 +45,7 @@ export const Members: CollectionConfig = {
     // Someone with a number stays, so the number can never go to another person.
     delete: async (args) => (await may('members', 'edit')(args)) && { memberNumber: { exists: false } },
   },
-  hooks: { beforeChange: [onePlace, numberForChild] },
+  hooks: { beforeChange: [onePlace, numberForChild], beforeDelete: [keepWhoPaid] },
   fields: [
     row({ name: 'firstName', label: 'Ad', type: 'text', required: true }, { name: 'lastName', label: 'Soyad', type: 'text', required: true }),
     row(
@@ -77,7 +83,7 @@ export const Members: CollectionConfig = {
   ],
 };
 
-/** One row per Membership Period. Made only by a confirmed payment, see `addPeriod`. */
+/** One row per Membership Period. Made only when the fee is paid, see `recordPayment`. */
 export const MembershipPeriods: CollectionConfig = {
   slug: 'membership-periods',
   labels: { singular: 'Üyelik dönemi', plural: 'Üyelik dönemleri' },

@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     members: Member;
     'membership-periods': MembershipPeriod;
+    fees: Fee;
+    payments: Payment;
     'board-users': BoardUser;
     'log-entries': LogEntry;
     'sent-messages': SentMessage;
@@ -83,6 +85,8 @@ export interface Config {
   collectionsSelect: {
     members: MembersSelect<false> | MembersSelect<true>;
     'membership-periods': MembershipPeriodsSelect<false> | MembershipPeriodsSelect<true>;
+    fees: FeesSelect<false> | FeesSelect<true>;
+    payments: PaymentsSelect<false> | PaymentsSelect<true>;
     'board-users': BoardUsersSelect<false> | BoardUsersSelect<true>;
     'log-entries': LogEntriesSelect<false> | LogEntriesSelect<true>;
     'sent-messages': SentMessagesSelect<false> | SentMessagesSelect<true>;
@@ -441,6 +445,45 @@ export interface MembershipPeriod {
   createdAt: string;
 }
 /**
+ * Her yıl için bir kayıt. Yeni yılın tutarları girilmediyse son girilen yıl geçerli kalır. Değişiklik yalnızca bundan sonra girilen ödemeler için geçerlidir; eski ödemeler ve dönemler aynı kalır. Çocuklar aidattan muaftır. Boş bırakılan türde o yıl ödeme alınmaz.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fees".
+ */
+export interface Fee {
+  id: number;
+  year: number;
+  standard: number;
+  women?: number | null;
+  youth?: number | null;
+  board?: number | null;
+  business?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments".
+ */
+export interface Payment {
+  id: number;
+  member: number | Member;
+  amount: number;
+  expected: number;
+  feeType: 'standard' | 'women' | 'youth' | 'board' | 'business';
+  support: number;
+  paidOn: string;
+  method: 'bank' | 'cash';
+  period?: (number | null) | MembershipPeriod;
+  confirmedOn: string;
+  confirmedBy?: (number | null) | BoardUser;
+  reversedOn?: string | null;
+  reversedBy?: (number | null) | BoardUser;
+  reversalReason?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "board-users".
  */
@@ -483,6 +526,8 @@ export interface LogEntry {
     | 'deleted'
     | 'member-deactivated'
     | 'member-reactivated'
+    | 'payment-confirmed'
+    | 'payment-reversed'
     | 'exported'
     | 'invited'
     | 'user-changed'
@@ -583,6 +628,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'membership-periods';
         value: number | MembershipPeriod;
+      } | null)
+    | ({
+        relationTo: 'fees';
+        value: number | Fee;
+      } | null)
+    | ({
+        relationTo: 'payments';
+        value: number | Payment;
       } | null)
     | ({
         relationTo: 'board-users';
@@ -686,6 +739,41 @@ export interface MembershipPeriodsSelect<T extends boolean = true> {
   member?: T;
   startsOn?: T;
   endsOn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fees_select".
+ */
+export interface FeesSelect<T extends boolean = true> {
+  year?: T;
+  standard?: T;
+  women?: T;
+  youth?: T;
+  board?: T;
+  business?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments_select".
+ */
+export interface PaymentsSelect<T extends boolean = true> {
+  member?: T;
+  amount?: T;
+  expected?: T;
+  feeType?: T;
+  support?: T;
+  paidOn?: T;
+  method?: T;
+  period?: T;
+  confirmedOn?: T;
+  confirmedBy?: T;
+  reversedOn?: T;
+  reversedBy?: T;
+  reversalReason?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -3,8 +3,8 @@ import { may, nobody } from '@/shared/access';
 
 declare module 'payload' {
   interface RequestContext {
-    /** Says what a change means, when "changed" is not enough. */
-    logAs?: LogAction;
+    /** Says what a change means, when "changed" is not enough. False when whoever makes the change writes one entry for all of it. */
+    logAs?: LogAction | false;
   }
 }
 
@@ -14,6 +14,8 @@ export const LOG_ACTIONS = {
   deleted: 'Sildi',
   'member-deactivated': 'Üyelikten çıkardı',
   'member-reactivated': 'Üyeliğe geri aldı',
+  'payment-confirmed': 'Ödemeyi onayladı',
+  'payment-reversed': 'Ödemeyi geri aldı',
   exported: 'Listeyi indirdi',
   invited: 'Davet etti',
   'user-changed': 'Kullanıcıyı değiştirdi',
@@ -67,14 +69,14 @@ const changedFields = (fields: FlattenedField[], doc: Doc, previous: Doc | undef
     .filter((name) => JSON.stringify(doc[name] ?? null) !== JSON.stringify(previous?.[name] ?? null));
 
 const afterChange: CollectionAfterChangeHook = async ({ collection, doc, previousDoc, operation, req }) => {
-  if (!req.user) return;
+  if (!req.user || req.context.logAs === false) return;
   const changed = operation === 'create' ? [] : changedFields(collection.flattenedFields, doc, previousDoc);
   if (operation === 'update' && !changed.length) return;
-  await log(req, { action: req.context.logAs ?? (operation === 'create' ? 'created' : 'changed'), collection: collection.slug, record: String(doc.id), details: (!req.context.logAs && changed.join(',')) || undefined });
+  await log(req, { action: req.context.logAs || (operation === 'create' ? 'created' : 'changed'), collection: collection.slug, record: String(doc.id), details: (!req.context.logAs && changed.join(',')) || undefined });
 };
 
 const afterDelete: CollectionAfterDeleteHook = async ({ collection, id, req }) => {
-  if (req.user) await log(req, { action: 'deleted', collection: collection.slug, record: String(id) });
+  if (req.user && req.context.logAs !== false) await log(req, { action: 'deleted', collection: collection.slug, record: String(id) });
 };
 
 /** Every change by a Board User in this collection lands in the log. */
