@@ -14,6 +14,7 @@ async function fillIn(page: Page, email: string, changes: Record<string, string>
     referenceName0: 'Işıl Deneme', referenceContact0: 'isil@example.com', referenceName1: 'Tolga Eski', referenceContact1: '0470 11 11 11', ...changes,
   };
   for (const [name, value] of Object.entries(values)) await field(page, name).fill(value);
+  await field(page, 'gender').selectOption('male');
 }
 
 async function addFiles(page: Page) {
@@ -50,6 +51,7 @@ test('someone applies on a phone, and the board sees it', async ({ browser }) =>
   const email = 'basvuru@example.com';
   await fillIn(page, email);
   await expect(page.locator('aside')).toContainText('€ 80');
+  await expect(field(page, 'gender').locator('option')).toHaveText(['Kies', 'Vrouw', 'Man']);
   await field(page, 'gender').selectOption('female');
   await expect(page.locator('aside')).toContainText('€ 50');
   await page.getByLabel('Je opleiding').fill('Bachelor');
@@ -160,7 +162,7 @@ test('someone under 18 is refused, also by the server, and so are programs', asy
 
 test('the same address cannot apply over and over', async ({ page }) => {
   const email = 'cok@example.com';
-  database(`INSERT INTO applications (first_name, last_name, birth_date, phone, email, country, address, language, occupation, bylaws_version, key) SELECT 'Çok', 'Deneme', '1990-01-01', '+32470000000', '${email}', 'BE', 'x', 'tr', 'x', 'x', 'spam-' || n FROM generate_series(1, 3) n`);
+  database(`INSERT INTO applications (first_name, last_name, birth_date, gender, phone, email, country, address, language, occupation, bylaws_version, key) SELECT 'Çok', 'Deneme', '1990-01-01', 'male', '+32470000000', '${email}', 'BE', 'x', 'tr', 'x', 'x', 'spam-' || n FROM generate_series(1, 3) n`);
   await page.goto('/tr/uye-ol');
   await field(page, 'province').selectOption('BE10');
   await fillIn(page, email);

@@ -11,7 +11,7 @@ export type AccountStatus = keyof typeof ACCOUNT_LABELS;
 export const FEE_TYPES = { standard: 'Standart', women: 'Kadın', youth: 'Genç (18-25)', board: 'Yönetim', business: 'Kurumsal', child: 'Çocuk (muaf)' } as const;
 export type FeeType = keyof typeof FEE_TYPES;
 
-export const GENDERS = { female: 'Kadın', male: 'Erkek', other: 'Diğer' } as const;
+export const GENDERS = { female: 'Kadın', male: 'Erkek' } as const;
 
 export const memberNumberText = (number: number) => `BFBD${number}`;
 

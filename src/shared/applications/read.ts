@@ -42,6 +42,9 @@ export function readApplication(typed: (name: string) => string, questions: Ques
   if (!isCountry(country)) wrong('country', 'required');
   if (home ? !isProvince(typed('province')) : !typed('city')) wrong(home ? 'province' : 'city', 'required');
 
+  const gender = typed('gender') as keyof typeof GENDERS;
+  if (!Object.hasOwn(GENDERS, gender)) wrong('gender', 'required');
+
   const email = typed('email').toLowerCase();
   if (email && !looksLikeEmail(email)) wrong('email', 'email');
   const phone = internationalPhone(typed('phone'), country);
@@ -81,11 +84,10 @@ export function readApplication(typed: (name: string) => string, questions: Ques
 
   for (const tick of ['bylaws', 'privacy']) if (typed(tick) !== 'on') wrong(tick, 'tick');
 
-  const gender = typed('gender');
   return {
     problems,
     data: {
-      firstName: short('firstName'), lastName: short('lastName'), birthDate, gender: Object.hasOwn(GENDERS, gender) ? (gender as keyof typeof GENDERS) : null,
+      firstName: short('firstName'), lastName: short('lastName'), birthDate, gender,
       email, phone: phone ?? '', country, province: home ? typed('province') : null, city: home ? null : short('city'),
       address: short('address'), occupation: short('occupation'), congressNumber: short('congressNumber') || null, references,
     },

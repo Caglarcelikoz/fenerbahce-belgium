@@ -43,7 +43,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
               ['Telefon', phoneLink(found.phone)],
               ['E-posta', mailLink(found.email)],
               ['Doğum tarihi', `${dateText(found.birthDate)} (${ageOn(dayInBelgium(found.birthDate), today())} yaşında)`],
-              ['Cinsiyet', found.gender ? GENDERS[found.gender] : 'Söylemek istemedi'],
+              ['Cinsiyet', GENDERS[found.gender]],
               ['Ülke', countryName(found.country)],
               found.country === HOME_COUNTRY ? ['İl', found.province && PROVINCES[found.province]] : ['Şehir', found.city],
               ['Adres', found.address],

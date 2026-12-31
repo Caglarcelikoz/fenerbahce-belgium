@@ -21,7 +21,7 @@ export const Applications: CollectionConfig = {
     { name: 'firstName', label: 'Ad', type: 'text', required: true },
     { name: 'lastName', label: 'Soyad', type: 'text', required: true },
     { name: 'birthDate', label: 'Doğum tarihi', type: 'date', required: true },
-    { name: 'gender', label: 'Cinsiyet', type: 'select', options: optionsOf(GENDERS) },
+    { name: 'gender', label: 'Cinsiyet', type: 'select', required: true, options: optionsOf(GENDERS) },
     { name: 'phone', label: 'Telefon', type: 'text', required: true },
     { name: 'email', label: 'E-posta', type: 'email', required: true, index: true },
     { name: 'country', label: 'Ülke', type: 'select', required: true, options: COUNTRIES },

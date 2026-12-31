@@ -175,7 +175,7 @@ export interface Member {
   firstName: string;
   lastName: string;
   birthDate?: string | null;
-  gender?: ('female' | 'male' | 'other') | null;
+  gender?: ('female' | 'male') | null;
   phone?: string | null;
   email?: string | null;
   country?:
@@ -543,7 +543,7 @@ export interface Application {
   firstName: string;
   lastName: string;
   birthDate: string;
-  gender?: ('female' | 'male' | 'other') | null;
+  gender: 'female' | 'male';
   phone: string;
   email: string;
   country:
@@ -1904,10 +1904,8 @@ export interface ApplicationText {
   joLastName?: string | null;
   joBirthDate?: string | null;
   joGender?: string | null;
-  joNoGender?: string | null;
   joFemale?: string | null;
   joMale?: string | null;
-  joOther?: string | null;
   joEmail?: string | null;
   joPhone?: string | null;
   joPhoneHint?: string | null;
@@ -2278,10 +2276,8 @@ export interface ApplicationTextsSelect<T extends boolean = true> {
   joLastName?: T;
   joBirthDate?: T;
   joGender?: T;
-  joNoGender?: T;
   joFemale?: T;
   joMale?: T;
-  joOther?: T;
   joEmail?: T;
   joPhone?: T;
   joPhoneHint?: T;

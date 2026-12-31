@@ -164,9 +164,9 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
                 <Input {...field('firstName', texts.joFirstName)} autoComplete="given-name" maxLength={80} />
                 <Input {...field('lastName', texts.joLastName)} autoComplete="family-name" maxLength={80} />
                 <Input {...field('birthDate', texts.joBirthDate)} type="date" autoComplete="bday" max={today} problem={age !== null && age < ADULT ? texts.joYoung : mistake('birthDate')} />
-                <Select {...field('gender', texts.joGender)} optional={texts.joOptional}>
-                  <option value="">{texts.joNoGender}</option>
-                  <option value="female">{texts.joFemale}</option><option value="male">{texts.joMale}</option><option value="other">{texts.joOther}</option>
+                <Select {...field('gender', texts.joGender)}>
+                  <option value="">{texts.joChoose}</option>
+                  <option value="female">{texts.joFemale}</option><option value="male">{texts.joMale}</option>
                 </Select>
                 <Input {...field('email', texts.joEmail)} type="email" autoComplete="email" maxLength={254} />
                 <Input {...field('phone', texts.joPhone)} type="tel" autoComplete="tel" maxLength={40} hint={texts.joPhoneHint} />

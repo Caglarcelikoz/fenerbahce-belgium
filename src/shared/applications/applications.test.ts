@@ -5,7 +5,7 @@ import { ageOn, feeFor, type Question, readApplication } from './read';
 
 const today = '2026-12-31';
 const complete = {
-  firstName: 'Deniz', lastName: 'Örnek', birthDate: '1990-05-01', gender: '', phone: '0470 00 00 00', email: 'Deniz@Example.com', country: 'BE', province: 'BE22', address: 'Örnek Sokak 1', occupation: 'öğrenci',
+  firstName: 'Deniz', lastName: 'Örnek', birthDate: '1990-05-01', gender: 'male', phone: '0470 00 00 00', email: 'Deniz@Example.com', country: 'BE', province: 'BE22', address: 'Örnek Sokak 1', occupation: 'öğrenci',
   referenceName0: 'Işıl Deneme', referenceContact0: 'isil@example.com', referenceName1: 'Tolga Eski', referenceContact1: '+90 500 000 00 00', 'tc-number': '10000000146', bylaws: 'on', privacy: 'on',
 };
 const read = (changes: Record<string, string> = {}, questions: Question[] = []) => {
@@ -18,12 +18,13 @@ describe('an application', () => {
   it('is accepted when it is complete, and tidied up', () => {
     const { problems: none, data, numbers } = read();
     expect(none).toEqual({});
-    expect(data).toMatchObject({ email: 'deniz@example.com', phone: '+32470000000', gender: null, province: 'BE22', city: null, references: [{ email: 'isil@example.com', phone: null }, { email: null, phone: '+905000000000' }] });
+    expect(data).toMatchObject({ email: 'deniz@example.com', phone: '+32470000000', gender: 'male', province: 'BE22', city: null, references: [{ email: 'isil@example.com', phone: null }, { email: null, phone: '+905000000000' }] });
     expect(numbers).toEqual([{ kind: 'tc-number', number: '10000000146' }]);
   });
 
   it('needs every fixed field', () => {
-    for (const name of ['firstName', 'lastName', 'birthDate', 'phone', 'email', 'address', 'occupation', 'province', 'referenceName0', 'referenceContact1']) expect(problems({ [name]: '' }), name).toEqual({ [name]: 'required' });
+    for (const name of ['firstName', 'lastName', 'birthDate', 'gender', 'phone', 'email', 'address', 'occupation', 'province', 'referenceName0', 'referenceContact1']) expect(problems({ [name]: '' }), name).toEqual({ [name]: 'required' });
+    expect(problems({ gender: 'other' })).toEqual({ gender: 'required' });
     expect(problems({ bylaws: '', privacy: '' })).toEqual({ bylaws: 'tick', privacy: 'tick' });
   });
 
