@@ -2,6 +2,7 @@ import type { CollectionConfig, GlobalConfig } from 'payload';
 import { may, nobody } from '@/shared/access';
 import { BoardUsers } from './board-users';
 import { LogEntries, logged } from './log-entries';
+import { MemberCodes, MemberSessions } from './member-access';
 import { Members, MembershipPeriods } from './members';
 import { Messages, SentMessages } from './messages';
 import { PaymentDetails } from './payment-details';
@@ -10,7 +11,7 @@ import { siteGlobals } from './site';
 import { RememberedBrowsers, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
-export const collections: CollectionConfig[] = [logged(Members), logged(MembershipPeriods), logged(Fees), logged(Payments), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers];
+export const collections: CollectionConfig[] = [logged(Members), logged(MembershipPeriods), logged(Fees), logged(Payments), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, MemberCodes, MemberSessions];
 
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {

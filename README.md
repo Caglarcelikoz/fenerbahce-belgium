@@ -19,7 +19,7 @@ pnpm dev
 
 | Address | What |
 |---|---|
-| http://localhost:3100 | The site |
+| http://localhost:3100 | The site. The invented member Deniz from `src/seed/data.ts` can sign in; the code appears in the terminal and in `.mail` |
 | http://portal.localhost:3100 | The board portal. Sign in with an invented user from `src/seed/data.ts`; the code appears in the terminal and in `.mail` |
 
 Browsers send every `.localhost` name to your own computer, so there is nothing to set up. If one does not, add `127.0.0.1 portal.localhost` to `/etc/hosts`.
@@ -61,6 +61,7 @@ A push to `development` runs every check. When all pass and the repository varia
 | `src/shared` | Rules and data both need. Lint refuses imports between site and portal |
 | `src/shared/roles`, `src/shared/access.ts` | Who may do what. A new collection uses `inArea(...)` |
 | `src/shared/messages` | Every automatic message: first words, `queueMessage` to a person, `sendToBoardUser` for a code or link someone waits for |
+| `src/shared/member-access` | How members sign in: codes and links by email, sessions, devices. The screens are in `src/site/member` |
 | `src/shared/languages`, `src/shared/site-settings` | The four languages, and the fixed texts, colours and links the board manages in the CMS |
 | `src/proxy.ts`, `src/shared/hosts.ts` | Which address serves what. Portal pages live in `src/app/(portal)/portal` and appear without `/portal` in the address |
 | `src/seed` | Fictional data. Never real members |

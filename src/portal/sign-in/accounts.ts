@@ -3,7 +3,7 @@ import { log, type LogAction } from '@/shared/collections/log-entries';
 import { env } from '@/shared/env';
 import { sendToBoardUser } from '@/shared/messages/send';
 import type { Role } from '@/shared/roles/roles';
-import { newToken } from './secrets';
+import { newToken } from '@/shared/secrets';
 import { endAccess } from './store';
 
 const HOUR = 60 * 60 * 1000;

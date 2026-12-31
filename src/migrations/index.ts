@@ -8,6 +8,7 @@ import * as migration_20261230_213058_remembered_browsers from './20261230_21305
 import * as migration_20261230_221504_member_register from './20261230_221504_member_register';
 import * as migration_20261231_101852_fees_and_payments from './20261231_101852_fees_and_payments';
 import * as migration_20261231_170712_payment_page from './20261231_170712_payment_page';
+import * as migration_20261231_173410_member_sign_in from './20261231_173410_member_sign_in';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261231_170712_payment_page.up,
     down: migration_20261231_170712_payment_page.down,
-    name: '20261231_170712_payment_page'
+    name: '20261231_170712_payment_page',
+  },
+  {
+    up: migration_20261231_173410_member_sign_in.up,
+    down: migration_20261231_173410_member_sign_in.down,
+    name: '20261231_173410_member_sign_in'
   },
 ];

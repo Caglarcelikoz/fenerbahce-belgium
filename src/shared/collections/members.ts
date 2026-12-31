@@ -1,11 +1,19 @@
-import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeDeleteHook, type CollectionConfig, type Field } from 'payload';
+import { APIError, type CollectionAfterChangeHook, type CollectionBeforeChangeHook, type CollectionBeforeDeleteHook, type CollectionConfig, type Field } from 'payload';
 import { inArea, may, nobody } from '@/shared/access';
 import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
 import { ACCOUNT_LABELS, FEE_TYPES, GENDERS, optionsOf, STATUS_LABELS } from '@/shared/members/labels';
 import { storedDay } from '@/shared/members/periods';
+import { accountOf, endMemberAccess } from '@/shared/member-access/store';
 import { nextNumber } from '@/shared/members/register';
 import { COUNTRIES, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
 import { dayInBelgium, memberStatus } from '@/shared/members/status';
+
+declare module 'payload' {
+  interface RequestContext {
+    /** The member changed the address and has the new mailbox, so the devices stay signed in. */
+    keepSignedIn?: boolean;
+  }
+}
 
 const day = { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' } } as const;
 /** Changed only by our own code, which checks the rules and writes the log. */
@@ -33,6 +41,24 @@ const keepWhoPaid: CollectionBeforeDeleteHook = async ({ id, req }) => {
   if (totalDocs) throw new APIError('Bu üyenin ödeme kaydı var, silinemez.', 400, undefined, true);
 };
 
+/** The address is the key to an account, so two open accounts can never share one (F7). Without an account it is only contact data. */
+const ownAddress: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
+  const { email, accountStatus } = { ...originalDoc, ...data };
+  if (!email || accountStatus !== 'active' || (originalDoc?.accountStatus === 'active' && originalDoc.email === email)) return data;
+  const other = await accountOf(req.payload, email, req);
+  if (other && other.id !== originalDoc?.id) throw new APIError('Bu e-posta adresi başka bir üyenin hesabında kullanılıyor. Her hesabın kendi adresi olmalı.', 400, undefined, true);
+  return data;
+};
+
+/** Whoever lost the mailbox, left or has no account any more is signed out everywhere. */
+const endAccess: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
+  if (operation !== 'update' || previousDoc.accountStatus !== 'active') return;
+  const moved = (doc.email ?? '') !== (previousDoc.email ?? '') && !req.context.keepSignedIn;
+  if (moved || doc.deactivatedOn || doc.accountStatus !== 'active') await endMemberAccess(req.payload, doc.id, req);
+};
+
+const forgetAccess: CollectionBeforeDeleteHook = ({ id, req }) => endMemberAccess(req.payload, Number(id), req);
+
 const access = inArea('members');
 
 export const Members: CollectionConfig = {
@@ -45,7 +71,7 @@ export const Members: CollectionConfig = {
     // Someone with a number stays, so the number can never go to another person.
     delete: async (args) => (await may('members', 'edit')(args)) && { memberNumber: { exists: false } },
   },
-  hooks: { beforeChange: [onePlace, numberForChild], beforeDelete: [keepWhoPaid] },
+  hooks: { beforeChange: [onePlace, numberForChild, ownAddress], afterChange: [endAccess], beforeDelete: [keepWhoPaid, forgetAccess] },
   fields: [
     row({ name: 'firstName', label: 'Ad', type: 'text', required: true }, { name: 'lastName', label: 'Soyad', type: 'text', required: true }),
     row(

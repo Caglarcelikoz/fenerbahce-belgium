@@ -7,7 +7,7 @@ import { databaseOf } from '@/shared/database';
 import { type Language, MAIN } from '@/shared/languages/languages';
 import { deliver, type Mail, mailConnected, MailError } from '@/shared/mail';
 import { asHtml } from './layout';
-import { type BoardMessage, fill, type Message, type QueuedMessage, type Values } from './messages';
+import { type BoardMessage, type DirectMessage, fill, type Message, type QueuedMessage, type Values } from './messages';
 
 const ATTEMPTS = 8; // about one an hour, so all within the 24 hours in which Resend recognises a repeated message
 
@@ -18,8 +18,17 @@ async function write<M extends Message>(payload: Payload, message: M, language: 
 
 /** To a Board User who is waiting for it: at once, ahead of everything else. Holds a code or link, so nothing is kept. */
 export async function sendToBoardUser<M extends BoardMessage>(payload: Payload, message: M, to: string, values: Values<M>) {
-  const { subject, text } = await write(payload, message, MAIN, values);
-  const mail: Mail = { to, subject, text, html: asHtml(text, MAIN), key: `board-${randomUUID()}` };
+  await sendNow(payload, message, { to, language: MAIN, values });
+}
+
+/** The same for a member. Nothing in the mail service or in our lists says who asked for it. */
+export async function sendToMember<M extends DirectMessage>(payload: Payload, message: M, { to, language, values }: { to: string; language: Language; values: Values<M> }) {
+  if (await mayReceive(payload, to)) await sendNow(payload, message, { to, language, values });
+}
+
+async function sendNow<M extends Message>(payload: Payload, message: M, { to, language, values }: { to: string; language: Language; values: Values<M> }) {
+  const { subject, text } = await write(payload, message, language, values);
+  const mail: Mail = { to, subject, text, html: asHtml(text, language), key: `now-${randomUUID()}` };
   try {
     await deliver(mail);
   } catch (error) {

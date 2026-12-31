@@ -3,7 +3,7 @@
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createLocalReq, ValidationError } from 'payload';
-import { looksLikeEmail, text } from '@/portal/form-data';
+import { looksLikeEmail, text } from '@/shared/form-data';
 import { portalOnly } from '@/portal/portal-only';
 import { payloadClient, requireLevel, savedLevels } from '@/portal/session';
 import { changeEmail, invite, logUser, resetPassword } from '@/portal/sign-in/accounts';

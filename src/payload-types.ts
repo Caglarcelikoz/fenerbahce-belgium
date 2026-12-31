@@ -76,6 +76,8 @@ export interface Config {
     'sent-messages': SentMessage;
     'sign-in-codes': SignInCode;
     'remembered-browsers': RememberedBrowser;
+    'member-codes': MemberCode;
+    'member-sessions': MemberSession;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -92,6 +94,8 @@ export interface Config {
     'sent-messages': SentMessagesSelect<false> | SentMessagesSelect<true>;
     'sign-in-codes': SignInCodesSelect<false> | SignInCodesSelect<true>;
     'remembered-browsers': RememberedBrowsersSelect<false> | RememberedBrowsersSelect<true>;
+    'member-codes': MemberCodesSelect<false> | MemberCodesSelect<true>;
+    'member-sessions': MemberSessionsSelect<false> | MemberSessionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -601,6 +605,39 @@ export interface RememberedBrowser {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-codes".
+ */
+export interface MemberCode {
+  id: number;
+  member?: (number | null) | Member;
+  address: string;
+  source: string;
+  browser: string;
+  code: string;
+  link: string;
+  newEmail?: string | null;
+  attempts: number;
+  expiresAt: string;
+  usedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-sessions".
+ */
+export interface MemberSession {
+  id: number;
+  member: number | Member;
+  token: string;
+  device?: string | null;
+  lastSeenAt: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -658,6 +695,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'remembered-browsers';
         value: number | RememberedBrowser;
+      } | null)
+    | ({
+        relationTo: 'member-codes';
+        value: number | MemberCode;
+      } | null)
+    | ({
+        relationTo: 'member-sessions';
+        value: number | MemberSession;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -864,6 +909,37 @@ export interface SignInCodesSelect<T extends boolean = true> {
 export interface RememberedBrowsersSelect<T extends boolean = true> {
   user?: T;
   browser?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-codes_select".
+ */
+export interface MemberCodesSelect<T extends boolean = true> {
+  member?: T;
+  address?: T;
+  source?: T;
+  browser?: T;
+  code?: T;
+  link?: T;
+  newEmail?: T;
+  attempts?: T;
+  expiresAt?: T;
+  usedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-sessions_select".
+ */
+export interface MemberSessionsSelect<T extends boolean = true> {
+  member?: T;
+  token?: T;
+  device?: T;
+  lastSeenAt?: T;
   expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1114,6 +1190,182 @@ export interface SiteText {
    */
   payNotReady?: string | null;
   /**
+   * Üye girişi
+   */
+  inTitle?: string | null;
+  /**
+   * Üye girişi
+   */
+  inText?: string | null;
+  /**
+   * Üye girişi
+   */
+  inEmail?: string | null;
+  /**
+   * Üye girişi
+   */
+  inSend?: string | null;
+  /**
+   * Üye girişi
+   */
+  inCodeTitle?: string | null;
+  /**
+   * Üye girişi
+   */
+  inCodeText?: string | null;
+  /**
+   * Üye girişi
+   */
+  inCode?: string | null;
+  /**
+   * Üye girişi
+   */
+  inButton?: string | null;
+  /**
+   * Üye girişi
+   */
+  inNoMail?: string | null;
+  /**
+   * Üye girişi
+   */
+  inAgain?: string | null;
+  /**
+   * Üye girişi
+   */
+  inLinkText?: string | null;
+  /**
+   * Üye girişi
+   */
+  inBadEmail?: string | null;
+  /**
+   * Üye girişi
+   */
+  inTooMany?: string | null;
+  /**
+   * Üye girişi
+   */
+  inWrong?: string | null;
+  /**
+   * Üye girişi
+   */
+  inExpired?: string | null;
+  /**
+   * Üye girişi
+   */
+  inWait?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meHello?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meMenu?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meOverview?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meAccount?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meOut?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meNumber?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meNoNumber?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meStatus?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meActive?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meLapsed?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meAwaiting?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meValid?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  mePay?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meEmail?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meEmailText?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meNewEmail?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meChange?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meSent?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meConfirmTitle?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meConfirmText?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meConfirm?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meConfirmed?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meTaken?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meDevices?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meThisDevice?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meUnknownDevice?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meLastSeen?: string | null;
+  /**
+   * Üye sayfaları
+   */
+  meOutAll?: string | null;
+  /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
   reviewed?: boolean | null;
@@ -1164,6 +1416,10 @@ export interface Message {
   activationText?: string | null;
   signInSubject?: string | null;
   signInText?: string | null;
+  emailConfirmSubject?: string | null;
+  emailConfirmText?: string | null;
+  emailChangedSubject?: string | null;
+  emailChangedText?: string | null;
   ticketGivenSubject?: string | null;
   ticketGivenText?: string | null;
   ticketReserveSubject?: string | null;
@@ -1307,6 +1563,50 @@ export interface SiteTextsSelect<T extends boolean = true> {
   payDoneText?: T;
   payExempt?: T;
   payNotReady?: T;
+  inTitle?: T;
+  inText?: T;
+  inEmail?: T;
+  inSend?: T;
+  inCodeTitle?: T;
+  inCodeText?: T;
+  inCode?: T;
+  inButton?: T;
+  inNoMail?: T;
+  inAgain?: T;
+  inLinkText?: T;
+  inBadEmail?: T;
+  inTooMany?: T;
+  inWrong?: T;
+  inExpired?: T;
+  inWait?: T;
+  meHello?: T;
+  meMenu?: T;
+  meOverview?: T;
+  meAccount?: T;
+  meOut?: T;
+  meNumber?: T;
+  meNoNumber?: T;
+  meStatus?: T;
+  meActive?: T;
+  meLapsed?: T;
+  meAwaiting?: T;
+  meValid?: T;
+  mePay?: T;
+  meEmail?: T;
+  meEmailText?: T;
+  meNewEmail?: T;
+  meChange?: T;
+  meSent?: T;
+  meConfirmTitle?: T;
+  meConfirmText?: T;
+  meConfirm?: T;
+  meConfirmed?: T;
+  meTaken?: T;
+  meDevices?: T;
+  meThisDevice?: T;
+  meUnknownDevice?: T;
+  meLastSeen?: T;
+  meOutAll?: T;
   reviewed?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1348,6 +1648,10 @@ export interface MessagesSelect<T extends boolean = true> {
   activationText?: T;
   signInSubject?: T;
   signInText?: T;
+  emailConfirmSubject?: T;
+  emailConfirmText?: T;
+  emailChangedSubject?: T;
+  emailChangedText?: T;
   ticketGivenSubject?: T;
   ticketGivenText?: T;
   ticketReserveSubject?: T;

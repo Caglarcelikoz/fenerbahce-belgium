@@ -120,10 +120,28 @@ export const MESSAGES = {
   signIn: {
     name: 'Üye girişi', when: 'Bir üye giriş yapmak istediğinde', uses: ['kod', 'baglanti'], needs: ['kod', 'baglanti'],
     words: words(
-      ['Giriş kodun: {kod}', 'Giriş yapmak için bağlantıyı aç:\n{baglanti}\n\nYa da bu kodu yaz: {kod}\n\nBunu sen istemediysen bu mesajı yok say.'],
-      ['Je code om in te loggen: {kod}', 'Open de link om in te loggen:\n{baglanti}\n\nOf typ deze code: {kod}\n\nHeb je dit niet zelf gevraagd, negeer dit bericht dan.'],
-      ['Votre code de connexion : {kod}', 'Ouvrez le lien pour vous connecter :\n{baglanti}\n\nOu saisissez ce code : {kod}\n\nSi vous n’avez rien demandé, ignorez ce message.'],
-      ['Your sign-in code: {kod}', 'Open the link to sign in:\n{baglanti}\n\nOr type this code: {kod}\n\nIf you did not ask for this, ignore this message.'],
+      ['Giriş kodun: {kod}', 'Giriş yapmak için bağlantıyı aç:\n{baglanti}\n\nYa da bu kodu yaz: {kod}\n\nBağlantı ve kod 15 dakika geçerlidir.\n\nBunu sen istemediysen bu mesajı yok say.'],
+      ['Je code om in te loggen: {kod}', 'Open de link om in te loggen:\n{baglanti}\n\nOf typ deze code: {kod}\n\nDe link en de code werken 15 minuten.\n\nHeb je dit niet zelf gevraagd, negeer dit bericht dan.'],
+      ['Votre code de connexion : {kod}', 'Ouvrez le lien pour vous connecter :\n{baglanti}\n\nOu saisissez ce code : {kod}\n\nLe lien et le code sont valables 15 minutes.\n\nSi vous n’avez rien demandé, ignorez ce message.'],
+      ['Your sign-in code: {kod}', 'Open the link to sign in:\n{baglanti}\n\nOr type this code: {kod}\n\nThe link and the code work for 15 minutes.\n\nIf you did not ask for this, ignore this message.'],
+    ),
+  },
+  emailConfirm: {
+    name: 'Yeni e-postayı onayla', when: 'Bir üye e-posta adresini değiştirmek istediğinde, yeni adrese', uses: ['ad', 'baglanti'], needs: ['baglanti'],
+    words: words(
+      ['Yeni e-posta adresini onayla', 'Merhaba {ad},\n\nÜye hesabında bundan sonra bu adresi kullanmak için bağlantıyı aç:\n{baglanti}\n\nBunu sen istemediysen bu mesajı yok say.'],
+      ['Bevestig je nieuwe e-mailadres', 'Dag {ad},\n\nOpen de link om dit adres voortaan voor je ledenaccount te gebruiken:\n{baglanti}\n\nHeb je dit niet zelf gevraagd, negeer dit bericht dan.'],
+      ['Confirmez votre nouvelle adresse e-mail', 'Bonjour {ad},\n\nOuvrez le lien pour utiliser désormais cette adresse pour votre compte de membre :\n{baglanti}\n\nSi vous n’avez rien demandé, ignorez ce message.'],
+      ['Confirm your new email address', 'Hello {ad},\n\nOpen the link to use this address for your member account from now on:\n{baglanti}\n\nIf you did not ask for this, ignore this message.'],
+    ),
+  },
+  emailChanged: {
+    name: 'E-posta değişti', when: 'Bir üye e-posta adresini değiştirdiğinde, eski adrese', uses: ['ad'], needs: [],
+    words: words(
+      ['E-posta adresin değiştirildi', 'Merhaba {ad},\n\nÜye hesabının e-posta adresi değiştirildi. Bu adresle artık giriş yapılamaz.\n\nBunu sen yapmadıysan hemen yönetime haber ver.'],
+      ['Je e-mailadres is gewijzigd', 'Dag {ad},\n\nHet e-mailadres van je ledenaccount is gewijzigd. Met dit adres kun je niet meer inloggen.\n\nHeb jij dit niet gedaan? Verwittig dan meteen het bestuur.'],
+      ['Votre adresse e-mail a été modifiée', 'Bonjour {ad},\n\nL’adresse e-mail de votre compte de membre a été modifiée. Cette adresse ne permet plus de se connecter.\n\nCe n’était pas vous ? Prévenez immédiatement le comité.'],
+      ['Your email address was changed', 'Hello {ad},\n\nThe email address of your member account was changed. You can no longer sign in with this address.\n\nWas this not you? Tell the board right away.'],
     ),
   },
   ticketGiven: {
@@ -189,6 +207,8 @@ export type BoardMessage = { [M in Message]: (typeof MESSAGES)[M] extends { boar
 export type MemberMessage = Exclude<Message, BoardMessage>;
 /** Goes through the line of messages, so it is tried again when the mail service is down. A code or link to sign in never does. */
 export type QueuedMessage = MemberMessage | 'accountChanged';
+/** Holds a code or link someone waits for: sent at once and never kept. */
+export type DirectMessage = 'signIn' | 'emailConfirm';
 export const MEMBER_MESSAGES = MESSAGE_KEYS.filter((key): key is MemberMessage => !('board' in MESSAGES[key]));
 
 export type Values<M extends Message> = Record<(typeof MESSAGES)[M]['uses'][number], string>;

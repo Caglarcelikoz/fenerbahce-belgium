@@ -26,7 +26,7 @@ function routes(group: '(site)' | '(portal)') {
 test('the site refuses every portal and API route', async () => {
   const paths = routes('(portal)');
   expect(paths).toEqual(expect.arrayContaining(['/cms/login', '/api/login']));
-  for (const path of [...paths, '/cms', '/api', '/api/members', '/api/board-users/login', '/api/board-users/first-register', '/api/graphql', '/giris', '/giris/kod', '/parola', '/sistem/kullanicilar', '/sistem/kayitlar', '/hesabim']) {
+  for (const path of [...paths, '/cms', '/api', '/api/members', '/api/board-users/login', '/api/board-users/first-register', '/api/graphql', '/parola', '/sistem/kullanicilar', '/sistem/kayitlar', '/hesabim']) {
     for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
       const { status, headers } = await ask(hosts.site, path, { method });
       // Outside /cms, /api and /portal the site first adds its language, and then has no such page.
@@ -34,6 +34,12 @@ test('the site refuses every portal and API route', async () => {
       if (closed) expect(status, `${method} ${path}`).toBe(404);
       else expect([status, (await ask(hosts.site, headers.location!, { method })).status], `${method} ${path}`).toEqual([307, 404]);
     }
+  }
+  // Both addresses have a page to sign in. That of the site is for members, who have no password.
+  for (const path of ['/tr/giris', '/tr/giris/kod']) {
+    const { status, text } = await ask(hosts.site, path);
+    expect(status).toBe(200);
+    expect(text).not.toMatch(/type="password"|name="remember"/);
   }
 });
 

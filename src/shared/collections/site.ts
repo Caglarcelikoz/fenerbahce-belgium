@@ -5,7 +5,7 @@ import { type Language, MAIN } from '@/shared/languages/languages';
 import type { Area } from '@/shared/roles/roles';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
 import { checkLink } from '@/shared/site-settings/links';
-import { TEXT_KEYS, type TextKey, TEXTS } from '@/shared/site-settings/texts';
+import { TEXT_GROUPS, TEXT_KEYS, type TextKey, TEXTS } from '@/shared/site-settings/texts';
 import { loggedGlobal } from './log-entries';
 
 /** What the site keeps ready carries this mark, so a change shows at once. */
@@ -126,8 +126,11 @@ export const siteGlobals: GlobalConfig[] = [
     label: 'Sabit metinler',
     admin: { group: 'Site ayarları', description: 'Düğmeler ve kısa metinler. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.' },
     fields: [
-      ...TEXT_KEYS.filter((key) => !key.startsWith('pay')).map(fixedText),
-      { type: 'collapsible', label: 'Ödeme sayfası', admin: { initCollapsed: true, description: '{tarih} ve {tutar} yerine tarih ve tutar yazılır.' }, fields: TEXT_KEYS.filter((key) => key.startsWith('pay')).map(fixedText) },
+      ...TEXT_KEYS.filter((key) => !TEXT_GROUPS.includes(TEXTS[key].where)).map(fixedText),
+      ...TEXT_GROUPS.map((group): Field => ({
+        type: 'collapsible', label: group, admin: { initCollapsed: true, description: '{tarih}, {tutar} ve {ad} yerine tarih, tutar ve üyenin adı yazılır.' },
+        fields: TEXT_KEYS.filter((key) => TEXTS[key].where === group).map(fixedText),
+      })),
       reviewed,
     ],
   }),

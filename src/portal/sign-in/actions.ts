@@ -9,7 +9,7 @@ import { currentBoardUser, payloadClient } from '@/portal/session';
 import { SESSION_SECONDS } from '@/shared/collections/board-users';
 import { env } from '@/shared/env';
 import { forgotPassword, PASSWORD_LENGTH, setPassword } from './accounts';
-import { looksLikeEmail, text } from '@/portal/form-data';
+import { looksLikeEmail, text } from '@/shared/form-data';
 import { checkCode, checkPassword } from './sign-in';
 import { REMEMBERED_DAYS } from './store';
 

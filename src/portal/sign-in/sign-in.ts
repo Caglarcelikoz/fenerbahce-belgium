@@ -3,7 +3,7 @@ import { AuthenticationError, getFieldsToSign, jwtSign, LockedAuth, type Payload
 import { SecondStepRequired, SESSION_SECONDS } from '@/shared/collections/board-users';
 import { MailError } from '@/shared/mail';
 import { sendToBoardUser } from '@/shared/messages/send';
-import { fingerprint, newCode, newToken, tidy } from './secrets';
+import { fingerprint, newCode, newToken, tidy } from '@/shared/secrets';
 import { addSession, isRemembered, rememberBrowser, saveCode, takeAttempt, spendCode } from './store';
 
 /** Step 1. Payload checks the password and counts wrong ones; our hook stops it before there is a session. A remembered browser needs no step 2. */

@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/shared/env';
 import { GATE_COOKIE, GATE_PATH, gateFor, gatePage, ownAddress, same } from '@/shared/gate';
 import { answerFor, type Host, hostOf } from '@/shared/hosts';
-import { preferredLanguage } from '@/shared/languages/languages';
+import { isLanguage, preferredLanguage } from '@/shared/languages/languages';
+import { MEMBER_COOKIE, memberCookie } from '@/shared/member-access/cookie';
 
 const HOURLY = '/api/hourly';
 
@@ -14,6 +15,10 @@ export async function proxy(request: NextRequest) {
   if (refused) return refused;
   const response = respond();
   if (host !== 'site' || process.env.SITE_PASSWORD) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  // Every visit to a member page keeps the member signed in for longer (S2). Whether the session is still good is for the page to say.
+  const [, language, page] = pathname.split('/');
+  const session = request.cookies.get(MEMBER_COOKIE)?.value;
+  if (host === 'site' && session && request.method === 'GET' && isLanguage(language) && page === 'uyem') response.cookies.set(MEMBER_COOKIE, session, memberCookie(env.siteUrl));
   return response;
 
   function respond() {

@@ -1,7 +1,7 @@
 'use server';
 
 import { refresh } from 'next/cache';
-import { text } from '@/portal/form-data';
+import { text } from '@/shared/form-data';
 import { portalOnly } from '@/portal/portal-only';
 import { payloadClient, requireLevel } from '@/portal/session';
 import type { FormState } from '@/portal/sign-in/actions';
