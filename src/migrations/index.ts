@@ -12,6 +12,7 @@ import * as migration_20261231_173410_member_sign_in from './20261231_173410_mem
 import * as migration_20261231_204445_private_storage from './20261231_204445_private_storage';
 import * as migration_20261231_220345_applications from './20261231_220345_applications';
 import * as migration_20261231_232725_gender from './20261231_232725_gender';
+import * as migration_20261231_233126_form_countries from './20261231_233126_form_countries';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261231_232725_gender.up,
     down: migration_20261231_232725_gender.down,
-    name: '20261231_232725_gender'
+    name: '20261231_232725_gender',
+  },
+  {
+    up: migration_20261231_233126_form_countries.up,
+    down: migration_20261231_233126_form_countries.down,
+    name: '20261231_233126_form_countries'
   },
 ];

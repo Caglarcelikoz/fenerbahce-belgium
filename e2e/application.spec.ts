@@ -110,7 +110,7 @@ test('someone applies on a phone, and the board sees it', async ({ browser }) =>
 test('another country asks a city, and only what belongs there is sent', async ({ page }) => {
   await page.goto('/tr/uye-ol');
   const names = await field(page, 'country').locator('option').allTextContents();
-  expect(names.slice(0, 7)).toEqual(['Belçika', 'Hollanda', 'Almanya', 'Lüksemburg', 'Fransa', 'Birleşik Krallık', 'Türkiye']);
+  expect(names).toEqual(['Belçika', 'Hollanda', 'Almanya', 'Lüksemburg', 'Fransa', 'Birleşik Krallık', 'Türkiye', 'Avusturya', 'İsviçre', 'Danimarka', 'Norveç', 'İsveç']);
   await field(page, 'province').selectOption('BE22');
   await field(page, 'country').selectOption('DE');
   await expect(field(page, 'province')).toHaveCount(0);

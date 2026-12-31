@@ -11,18 +11,17 @@ const CODES = (
 
 export const HOME_COUNTRY = 'BE';
 
-export const isCountry = (code: string) => CODES.includes(code);
-
 const names = new Intl.DisplayNames('tr', { type: 'region' });
 export const countryName = (code: string) => names.of(code) ?? code;
 
-const NEARBY = [HOME_COUNTRY, 'NL', 'DE', 'LU', 'FR', 'GB', 'TR'];
+/** The countries of the public form, the most common first. The register knows them all: the board can enter someone from anywhere. */
+const FORM_COUNTRIES = [HOME_COUNTRY, 'NL', 'DE', 'LU', 'FR', 'GB', 'TR', 'AT', 'CH', 'DK', 'NO', 'SE'];
 
-/** For the public form: Belgium, the countries people most often come from, then the others by name in this language. */
+export const isFormCountry = (code: string) => FORM_COUNTRIES.includes(code);
+
 export function countriesIn(language: Language) {
   const inLanguage = new Intl.DisplayNames(language, { type: 'region' });
-  const named = (code: string) => ({ value: code, label: inLanguage.of(code) ?? code });
-  return { near: NEARBY.map(named), others: CODES.filter((code) => !NEARBY.includes(code)).map(named).sort((a, b) => a.label.localeCompare(b.label, language)) };
+  return FORM_COUNTRIES.map((code) => ({ value: code, label: inLanguage.of(code) ?? code }));
 }
 
 /** Belgium first, the others by name. */

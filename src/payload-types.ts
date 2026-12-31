@@ -1893,7 +1893,6 @@ export interface ApplicationText {
   joWhere?: string | null;
   joMap?: string | null;
   joCountry?: string | null;
-  joOthers?: string | null;
   joProvince?: string | null;
   joChoose?: string | null;
   joCity?: string | null;
@@ -2265,7 +2264,6 @@ export interface ApplicationTextsSelect<T extends boolean = true> {
   joWhere?: T;
   joMap?: T;
   joCountry?: T;
-  joOthers?: T;
   joProvince?: T;
   joChoose?: T;
   joCity?: T;

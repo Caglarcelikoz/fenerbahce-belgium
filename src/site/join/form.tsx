@@ -16,7 +16,7 @@ import { ProvinceMap } from './map';
 type Country = { value: string; label: string };
 type Props = {
   language: Language; texts: FormTexts; today: string; mail: string; warning: string; bylawsPage: string; privacyPage: string;
-  questions: AskedQuestion[]; fees: ApplicantFees; countries: { near: Country[]; others: Country[] }; provinces: Record<Province, string>;
+  questions: AskedQuestion[]; fees: ApplicantFees; countries: Country[]; provinces: Record<Province, string>;
 };
 
 const MISTAKES: Record<Mistake, FormTextKey> = {
@@ -142,8 +142,7 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
             {home && <p className="-mt-3 text-xs text-soft">© EuroGeographics</p>}
             <div className={FIELDS}>
               <Select {...field('country', texts.joCountry)}>
-                {countries.near.map((country) => <option key={country.value} value={country.value}>{country.label}</option>)}
-                <optgroup label={texts.joOthers}>{countries.others.map((country) => <option key={country.value} value={country.value}>{country.label}</option>)}</optgroup>
+                {countries.map((country) => <option key={country.value} value={country.value}>{country.label}</option>)}
               </Select>
               {home ? (
                 <Select {...field('province', texts.joProvince)}>

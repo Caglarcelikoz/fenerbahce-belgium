@@ -2,7 +2,7 @@ import { looksLikeEmail } from '@/shared/form-data';
 import { NUMBER_KINDS, type NumberKind, readNumber } from '@/shared/identity/numbers';
 import { GENDERS } from '@/shared/members/labels';
 import { internationalPhone } from '@/shared/members/phone';
-import { HOME_COUNTRY, isCountry, isProvince } from '@/shared/members/places';
+import { HOME_COUNTRY, isFormCountry, isProvince } from '@/shared/members/places';
 
 // What an application has to look like. The form uses it to point out mistakes at once, the server to decide. Days are written as 2026-03-15.
 
@@ -39,7 +39,7 @@ export function readApplication(typed: (name: string) => string, questions: Ques
 
   const country = typed('country');
   const home = country === HOME_COUNTRY;
-  if (!isCountry(country)) wrong('country', 'required');
+  if (!isFormCountry(country)) wrong('country', 'required');
   if (home ? !isProvince(typed('province')) : !typed('city')) wrong(home ? 'province' : 'city', 'required');
 
   const gender = typed('gender') as keyof typeof GENDERS;

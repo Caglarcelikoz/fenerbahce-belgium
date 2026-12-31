@@ -33,7 +33,7 @@ describe('an application', () => {
     expect(read({ country: 'DE', city: 'Köln', phone: '0170 0000000' })).toMatchObject({ problems: {}, data: { province: null, city: 'Köln', phone: '+491700000000' } });
     expect(read({ city: 'Köln' }).data.city).toBeNull();
     expect(problems({ province: 'BE99' })).toEqual({ province: 'required' });
-    expect(problems({ country: 'XX', city: 'x' })).toMatchObject({ country: 'required' });
+    for (const country of ['XX', 'JP']) expect(problems({ country, city: 'x' })).toMatchObject({ country: 'required' });
   });
 
   it('is for adults', () => {
@@ -67,6 +67,7 @@ describe('an application', () => {
 it('writes phone numbers with their country', () => {
   const good = { '0470/12.34.56': 'BE', '+32 (0)470 12 34 56': 'NL', '0032470123456': 'TR', '011 12 34 56': 'BE', '0532 000 00 00': 'TR', '621 000 000': 'LU' };
   expect(Object.entries(good).map(([typed, country]) => internationalPhone(typed, country))).toEqual(['+32470123456', '+32470123456', '+32470123456', '+3211123456', '+905320000000', '+352621000000']);
+  expect([internationalPhone('20 00 00 00', 'DK'), internationalPhone('0660 0000000', 'AT')]).toEqual(['+4520000000', '+436600000000']);
   for (const [typed, country] of [['470123456', 'BE'], ['0470', 'BE'], ['05550000000', 'US'], ['yok', 'BE'], ['', 'BE'], ['+0470123456', 'BE']]) expect(internationalPhone(typed, country), typed).toBeNull();
 });
 
@@ -81,8 +82,6 @@ it('gives the lowest fee that fits', () => {
 });
 
 it('names countries and provinces in every language', () => {
-  expect(countriesIn('nl').near.map(({ label }) => label)).toEqual(['België', 'Nederland', 'Duitsland', 'Luxemburg', 'Frankrijk', 'Verenigd Koninkrijk', 'Turkije']);
-  const { others } = countriesIn('fr');
-  expect(others.map(({ label }) => label)).toEqual(others.map(({ label }) => label).toSorted((a, b) => a.localeCompare(b, 'fr')));
+  expect(countriesIn('nl').map(({ label }) => label)).toEqual(['België', 'Nederland', 'Duitsland', 'Luxemburg', 'Frankrijk', 'Verenigd Koninkrijk', 'Turkije', 'Oostenrijk', 'Zwitserland', 'Denemarken', 'Noorwegen', 'Zweden']);
   for (const names of Object.values(PROVINCES_IN)) expect(Object.keys(names)).toEqual(Object.keys(PROVINCES));
 });

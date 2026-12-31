@@ -13,7 +13,6 @@ export const FORM_TEXTS = {
   joWhere: { tr: 'Nerede yaşıyorsun?', nl: 'Waar woon je?', fr: 'Où habitez-vous ?', en: 'Where do you live?' },
   joMap: { tr: 'Belçika haritası: ilini seç', nl: 'Kaart van België: kies je provincie', fr: 'Carte de Belgique : choisissez votre province', en: 'Map of Belgium: choose your province' },
   joCountry: { tr: 'Ülke', nl: 'Land', fr: 'Pays', en: 'Country' },
-  joOthers: { tr: 'Diğer ülkeler', nl: 'Andere landen', fr: 'Autres pays', en: 'Other countries' },
   joProvince: { tr: 'İl', nl: 'Provincie', fr: 'Province', en: 'Province' },
   joChoose: { tr: 'Seç', nl: 'Kies', fr: 'Choisissez', en: 'Choose' },
   joCity: { tr: 'Şehir', nl: 'Stad of gemeente', fr: 'Ville', en: 'City' },
