@@ -5,7 +5,7 @@ import { type Language, MAIN } from '@/shared/languages/languages';
 import type { Area } from '@/shared/roles/roles';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
 import { checkLink } from '@/shared/site-settings/links';
-import { TEXT_KEYS, TEXTS } from '@/shared/site-settings/texts';
+import { TEXT_KEYS, type TextKey, TEXTS } from '@/shared/site-settings/texts';
 import { loggedGlobal } from './log-entries';
 
 /** What the site keeps ready carries this mark, so a change shows at once. */
@@ -60,6 +60,15 @@ const reviewed: Field = {
   localized: true,
   admin: { position: 'sidebar', description: 'Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.' },
 };
+
+const fixedText = (key: TextKey) => ({
+  name: key,
+  label: TEXTS[key].tr.length > 60 ? `${TEXTS[key].tr.slice(0, 57)}…` : TEXTS[key].tr,
+  type: TEXTS[key].tr.length > 60 ? 'textarea' : 'text',
+  localized: true,
+  admin: { description: TEXTS[key].where },
+  hooks: { afterRead: [({ value, req }) => value || TEXTS[key][(req.locale ?? MAIN) as Language]] },
+}) as Field;
 
 export const siteGlobals: GlobalConfig[] = [
   siteGlobal('content', {
@@ -117,14 +126,8 @@ export const siteGlobals: GlobalConfig[] = [
     label: 'Sabit metinler',
     admin: { group: 'Site ayarları', description: 'Düğmeler ve kısa metinler. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.' },
     fields: [
-      ...TEXT_KEYS.map((key): Field => ({
-        name: key,
-        label: TEXTS[key].tr,
-        type: 'text',
-        localized: true,
-        admin: { description: TEXTS[key].where },
-        hooks: { afterRead: [({ value, req }) => value || TEXTS[key][(req.locale ?? MAIN) as Language]] },
-      })),
+      ...TEXT_KEYS.filter((key) => !key.startsWith('pay')).map(fixedText),
+      { type: 'collapsible', label: 'Ödeme sayfası', admin: { initCollapsed: true, description: '{tarih} ve {tutar} yerine tarih ve tutar yazılır.' }, fields: TEXT_KEYS.filter((key) => key.startsWith('pay')).map(fixedText) },
       reviewed,
     ],
   }),

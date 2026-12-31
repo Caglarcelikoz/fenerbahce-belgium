@@ -4,12 +4,13 @@ import { Badge } from '@/portal/badge';
 import { Choice, Search } from '@/portal/filters';
 import { search } from '@/portal/members/list';
 import { allRows } from '@/portal/members/rows';
-import { DUE_STATES, dueRows, openPart } from '@/portal/payments/list';
+import { dueRows, openPart } from '@/portal/payments/list';
 import { allPayments, feeYears } from '@/portal/payments/rows';
 import { requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { dateText, FEE_TYPES, memberNumberText } from '@/shared/members/labels';
 import { today } from '@/shared/members/periods';
+import { DUE_STATES } from '@/shared/payments/due';
 import { euro } from '@/shared/payments/labels';
 import { feeOn } from '@/shared/payments/rules';
 
@@ -38,7 +39,7 @@ export default async function DuePage({ searchParams }: { searchParams: Promise<
           <p className="text-sm text-muted">Henüz ödemeyenler, süresi dolanlar ve yakında dolacaklar. Ödeme girmek için ada dokun.</p>
         </div>
         <div className="card gap-3 px-4 py-4">
-          <Search {...list} name="ara" label="Üye adı veya numarası" />
+          <Search {...list} name="ara" label="Üye adı, numarası veya ödeme açıklaması" />
           <div className="flex flex-wrap gap-2"><Choice {...list} name="durum" label="Durum" options={[['', 'Hepsi'], ...Object.entries(DUE_STATES)]} /></div>
         </div>
         <p className="text-sm text-muted" role="status">{found.length} üye bulundu. {Object.values(filter).some(Boolean) && <Link href={list.path}>Filtreyi temizle</Link>}</p>

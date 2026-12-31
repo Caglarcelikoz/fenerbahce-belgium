@@ -2,6 +2,7 @@ import type { Member } from '@/payload-types';
 import { ACCOUNT_LABELS, type AccountStatus, dateText, FEE_TYPES, memberNumberText, STATUS_LABELS } from '@/shared/members/labels';
 import { countryName, PROVINCES } from '@/shared/members/places';
 import { type MemberStatus, memberStatus } from '@/shared/members/status';
+import { readFeeReference } from '@/shared/payments/reference';
 
 // The list, its filters and the download use the same code, so they always show the same people.
 // The whole register is a few hundred small rows. Searching here keeps one rule for the status and finds Turkish letters.
@@ -36,8 +37,10 @@ function matches(row: Row, words: string[]) {
   return words.every((word) => text.includes(word));
 }
 
-/** By name, number, phone or email, with the words in any order. */
+/** By name, number, phone or email, with the words in any order. The reference of a bank transfer finds its member. */
 export function search<Found extends Row>(rows: Found[], typed: string) {
+  const reference = readFeeReference(typed);
+  if (reference) return rows.filter(({ id }) => id === reference.memberId);
   const words = plain(typed).split(/\s+/).filter(Boolean);
   return rows.filter((row) => matches(row, words));
 }

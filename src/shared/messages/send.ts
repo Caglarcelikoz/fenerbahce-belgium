@@ -7,7 +7,7 @@ import { databaseOf } from '@/shared/database';
 import { type Language, MAIN } from '@/shared/languages/languages';
 import { deliver, type Mail, mailConnected, MailError } from '@/shared/mail';
 import { asHtml } from './layout';
-import { type BoardMessage, fill, type MemberMessage, type Message, type Values } from './messages';
+import { type BoardMessage, fill, type Message, type QueuedMessage, type Values } from './messages';
 
 const ATTEMPTS = 8; // about one an hour, so all within the 24 hours in which Resend recognises a repeated message
 
@@ -37,7 +37,7 @@ export type Recipient = { name: string; email?: string | null; phone?: string | 
  * Give `req` inside a change: then the message exists only when the change does.
  * Without an email address the text waits for a Board User, who sends it with WhatsApp.
  */
-export async function queueMessage<M extends MemberMessage>(payload: Payload, { message, cause, to, values, req }: { message: M; cause: string; to: Recipient; values: Values<M>; req?: PayloadRequest }) {
+export async function queueMessage<M extends QueuedMessage>(payload: Payload, { message, cause, to, values, req }: { message: M; cause: string; to: Recipient; values: Values<M>; req?: PayloadRequest }) {
   const language = to.language ?? MAIN;
   const { subject, text } = await write(payload, message, language, values);
   const db = await databaseOf(payload, req);

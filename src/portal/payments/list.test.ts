@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { asRow, dueState, openPart, yearTotals } from './list';
+import { dueState } from '@/shared/payments/due';
+import { asRow, openPart, yearTotals } from './list';
 
 let id = 0;
 const payment = (amount: number, paidOn: string, more: object = {}) =>

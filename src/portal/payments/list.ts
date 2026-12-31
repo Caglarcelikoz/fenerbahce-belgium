@@ -1,6 +1,7 @@
 import type { Payment } from '@/payload-types';
 import { type Row, search } from '@/portal/members/list';
 import { dayInBelgium } from '@/shared/members/status';
+import { type DueState, dueState } from '@/shared/payments/due';
 import { METHODS, PAYMENT_STATES, type PaymentState, paymentState } from '@/shared/payments/labels';
 import { minus, sum } from '@/shared/payments/rules';
 
@@ -46,18 +47,6 @@ export function openPart(rows: PaymentRow[], member: number) {
   const open = rows.filter((row) => row.member === member && row.state === 'open').sort((a, b) => a.id - b.id);
   const paid = sum(open.map(({ amount }) => amount));
   return open.length ? { paid, missing: minus(open[0].expected, paid) } : null;
-}
-
-/** How long before the end someone shows up as "has to pay". */
-export const SOON_DAYS = 60;
-export const DUE_STATES = { 'awaiting-payment': 'Ödeme bekliyor', lapsed: 'Süresi doldu', soon: `${SOON_DAYS} gün içinde bitiyor` } as const;
-export type DueState = keyof typeof DUE_STATES;
-
-/** Whether this member has to pay now or soon. */
-export function dueState(member: Pick<Row, 'state' | 'validUntil' | 'feeType'>, now = new Date()): DueState | null {
-  if (member.state === 'awaiting-payment' || member.state === 'lapsed') return member.state;
-  if (member.state !== 'active' || member.feeType === 'child' || !member.validUntil) return null;
-  return dayInBelgium(member.validUntil) <= dayInBelgium(new Date(now.getTime() + SOON_DAYS * 86_400_000)) ? 'soon' : null;
 }
 
 /** Whoever waits for the first payment comes first, then by the end of the period, the latest first. */

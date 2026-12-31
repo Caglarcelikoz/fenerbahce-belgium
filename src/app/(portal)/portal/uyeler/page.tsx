@@ -49,7 +49,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           ))}
         </nav>
         <div className="card gap-3 px-4 py-4">
-          <Search {...list} name="ara" label="Ad, numara, telefon veya e-posta" />
+          <Search {...list} name="ara" label="Ad, numara, telefon, e-posta veya ödeme açıklaması" />
           <div className="flex flex-wrap gap-2">
             <Choice {...list} name="durum" label="Durum" options={[['', 'Güncel üyeler'], ...Object.entries(STATUS_LABELS), ['hepsi', 'Hepsi']]} />
             <Choice {...list} name="hesap" label="Hesap" options={[ALL, ...Object.entries(ACCOUNT_LABELS)]} />

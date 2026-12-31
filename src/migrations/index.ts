@@ -7,6 +7,7 @@ import * as migration_20261230_212812_remove_recovery_codes from './20261230_212
 import * as migration_20261230_213058_remembered_browsers from './20261230_213058_remembered_browsers';
 import * as migration_20261230_221504_member_register from './20261230_221504_member_register';
 import * as migration_20261231_101852_fees_and_payments from './20261231_101852_fees_and_payments';
+import * as migration_20261231_170712_payment_page from './20261231_170712_payment_page';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261231_101852_fees_and_payments.up,
     down: migration_20261231_101852_fees_and_payments.down,
-    name: '20261231_101852_fees_and_payments'
+    name: '20261231_101852_fees_and_payments',
+  },
+  {
+    up: migration_20261231_170712_payment_page.up,
+    down: migration_20261231_170712_payment_page.down,
+    name: '20261231_170712_payment_page'
   },
 ];

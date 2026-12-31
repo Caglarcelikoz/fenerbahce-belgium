@@ -33,5 +33,7 @@ if (users.totalDocs || members.totalDocs) {
   console.log('Fictional data loaded.');
 }
 if (await fillFees(payload)) console.log('First fee amounts loaded.');
+// The example that Belgian banks use in their own documents. Never online: a real member could pay to it.
+if (!(await payload.findGlobal({ slug: 'payment-details' })).iban) await payload.updateGlobal({ slug: 'payment-details', data: { accountName: 'Belçika Fenerbahçeliler Derneği', iban: 'BE68 5390 0754 7034' } });
 if (await fillSite(payload)) console.log('First menus and texts of the site loaded.');
 process.exit(0);

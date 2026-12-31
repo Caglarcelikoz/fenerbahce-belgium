@@ -107,6 +107,7 @@ export interface Config {
     'site-settings': SiteSetting;
     menus: Menu;
     'site-texts': SiteText;
+    'payment-details': PaymentDetail;
     messages: Message;
     'role-levels': RoleLevel;
   };
@@ -115,6 +116,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     menus: MenusSelect<false> | MenusSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
+    'payment-details': PaymentDetailsSelect<false> | PaymentDetailsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     'role-levels': RoleLevelsSelect<false> | RoleLevelsSelect<true>;
   };
@@ -1028,9 +1030,109 @@ export interface SiteText {
    */
   home?: string | null;
   /**
+   * Ödeme sayfası
+   */
+  payTitle?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payAmount?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payHolder?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payAccount?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payReference?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payReferenceHint?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payScan?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payOnPhone?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payCode?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payCopy?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payCopied?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payReceived?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payWarnFirst?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payWarnEnds?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payWarnEnded?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payWait?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payCash?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payDone?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payDoneText?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payExempt?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payNotReady?: string | null;
+  /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
   reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Üyelerin aidatı ödediği hesap. Ödeme sayfasında ve QR kodunda görünür. Yalnızca yöneticiler değiştirebilir; her değişiklikte bütün yöneticilere e-posta gider.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-details".
+ */
+export interface PaymentDetail {
+  id: number;
+  /**
+   * Bankadaki adla aynı olsun; bankalar ad ile hesap numarasını karşılaştırır.
+   */
+  accountName: string;
+  iban: string;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1076,6 +1178,8 @@ export interface Message {
   boardInvitationText?: string | null;
   boardPasswordSubject?: string | null;
   boardPasswordText?: string | null;
+  accountChangedSubject?: string | null;
+  accountChangedText?: string | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
@@ -1182,7 +1286,39 @@ export interface SiteTextsSelect<T extends boolean = true> {
   notFoundTitle?: T;
   notFoundText?: T;
   home?: T;
+  payTitle?: T;
+  payAmount?: T;
+  payHolder?: T;
+  payAccount?: T;
+  payReference?: T;
+  payReferenceHint?: T;
+  payScan?: T;
+  payOnPhone?: T;
+  payCode?: T;
+  payCopy?: T;
+  payCopied?: T;
+  payReceived?: T;
+  payWarnFirst?: T;
+  payWarnEnds?: T;
+  payWarnEnded?: T;
+  payWait?: T;
+  payCash?: T;
+  payDone?: T;
+  payDoneText?: T;
+  payExempt?: T;
+  payNotReady?: T;
   reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-details_select".
+ */
+export interface PaymentDetailsSelect<T extends boolean = true> {
+  accountName?: T;
+  iban?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1226,6 +1362,8 @@ export interface MessagesSelect<T extends boolean = true> {
   boardInvitationText?: T;
   boardPasswordSubject?: T;
   boardPasswordText?: T;
+  accountChangedSubject?: T;
+  accountChangedText?: T;
   reviewed?: T;
   updatedAt?: T;
   createdAt?: T;

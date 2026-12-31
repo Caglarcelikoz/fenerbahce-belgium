@@ -2,14 +2,17 @@ import type { TypedUser } from 'payload';
 import type { Member } from '@/payload-types';
 import { Form } from '@/portal/form';
 import { mayI, payloadClient } from '@/portal/session';
+import { Copy } from '@/shared/copy';
 import { dateText, FEE_TYPES } from '@/shared/members/labels';
 import { today } from '@/shared/members/periods';
 import { dayInBelgium, memberStatus } from '@/shared/members/status';
+import { dueState } from '@/shared/payments/due';
 import { euro, METHODS, paymentState } from '@/shared/payments/labels';
+import { payLink } from '@/shared/payments/pay-link';
+import { feeReference } from '@/shared/payments/reference';
 import { feeOn, minus } from '@/shared/payments/rules';
 import { reverseStep } from './actions';
 import { PaymentBadge } from './badge';
-import { dueState } from './list';
 import { PayForm } from './pay-form';
 import { feeYears } from './rows';
 
@@ -31,6 +34,8 @@ export async function MemberPayments({ member, me }: { member: Member; me: Typed
   const open = standing.filter((payment) => !payment.period).sort((a, b) => a.id - b.id).map(asDays);
   const fee = feeOn(years, member.feeType, today());
   const mayPay = member.feeType !== 'child' && !member.deactivatedOn;
+  const hasToPay = open.length > 0 || !!dueState({ ...member, state: memberStatus(member) });
+  const [reference, link] = [feeReference(member.id, periods.length + 1), payLink(member.id, member.language)];
 
   return (
     <section className="card scroll-mt-4" id="odemeler">
@@ -41,7 +46,17 @@ export async function MemberPayments({ member, me }: { member: Member; me: Typed
       {mayEdit && mayPay && (
         <PayForm id={member.id} feeType={member.feeType} years={years} validUntil={member.validUntil ? dayInBelgium(member.validUntil) : null} open={open} today={today()}
           known={standing.map(asDays)} reversed={member.validUntil ? [] : payments.filter((payment) => payment.reversedOn).map((payment) => dayInBelgium(payment.confirmedOn))}
-          startOpen={open.length > 0 || !!dueState({ ...member, state: memberStatus(member) })} />
+          startOpen={hasToPay} />
+      )}
+      {mayPay && hasToPay && (
+        <div className="grid gap-2 text-sm">
+          <p>Ödeme açıklaması: <b className="whitespace-nowrap tabular-nums">{reference}</b></p>
+          <p className="flex flex-wrap items-center gap-x-4.5 gap-y-2">
+            <a className="inline-flex min-h-11 items-center" href={link} target="_blank" rel="noreferrer">Üyenin ödeme sayfası</a>
+            <Copy text={link} label="Bağlantıyı kopyala" done="Kopyalandı" about="Üyenin ödeme sayfası" className="min-h-11 bg-white text-sm text-navy inset-ring-[1.5px] inset-ring-edge" />
+          </p>
+          <p className="text-muted">Bu bağlantı kişiye özeldir. Üyeye gönderirsen tutarı, hesap numarasını ve QR kodunu görür.</p>
+        </div>
       )}
       {payments.length === 0 ? <p className="text-sm text-muted">Henüz ödeme yok.</p> : (
         <ul>

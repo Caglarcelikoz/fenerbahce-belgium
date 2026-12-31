@@ -4,6 +4,7 @@ import { BoardUsers } from './board-users';
 import { LogEntries, logged } from './log-entries';
 import { Members, MembershipPeriods } from './members';
 import { Messages, SentMessages } from './messages';
+import { PaymentDetails } from './payment-details';
 import { Fees, Payments } from './payments';
 import { siteGlobals } from './site';
 import { RememberedBrowsers, SignInCodes } from './sign-in';
@@ -21,4 +22,4 @@ const RoleLevels: GlobalConfig = {
   fields: [{ name: 'levels', type: 'json' }],
 };
 
-export const globals: GlobalConfig[] = [...siteGlobals, Messages, RoleLevels];
+export const globals: GlobalConfig[] = [...siteGlobals, PaymentDetails, Messages, RoleLevels];

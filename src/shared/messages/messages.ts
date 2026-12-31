@@ -12,6 +12,9 @@ export const PLACEHOLDERS = {
   no: { label: 'Üye numarası', example: 'BFBD12' },
   tutar: { label: 'Tutar', example: '50 €' },
   tarih: { label: 'Tarih', example: '31.12.2027' },
+  kisi: { label: 'Değişikliği yapan', example: 'Deniz Örnek' },
+  sahip: { label: 'Hesap sahibi', example: 'Belçika Fenerbahçeliler Derneği' },
+  iban: { label: 'IBAN', example: 'BE68 5390 0754 7034' },
   sure: { label: 'Geçerlilik süresi', example: '1 saat' },
   mac: { label: 'Maç', example: 'Fenerbahçe - Örnekspor' },
   etkinlik: { label: 'Etkinlik', example: 'Yaz buluşması' },
@@ -171,6 +174,10 @@ export const MESSAGES = {
     name: 'Yönetim: yeni parola', when: 'Parola unutulduğunda veya sıfırlandığında', uses: ['baglanti', 'sure'], needs: ['baglanti'],
     board: { subject: 'Parolanı yenile', text: 'Yeni parolanı buradan belirle:\n\n{baglanti}\n\nBağlantı {sure} geçerlidir ve bir kez kullanılabilir. Bunu sen istemediysen bu mesajı yok say.' },
   },
+  accountChanged: {
+    name: 'Yönetim: banka hesabı değişti', when: 'Üyelerin ödeme yaptığı hesap değiştirildiğinde, bütün yöneticilere', uses: ['kisi', 'sahip', 'iban', 'baglanti'], needs: ['kisi', 'iban'],
+    board: { subject: 'Banka hesabı değiştirildi', text: 'Üyelerin aidat ödediği banka hesabı değiştirildi.\n\nDeğiştiren: {kisi}\nHesap sahibi: {sahip}\nIBAN: {iban}\n\nBunu beklemiyorsan hemen diğer yöneticilerle konuş ve hesabı kontrol et:\n{baglanti}' },
+  },
 } as const satisfies Record<string, Definition>;
 
 export type Message = keyof typeof MESSAGES;
@@ -180,6 +187,8 @@ export const isMessage = (name: string): name is Message => Object.hasOwn(MESSAG
 /** The messages to Board Users are in Turkish only, like the portal. */
 export type BoardMessage = { [M in Message]: (typeof MESSAGES)[M] extends { board: Words } ? M : never }[Message];
 export type MemberMessage = Exclude<Message, BoardMessage>;
+/** Goes through the line of messages, so it is tried again when the mail service is down. A code or link to sign in never does. */
+export type QueuedMessage = MemberMessage | 'accountChanged';
 export const MEMBER_MESSAGES = MESSAGE_KEYS.filter((key): key is MemberMessage => !('board' in MESSAGES[key]));
 
 export type Values<M extends Message> = Record<(typeof MESSAGES)[M]['uses'][number], string>;

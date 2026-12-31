@@ -3,7 +3,7 @@ import { addressOf } from '@/portal/address';
 import { Choice, Search } from '@/portal/filters';
 import { PaymentBadge } from '@/portal/payments/badge';
 import { choosePayments, readPaymentFilter, yearTotals } from '@/portal/payments/list';
-import { allPayments, membersIfAllowed } from '@/portal/payments/rows';
+import { accountKnown, allPayments, membersIfAllowed } from '@/portal/payments/rows';
 import { mayI, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { dateText, memberNumberText } from '@/shared/members/labels';
@@ -16,7 +16,7 @@ const ALL: [string, string] = ['', 'Hepsi'];
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requireLevel('payments', 'view');
-  const [payments, members, seesMembers, seesRules, query] = await Promise.all([allPayments(me), membersIfAllowed(me), mayI('members', 'view'), mayI('rules', 'view'), searchParams]);
+  const [payments, members, seesMembers, seesRules, hasAccount, query] = await Promise.all([allPayments(me), membersIfAllowed(me), mayI('members', 'view'), mayI('rules', 'view'), accountKnown(), searchParams]);
   const filter = readPaymentFilter(query);
   const list = { path: '/aidat', filter };
   const totals = yearTotals(payments);
@@ -32,11 +32,13 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1>Aidat ve ödemeler</h1>
-            <p className="text-sm text-muted">Yeni ödemeyi üyenin sayfasından girersin.</p>
+            <p className="text-sm text-muted">Yeni ödemeyi üyenin sayfasından girersin{seesMembers && <>. Üyeyi <Link href="/uyeler">Üyeler</Link> sayfasında banka ekstresindeki açıklamayla bulursun</>}.</p>
           </div>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
-          {seesRules && <p className="links"><a href="/cms/collections/fees">Aidat tutarları</a></p>}
+          {/* eslint-disable @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
+          {seesRules && <p className="links"><a href="/cms/collections/fees">Aidat tutarları</a><a href="/cms/globals/payment-details">Banka hesabı</a></p>}
+          {/* eslint-enable @next/next/no-html-link-for-pages */}
         </div>
+        {!hasAccount && <p className="card text-sm">Banka hesabı henüz girilmemiş. O zamana kadar üyeler ödeme sayfasında hesap numarası ve QR kodu göremez.</p>}
         {totals.length > 0 && (
           <section className="card gap-1 py-4" aria-labelledby="yillar">
             <h2 id="yillar">Yıllara göre gelir</h2>
@@ -53,7 +55,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           </section>
         )}
         <div className="card gap-3 px-4 py-4">
-          {seesMembers && <Search {...list} name="ara" label="Üye adı veya numarası" />}
+          {seesMembers && <Search {...list} name="ara" label="Üye adı, numarası veya ödeme açıklaması" />}
           <div className="flex flex-wrap gap-2">
             <Choice {...list} name="yil" label="Yıl" options={[ALL, ...[...new Set(payments.map(({ paidOn }) => paidOn.slice(0, 4)))].map((year): [string, string] => [year, year])]} />
             <Choice {...list} name="yontem" label="Yöntem" options={[ALL, ...Object.entries(METHODS)]} />
