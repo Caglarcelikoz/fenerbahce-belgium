@@ -78,6 +78,8 @@ export interface Config {
     'remembered-browsers': RememberedBrowser;
     'member-codes': MemberCode;
     'member-sessions': MemberSession;
+    'private-files': PrivateFile;
+    'identity-records': IdentityRecord;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -96,6 +98,8 @@ export interface Config {
     'remembered-browsers': RememberedBrowsersSelect<false> | RememberedBrowsersSelect<true>;
     'member-codes': MemberCodesSelect<false> | MemberCodesSelect<true>;
     'member-sessions': MemberSessionsSelect<false> | MemberSessionsSelect<true>;
+    'private-files': PrivateFilesSelect<false> | PrivateFilesSelect<true>;
+    'identity-records': IdentityRecordsSelect<false> | IdentityRecordsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -112,6 +116,7 @@ export interface Config {
     menus: Menu;
     'site-texts': SiteText;
     'payment-details': PaymentDetail;
+    'identity-rules': IdentityRule;
     messages: Message;
     'role-levels': RoleLevel;
   };
@@ -121,6 +126,7 @@ export interface Config {
     menus: MenusSelect<false> | MenusSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
     'payment-details': PaymentDetailsSelect<false> | PaymentDetailsSelect<true>;
+    'identity-rules': IdentityRulesSelect<false> | IdentityRulesSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     'role-levels': RoleLevelsSelect<false> | RoleLevelsSelect<true>;
   };
@@ -544,7 +550,13 @@ export interface LogEntry {
     | 'email-changed'
     | 'recovery-codes-made'
     | 'recovery-code-used'
-    | 'levels-changed';
+    | 'levels-changed'
+    | 'photo-saved'
+    | 'photo-deleted'
+    | 'identity-saved'
+    | 'identity-opened'
+    | 'identity-checked'
+    | 'identity-deleted';
   by?: (number | null) | BoardUser;
   about?: (number | null) | BoardUser;
   collection?: string | null;
@@ -638,6 +650,31 @@ export interface MemberSession {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "private-files".
+ */
+export interface PrivateFile {
+  id: number;
+  kind: 'portrait' | 'identity';
+  member: number | Member;
+  name: string;
+  ready: boolean;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "identity-records".
+ */
+export interface IdentityRecord {
+  id: number;
+  member: number | Member;
+  kind: 'belgian-number' | 'tc-number';
+  sealed: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -703,6 +740,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'member-sessions';
         value: number | MemberSession;
+      } | null)
+    | ({
+        relationTo: 'private-files';
+        value: number | PrivateFile;
+      } | null)
+    | ({
+        relationTo: 'identity-records';
+        value: number | IdentityRecord;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -941,6 +986,29 @@ export interface MemberSessionsSelect<T extends boolean = true> {
   device?: T;
   lastSeenAt?: T;
   expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "private-files_select".
+ */
+export interface PrivateFilesSelect<T extends boolean = true> {
+  kind?: T;
+  member?: T;
+  name?: T;
+  ready?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "identity-records_select".
+ */
+export interface IdentityRecordsSelect<T extends boolean = true> {
+  member?: T;
+  kind?: T;
+  sealed?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1389,6 +1457,19 @@ export interface PaymentDetail {
   createdAt?: string | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "identity-rules".
+ */
+export interface IdentityRule {
+  id: number;
+  /**
+   * Kimlik fotokopisi yalnızca kontrol içindir ve kontrol edilince silinir. Unutulursa bu kadar gün sonra kendiliğinden silinir.
+   */
+  copyDays: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Otomatik mesajların metinleri. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1619,6 +1700,16 @@ export interface SiteTextsSelect<T extends boolean = true> {
 export interface PaymentDetailsSelect<T extends boolean = true> {
   accountName?: T;
   iban?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "identity-rules_select".
+ */
+export interface IdentityRulesSelect<T extends boolean = true> {
+  copyDays?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

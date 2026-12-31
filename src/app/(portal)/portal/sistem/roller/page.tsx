@@ -37,7 +37,7 @@ export default async function RolesPage() {
               </tbody>
             </table>
           </Form>
-          <p className="text-sm text-muted">Kimlik belgelerinde &quot;Görür&quot; yalnızca belgenin var olduğunu gösterir. Kullanıcıları ve rolleri yalnızca yöneticiler değiştirebilir.</p>
+          <p className="text-sm text-muted">Kimlik belgelerinde &quot;Görür&quot; yalnızca belgenin var olduğunu gösterir; açmayı yalnızca yöneticiler yapabilir. Kullanıcıları ve rolleri yalnızca yöneticiler değiştirebilir.</p>
         </section>
       </main>
     </>

@@ -46,7 +46,10 @@ A push to `development` runs every check. When all pass and the repository varia
 | Vercel project | `SITE_URL`, `PORTAL_URL` | The two addresses |
 | Vercel project, GitHub secret | `SITE_PASSWORD` | The shared password, at least 16 characters. Without it the site shows nothing online. `SITE_OPEN=yes` removes the gate at launch |
 | Vercel project | `RESEND_API_KEY` | Secret, for sending only. Without it messages wait, and nobody can sign in to the portal |
-| Vercel project | `CRON_SECRET` | Secret, at least 16 characters. Vercel sends it with the hourly call that sends what could not be sent before |
+| Vercel project | `R2_ACCOUNT_ID`, `R2_PUBLIC_URL` | Cloudflare R2: the account, and the public address of the bucket with photos of the site |
+| Vercel project | `R2_PRIVATE_KEY_ID`, `R2_PRIVATE_SECRET`, `R2_PUBLIC_KEY_ID`, `R2_PUBLIC_SECRET` | One key per bucket, for that bucket only. The buckets are `fenerbahce-belgium-private` and `fenerbahce-belgium-public`, both with EU jurisdiction. Every release tries them first and stops when something is not right |
+| Vercel project | `IDENTITY_KEY` | Secret, at least 32 characters. Seals identity numbers. Without it identity data cannot be entered online: leave it out until real applications open. Keep a copy in a safe place: without it the numbers can never be read again |
+| Vercel project | `CRON_SECRET` | Secret, at least 16 characters. Vercel sends it with the hourly call that sends what could not be sent before and removes what may not be kept |
 | Vercel project | `FIRST_BOARD_USER` | `Ad Soyad <adres@example.com>`. Each release invites this person as administrator, until someone has chosen a password. Can be removed after that |
 | Vercel project | `MAIL_OPEN` | `yes` at launch. Until then only Board Users get mail, because the members are invented |
 | GitHub secret | `VERCEL_TOKEN` | Lets GitHub release |
@@ -61,6 +64,7 @@ A push to `development` runs every check. When all pass and the repository varia
 | `src/shared` | Rules and data both need. Lint refuses imports between site and portal |
 | `src/shared/roles`, `src/shared/access.ts` | Who may do what. A new collection uses `inArea(...)` |
 | `src/shared/messages` | Every automatic message: first words, `queueMessage` to a person, `sendToBoardUser` for a code or link someone waits for |
+| `src/shared/files`, `src/shared/identity` | Private photos and identity documents in storage, opened with links of one minute, and sealed identity numbers. On your own computer `.files` plays the storage |
 | `src/shared/member-access` | How members sign in: codes and links by email, sessions, devices. The screens are in `src/site/member` |
 | `src/shared/languages`, `src/shared/site-settings` | The four languages, and the fixed texts, colours and links the board manages in the CMS |
 | `src/proxy.ts`, `src/shared/hosts.ts` | Which address serves what. Portal pages live in `src/app/(portal)/portal` and appear without `/portal` in the address |

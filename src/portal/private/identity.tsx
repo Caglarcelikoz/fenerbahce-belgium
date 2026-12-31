@@ -1,0 +1,68 @@
+import { Badge } from '@/portal/badge';
+import { Form } from '@/portal/form';
+import { mayI, payloadClient } from '@/portal/session';
+import { fileOf } from '@/shared/files/private-files';
+import { NUMBER_KINDS, type NumberKind } from '@/shared/identity/numbers';
+import { identityIsOpen } from '@/shared/identity/seal';
+import { dateText } from '@/shared/members/labels';
+import { checkedStep, saveCopyStep, saveNumberStep, showNumberStep } from './actions';
+import { FileForm } from './file-form';
+
+const KINDS = Object.entries(NUMBER_KINDS) as [NumberKind, string][];
+
+/** Whoever may view sees that something exists. Only an administrator opens it, and the log says so. */
+export async function Identity({ member }: { member: number }) {
+  const [payload, mayOpen] = [await payloadClient(), await mayI('identity', 'edit')];
+  const [{ docs: records }, copy, { copyDays }] = await Promise.all([
+    payload.find({ collection: 'identity-records', where: { member: { equals: member } }, pagination: false, depth: 0, select: { kind: true } }),
+    fileOf(payload, member, 'identity'),
+    payload.findGlobal({ slug: 'identity-rules', depth: 0 }),
+  ]);
+  const saved = (kind: NumberKind) => records.some((record) => record.kind === kind);
+  const lastDay = copy && dateText(new Date(Date.parse(copy.createdAt) + copyDays * 86_400_000).toISOString());
+  const id = <input type="hidden" name="id" value={member} />;
+  const row = 'grid gap-3 border-t border-line py-3.5 first:border-0 first:pt-0';
+
+  return (
+    <section className="card">
+      <div>
+        <h2>Kimlik</h2>
+        <p className="text-sm text-muted">{mayOpen ? 'Hassas bilgiler. Her açılış, kim ve ne zaman, kayıtlara yazılır.' : 'Hassas bilgiler. Yalnızca yöneticiler açabilir.'}</p>
+      </div>
+      {!identityIsOpen() && <p className="rounded-lg bg-[#FFF3BF] px-3.25 py-2.75 text-sm text-[#5C4700]">Kimlik bilgileri burada henüz kapalı. Gerçek başvurular başlayınca açılır.</p>}
+      <div>
+        {KINDS.map(([kind, name]) => (
+          <div key={kind} className={row}>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">{name}</h3><Badge tone={saved(kind) ? 'good' : 'plain'}>{saved(kind) ? 'Kayıtlı' : 'Yok'}</Badge></div>
+            {mayOpen && saved(kind) && <Form action={showNumberStep} button="Göster" quiet>{id}<input type="hidden" name="kind" value={kind} /></Form>}
+          </div>
+        ))}
+        <div className={row}>
+          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Kimlik fotokopisi</h3><Badge tone={copy ? 'wait' : 'plain'}>{copy ? 'Kontrol bekliyor' : 'Yok'}</Badge></div>
+          <p className="text-sm text-muted">{copy ? `Kontrol edilince silinir. Kontrol edilmezse ${lastDay} tarihinde kendiliğinden silinir.` : 'Yalnızca kontrol içindir, sonra saklanmaz.'}</p>
+          {mayOpen && copy && (
+            <div className="flex flex-wrap items-start gap-2">
+              <a className="button bg-white text-navy inset-ring-[1.5px] inset-ring-edge" href={`/uyeler/${member}/kimlik`} target="_blank" rel="noreferrer">Fotokopiyi aç</a>
+              <Form action={checkedStep} button="Kontrol ettim, sil">{id}</Form>
+            </div>
+          )}
+          {mayOpen && !copy && identityIsOpen() && <FileForm action={saveCopyStep} id={member} label="Fotoğraf veya PDF ekle" pdf />}
+        </div>
+      </div>
+      {mayOpen && identityIsOpen() && (
+        <details>
+          <summary>Numara ekle veya düzelt</summary>
+          <div className="pt-2">
+            <Form action={saveNumberStep} button="Kaydet">
+              {id}
+              <div className="fields">
+                <label>Tür<select name="kind">{KINDS.map(([kind, name]) => <option key={kind} value={kind}>{name}</option>)}</select></label>
+                <label>Numara<input name="number" inputMode="numeric" autoComplete="off" maxLength={20} required /></label>
+              </div>
+            </Form>
+          </div>
+        </details>
+      )}
+    </section>
+  );
+}

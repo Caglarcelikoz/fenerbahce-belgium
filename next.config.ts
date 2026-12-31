@@ -10,7 +10,7 @@ const securityHeaders = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`, // Next.js puts page data in inline scripts
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data:",
+      `img-src 'self' data: ${process.env.VERCEL ? 'https://*.eu.r2.cloudflarestorage.com' : 'http://localhost:*'}`, // private photos come from storage
       "object-src 'none'",
       "base-uri 'none'",
       "form-action 'self'",
@@ -25,7 +25,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Next.js must not write its own texts into our AGENTS.md.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: '4200kb' } }, // a file of 4 MB; the host stops at 4.5
   // The image resizer may only read pictures that are part of the build, never an address of the portal.
   images: { localPatterns: [{ pathname: '/_next/static/media/**' }] },
   headers: async () => [

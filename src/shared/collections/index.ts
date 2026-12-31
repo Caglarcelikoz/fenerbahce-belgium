@@ -7,11 +7,12 @@ import { Members, MembershipPeriods } from './members';
 import { Messages, SentMessages } from './messages';
 import { PaymentDetails } from './payment-details';
 import { Fees, Payments } from './payments';
+import { IdentityRecords, IdentityRules, PrivateFiles } from './private';
 import { siteGlobals } from './site';
 import { RememberedBrowsers, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
-export const collections: CollectionConfig[] = [logged(Members), logged(MembershipPeriods), logged(Fees), logged(Payments), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, MemberCodes, MemberSessions];
+export const collections: CollectionConfig[] = [logged(Members), logged(MembershipPeriods), logged(Fees), logged(Payments), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords)];
 
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {
@@ -23,4 +24,4 @@ const RoleLevels: GlobalConfig = {
   fields: [{ name: 'levels', type: 'json' }],
 };
 
-export const globals: GlobalConfig[] = [...siteGlobals, PaymentDetails, Messages, RoleLevels];
+export const globals: GlobalConfig[] = [...siteGlobals, PaymentDetails, IdentityRules, Messages, RoleLevels];

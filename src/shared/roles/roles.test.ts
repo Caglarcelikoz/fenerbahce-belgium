@@ -25,7 +25,8 @@ describe('readLevels', () => {
     expect(readLevels({ 'board-member': { payments: 'none' } })['board-member']).toEqual({ ...DEFAULT_LEVELS['board-member'], payments: 'none' });
   });
 
-  it('never gives access on an unknown value, nor lets another role edit users', () => {
+  it('never gives access on an unknown value, nor lets another role edit users or open identity documents', () => {
+    expect(readLevels({ 'board-member': { identity: 'edit' } })['board-member'].identity).toBe('none');
     const levels = readLevels({ 'content-editor': { members: 'all', system: 'edit', content: null } })['content-editor'];
     expect(levels).toMatchObject({ members: 'none', system: 'none', content: 'none' });
   });

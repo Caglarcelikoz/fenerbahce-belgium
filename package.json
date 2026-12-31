@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm env:local && pnpm db:up && pnpm db:migrate && pnpm db:seed && next dev --port 3100",
     "build": "next build",
-    "vercel-build": "payload migrate && payload run src/seed/first-content.ts && next build && payload run src/portal/sign-in/invite-first.ts",
+    "vercel-build": "payload run src/shared/files/check-online.ts && payload migrate && payload run src/seed/first-content.ts && next build && payload run src/portal/sign-in/invite-first.ts",
     "start": "next start",
     "env:local": "test -f .env.local || cp .env.example .env.local",
     "db:up": "docker compose up --detach --wait",
@@ -37,6 +37,7 @@
     "payload": "3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.6",
     "uqr": "0.1.3"
   },
   "devDependencies": {

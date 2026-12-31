@@ -32,8 +32,8 @@ export const DEFAULT_LEVELS: RoleLevels = {
   'content-editor': { members: 'none', payments: 'none', tickets: 'none', door: 'none', identity: 'none', rules: 'none', content: 'edit', settings: 'none', system: 'none' },
 };
 
-/** Whoever may edit users could make themselves administrator, so only administrators get that level. */
-export const levelsFor = (area: Area): readonly Level[] => (area === 'system' ? ['none', 'view'] : LEVELS);
+/** Only administrators edit users, because whoever may could become one, and only they open identity documents (O2). */
+export const levelsFor = (area: Area): readonly Level[] => (area === 'system' || area === 'identity' ? ['none', 'view'] : LEVELS);
 
 /** Reads what was saved. Anything missing falls back to the proposal, anything unknown means no access. */
 export function readLevels(saved: unknown): RoleLevels {

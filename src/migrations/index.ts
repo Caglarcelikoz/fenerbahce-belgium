@@ -9,6 +9,7 @@ import * as migration_20261230_221504_member_register from './20261230_221504_me
 import * as migration_20261231_101852_fees_and_payments from './20261231_101852_fees_and_payments';
 import * as migration_20261231_170712_payment_page from './20261231_170712_payment_page';
 import * as migration_20261231_173410_member_sign_in from './20261231_173410_member_sign_in';
+import * as migration_20261231_204445_private_storage from './20261231_204445_private_storage';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261231_173410_member_sign_in.up,
     down: migration_20261231_173410_member_sign_in.down,
-    name: '20261231_173410_member_sign_in'
+    name: '20261231_173410_member_sign_in',
+  },
+  {
+    up: migration_20261231_204445_private_storage.up,
+    down: migration_20261231_204445_private_storage.down,
+    name: '20261231_204445_private_storage'
   },
 ];

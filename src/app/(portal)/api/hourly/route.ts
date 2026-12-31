@@ -1,13 +1,18 @@
 import { payloadClient } from '@/portal/session';
 import { same } from '@/shared/gate';
+import { removeExpired } from '@/shared/files/private-files';
 import { sendWaiting } from '@/shared/messages/send';
 
 export const maxDuration = 300;
 
-/** Called every hour by Vercel (`crons` in vercel.json): sends what could not be sent before. */
+/** Called every hour by Vercel (`crons` in vercel.json): sends what could not be sent before and removes what may not be kept. */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || !same(request.headers.get('authorization') ?? '', `Bearer ${secret}`)) return new Response('Not Found', { status: 404 });
-  await sendWaiting(await payloadClient());
+  const payload = await payloadClient();
+  // One that fails does not stop the other, and is seen in the log of the host.
+  const results = await Promise.allSettled([sendWaiting(payload), removeExpired(payload)]);
+  const failed = results.find((result) => result.status === 'rejected');
+  if (failed) throw failed.reason;
   return new Response(null, { status: 204 });
 }

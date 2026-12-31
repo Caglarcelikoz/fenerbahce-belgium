@@ -3,6 +3,7 @@ import { inArea, may, nobody } from '@/shared/access';
 import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
 import { ACCOUNT_LABELS, FEE_TYPES, GENDERS, optionsOf, STATUS_LABELS } from '@/shared/members/labels';
 import { storedDay } from '@/shared/members/periods';
+import { removeFiles } from '@/shared/files/private-files';
 import { accountOf, endMemberAccess } from '@/shared/member-access/store';
 import { nextNumber } from '@/shared/members/register';
 import { COUNTRIES, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
@@ -59,6 +60,11 @@ const endAccess: CollectionAfterChangeHook = async ({ doc, previousDoc, operatio
 
 const forgetAccess: CollectionBeforeDeleteHook = ({ id, req }) => endMemberAccess(req.payload, Number(id), req);
 
+const forgetPrivate: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  await req.payload.delete({ collection: 'identity-records', where: { member: { equals: id } }, req });
+  await removeFiles(req.payload, Number(id), undefined, req);
+};
+
 const access = inArea('members');
 
 export const Members: CollectionConfig = {
@@ -71,7 +77,7 @@ export const Members: CollectionConfig = {
     // Someone with a number stays, so the number can never go to another person.
     delete: async (args) => (await may('members', 'edit')(args)) && { memberNumber: { exists: false } },
   },
-  hooks: { beforeChange: [onePlace, numberForChild, ownAddress], afterChange: [endAccess], beforeDelete: [keepWhoPaid, forgetAccess] },
+  hooks: { beforeChange: [onePlace, numberForChild, ownAddress], afterChange: [endAccess], beforeDelete: [keepWhoPaid, forgetAccess, forgetPrivate] },
   fields: [
     row({ name: 'firstName', label: 'Ad', type: 'text', required: true }, { name: 'lastName', label: 'Soyad', type: 'text', required: true }),
     row(

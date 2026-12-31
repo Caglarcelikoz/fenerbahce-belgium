@@ -5,6 +5,8 @@ import { Form } from '@/portal/form';
 import { deactivateStep, reactivateStep } from '@/portal/members/actions';
 import { AccountBadge, StatusBadge } from '@/portal/members/badges';
 import { MemberPayments } from '@/portal/payments/member-payments';
+import { Identity } from '@/portal/private/identity';
+import { Photo } from '@/portal/private/photo';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
@@ -50,6 +52,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           </div>
           <StatusBadge state={state} />
         </div>
+        <Photo member={member} mayEdit={mayEdit} />
         {member.deactivatedOn && <p className="card block"><b>{dateText(member.deactivatedOn)} tarihinde üyelikten çıkarıldı.</b> {member.deactivationReason}</p>}
         <div className="grid items-start gap-4.5 md:grid-cols-2">
           <section className="card">
@@ -94,6 +97,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           </div>
         </div>
         {(await mayI('payments', 'view')) && <MemberPayments member={member} me={me} />}
+        {(await mayI('identity', 'view')) && <Identity member={member.id} />}
         <p className="card text-sm text-muted">Etkinlikler, biletler, referanslar ve aile bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
         {mayEdit && (
           <section className="card">

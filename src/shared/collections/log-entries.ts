@@ -28,6 +28,12 @@ export const LOG_ACTIONS = {
   'recovery-codes-made': 'Kurtarma kodları oluşturdu',
   'recovery-code-used': 'Kurtarma koduyla girdi',
   'levels-changed': 'Yetkileri değiştirdi',
+  'photo-saved': 'Fotoğrafını kaydetti',
+  'photo-deleted': 'Fotoğrafını sildi',
+  'identity-saved': 'Kimlik bilgisini kaydetti',
+  'identity-opened': 'Kimlik bilgisini açtı',
+  'identity-checked': 'Kimliğini kontrol etti, fotokopi silindi',
+  'identity-deleted': 'Kimlik fotokopisi süresi dolunca silindi',
 } as const;
 export type LogAction = keyof typeof LOG_ACTIONS;
 

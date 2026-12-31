@@ -1,8 +1,9 @@
 import type { CollectionConfig } from 'payload';
+import { NUMBER_KINDS } from '@/shared/identity/numbers';
 import { AREAS, LEVEL_LABELS, ROLES } from '@/shared/roles/roles';
 
 type Fields = { name: string; label?: unknown }[];
-const names: Record<string, string> = { ...ROLES, ...AREAS, ...LEVEL_LABELS, role: 'Rol' };
+const names: Record<string, string> = { ...ROLES, ...AREAS, ...LEVEL_LABELS, role: 'Rol', 'identity-copy': 'Kimlik fotokopisi', ...NUMBER_KINDS };
 
 /** Turns what the log stores (`board-member.payments:view>edit`, `lastName`) into Turkish. */
 export function describe(details: string | null | undefined, fields: Fields | CollectionConfig['fields'] = []): string {
