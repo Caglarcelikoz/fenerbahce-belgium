@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { mailCount, signIn } from './portal';
 
 const port = 3101;
-const hosts = { site: `localhost:${port}`, portal: `bestuur.localhost:${port}` };
+const hosts = { site: `localhost:${port}`, portal: `portal.localhost:${port}` };
 
 // node:http, because it sends the address and the Host header exactly as written here.
 function ask(host: string, path: string, { method = 'GET', headers = {} as Record<string, string>, body = '' } = {}) {

@@ -14,7 +14,7 @@ test.beforeAll(async () => {
         ...process.env,
         VERCEL: '1',
         SITE_URL: `http://localhost:${port}`,
-        PORTAL_URL: `http://bestuur.localhost:${port}`,
+        PORTAL_URL: `http://portal.localhost:${port}`,
         DATABASE_URL: 'postgres://fenerbahce:local@127.0.0.1:5434/fenerbahce_test',
         PAYLOAD_SECRET: 'only-for-tests',
         ...(state === 'closed' && { SITE_PASSWORD: PASSWORD }),
@@ -27,7 +27,7 @@ test.afterAll(() => servers.forEach((server) => server.kill()));
 
 test('without the password nothing of the site or portal is shown', async ({ request }) => {
   for (const [state, port] of Object.entries(ports)) {
-    for (const host of [`localhost:${port}`, `bestuur.localhost:${port}`]) {
+    for (const host of [`localhost:${port}`, `portal.localhost:${port}`]) {
       for (const path of ['/', '/tr', '/nl/yok', '/robots.txt', '/logo.svg', '/giris', '/cms', '/api/members', '/onizleme', '/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fx.svg&w=64&q=75']) {
         for (const method of ['GET', 'POST']) {
           const response = await request.fetch(`http://${host}${path}`, { method, maxRedirects: 0, headers: { cookie: 'onizleme=wrong' } });
@@ -59,7 +59,7 @@ test('the shared password opens the page someone wanted', async ({ page }) => {
   expect(cookie.value).not.toContain(PASSWORD);
 
   // The portal has its own address, so it asks once more.
-  await page.goto(`http://bestuur.localhost:${ports.closed}/giris`);
+  await page.goto(`http://portal.localhost:${ports.closed}/giris`);
   await page.getByLabel('Parola').fill(PASSWORD);
   await page.getByRole('button', { name: 'Devam et' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Yönetim girişi');

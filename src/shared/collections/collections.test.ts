@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { AREA_NAMES } from '@/shared/roles/roles';
 
-vi.stubEnv('PORTAL_URL', 'http://bestuur.localhost');
+vi.stubEnv('PORTAL_URL', 'http://portal.localhost');
 const { collections, globals } = await import('.');
 
 const closed = ['sign-in-codes', 'remembered-browsers']; // nobody reads these, through no role

@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { answerFor, hostOf } from './hosts';
 
-const urls = { site: 'https://fenerbahcebelgium.be', portal: 'https://bestuur.fenerbahcebelgium.be' };
+const urls = { site: 'https://fenerbahcebelgium.be', portal: 'https://portal.fenerbahcebelgium.be' };
 
 describe('hostOf', () => {
   it('recognises both addresses', () => {
     expect(hostOf('fenerbahcebelgium.be', urls)).toBe('site');
-    expect(hostOf('Bestuur.Fenerbahcebelgium.be', urls)).toBe('portal');
+    expect(hostOf('Portal.Fenerbahcebelgium.be', urls)).toBe('portal');
   });
 
-  it.each([null, '', 'evil.example', 'fenerbahcebelgium.be.evil.example', 'x.bestuur.fenerbahcebelgium.be', 'fenerbahcebelgium.be:81'])(
+  it.each([null, '', 'evil.example', 'fenerbahcebelgium.be.evil.example', 'x.portal.fenerbahcebelgium.be', 'fenerbahcebelgium.be:81'])(
     'does not know %s', (host) => expect(hostOf(host, urls)).toBeNull(),
   );
 });

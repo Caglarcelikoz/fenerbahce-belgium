@@ -20,9 +20,9 @@ pnpm dev
 | Address | What |
 |---|---|
 | http://localhost:3100 | The site |
-| http://bestuur.localhost:3100 | The board portal. Sign in with an invented user from `src/seed/data.ts`; the code appears in the terminal and in `.mail` |
+| http://portal.localhost:3100 | The board portal. Sign in with an invented user from `src/seed/data.ts`; the code appears in the terminal and in `.mail` |
 
-Browsers send every `.localhost` name to your own computer, so there is nothing to set up. If one does not, add `127.0.0.1 bestuur.localhost` to `/etc/hosts`.
+Browsers send every `.localhost` name to your own computer, so there is nothing to set up. If one does not, add `127.0.0.1 portal.localhost` to `/etc/hosts`.
 
 ## Commands
 

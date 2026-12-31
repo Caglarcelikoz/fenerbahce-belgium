@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import { seedBoardUser } from '../src/seed/data';
 
-export const portal = 'http://bestuur.localhost:3101';
+export const portal = 'http://portal.localhost:3101';
 
 const mails = () =>
   existsSync('.mail/test.jsonl')
