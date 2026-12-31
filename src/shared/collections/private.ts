@@ -13,7 +13,9 @@ export const PrivateFiles: CollectionConfig = {
   admin: { hidden: true },
   fields: [
     { name: 'kind', type: 'select', required: true, options: [{ value: 'portrait', label: 'Fotoğraf' }, { value: 'identity', label: 'Kimlik fotokopisi' }] },
-    { name: 'member', type: 'relationship', relationTo: 'members', required: true, index: true },
+    // One of the two. Neither while it is on its way to storage.
+    { name: 'member', type: 'relationship', relationTo: 'members', index: true },
+    { name: 'application', type: 'relationship', relationTo: 'applications', index: true },
     { name: 'name', type: 'text', required: true, unique: true },
     { name: 'ready', type: 'checkbox', required: true, defaultValue: false }, // false while it is on its way to storage
   ],
@@ -26,9 +28,10 @@ export const IdentityRecords: CollectionConfig = {
   admin: { hidden: true },
   custom: { area: 'identity' },
   access: { ...closed, read: may('identity', 'view') },
-  indexes: [{ fields: ['member', 'kind'], unique: true }],
+  indexes: [{ fields: ['member', 'kind'], unique: true }, { fields: ['application', 'kind'], unique: true }],
   fields: [
-    { name: 'member', label: 'Üye', type: 'relationship', relationTo: 'members', required: true },
+    { name: 'member', label: 'Üye', type: 'relationship', relationTo: 'members' },
+    { name: 'application', label: 'Başvuru', type: 'relationship', relationTo: 'applications' },
     { name: 'kind', label: 'Tür', type: 'select', required: true, options: optionsOf(NUMBER_KINDS) },
     { name: 'sealed', type: 'text', required: true, access: { read: nobody } },
   ],

@@ -71,6 +71,8 @@ export interface Config {
     'membership-periods': MembershipPeriod;
     fees: Fee;
     payments: Payment;
+    applications: Application;
+    tasks: Task;
     'board-users': BoardUser;
     'log-entries': LogEntry;
     'sent-messages': SentMessage;
@@ -91,6 +93,8 @@ export interface Config {
     'membership-periods': MembershipPeriodsSelect<false> | MembershipPeriodsSelect<true>;
     fees: FeesSelect<false> | FeesSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
+    applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
+    tasks: TasksSelect<false> | TasksSelect<true>;
     'board-users': BoardUsersSelect<false> | BoardUsersSelect<true>;
     'log-entries': LogEntriesSelect<false> | LogEntriesSelect<true>;
     'sent-messages': SentMessagesSelect<false> | SentMessagesSelect<true>;
@@ -116,6 +120,8 @@ export interface Config {
     menus: Menu;
     'site-texts': SiteText;
     'payment-details': PaymentDetail;
+    'application-form': ApplicationForm;
+    'application-texts': ApplicationText;
     'identity-rules': IdentityRule;
     messages: Message;
     'role-levels': RoleLevel;
@@ -126,6 +132,8 @@ export interface Config {
     menus: MenusSelect<false> | MenusSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
     'payment-details': PaymentDetailsSelect<false> | PaymentDetailsSelect<true>;
+    'application-form': ApplicationFormSelect<false> | ApplicationFormSelect<true>;
+    'application-texts': ApplicationTextsSelect<false> | ApplicationTextsSelect<true>;
     'identity-rules': IdentityRulesSelect<false> | IdentityRulesSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     'role-levels': RoleLevelsSelect<false> | RoleLevelsSelect<true>;
@@ -528,6 +536,307 @@ export interface BoardUser {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "applications".
+ */
+export interface Application {
+  id: number;
+  firstName: string;
+  lastName: string;
+  birthDate: string;
+  gender?: ('female' | 'male' | 'other') | null;
+  phone: string;
+  email: string;
+  country:
+    | 'BE'
+    | 'UM'
+    | 'VI'
+    | 'AF'
+    | 'AX'
+    | 'DE'
+    | 'US'
+    | 'AS'
+    | 'AD'
+    | 'AO'
+    | 'AI'
+    | 'AQ'
+    | 'AG'
+    | 'AR'
+    | 'AL'
+    | 'AW'
+    | 'AU'
+    | 'AT'
+    | 'AZ'
+    | 'BS'
+    | 'BH'
+    | 'BD'
+    | 'BB'
+    | 'EH'
+    | 'BY'
+    | 'BZ'
+    | 'BJ'
+    | 'BM'
+    | 'AE'
+    | 'GB'
+    | 'BO'
+    | 'BA'
+    | 'BW'
+    | 'BV'
+    | 'BR'
+    | 'IO'
+    | 'VG'
+    | 'BN'
+    | 'BG'
+    | 'BF'
+    | 'BI'
+    | 'BT'
+    | 'CV'
+    | 'KY'
+    | 'GI'
+    | 'DZ'
+    | 'CX'
+    | 'DJ'
+    | 'CC'
+    | 'CK'
+    | 'CI'
+    | 'CW'
+    | 'TD'
+    | 'CZ'
+    | 'CN'
+    | 'HK'
+    | 'MO'
+    | 'DK'
+    | 'DO'
+    | 'DM'
+    | 'EC'
+    | 'GQ'
+    | 'SV'
+    | 'ID'
+    | 'ER'
+    | 'AM'
+    | 'EE'
+    | 'SZ'
+    | 'ET'
+    | 'FK'
+    | 'FO'
+    | 'MA'
+    | 'FJ'
+    | 'PH'
+    | 'PS'
+    | 'FI'
+    | 'FR'
+    | 'GF'
+    | 'TF'
+    | 'PF'
+    | 'GA'
+    | 'GM'
+    | 'GH'
+    | 'GN'
+    | 'GW'
+    | 'GD'
+    | 'GL'
+    | 'GP'
+    | 'GU'
+    | 'GT'
+    | 'GG'
+    | 'GY'
+    | 'ZA'
+    | 'GS'
+    | 'KR'
+    | 'SS'
+    | 'GE'
+    | 'HT'
+    | 'HM'
+    | 'HR'
+    | 'IN'
+    | 'NL'
+    | 'HN'
+    | 'IQ'
+    | 'IR'
+    | 'IE'
+    | 'ES'
+    | 'IL'
+    | 'SE'
+    | 'CH'
+    | 'IT'
+    | 'IS'
+    | 'JM'
+    | 'JP'
+    | 'JE'
+    | 'KH'
+    | 'CM'
+    | 'CA'
+    | 'ME'
+    | 'BQ'
+    | 'QA'
+    | 'KZ'
+    | 'KE'
+    | 'CY'
+    | 'KG'
+    | 'KI'
+    | 'CO'
+    | 'KM'
+    | 'CG'
+    | 'CD'
+    | 'XK'
+    | 'CR'
+    | 'KW'
+    | 'KP'
+    | 'MK'
+    | 'MP'
+    | 'CU'
+    | 'LA'
+    | 'LS'
+    | 'LV'
+    | 'LR'
+    | 'LY'
+    | 'LI'
+    | 'LT'
+    | 'LB'
+    | 'LU'
+    | 'HU'
+    | 'MG'
+    | 'MW'
+    | 'MV'
+    | 'MY'
+    | 'ML'
+    | 'MT'
+    | 'IM'
+    | 'MH'
+    | 'MQ'
+    | 'MU'
+    | 'YT'
+    | 'MX'
+    | 'EG'
+    | 'FM'
+    | 'MN'
+    | 'MD'
+    | 'MC'
+    | 'MS'
+    | 'MR'
+    | 'MZ'
+    | 'MM'
+    | 'NA'
+    | 'NR'
+    | 'NP'
+    | 'NE'
+    | 'NG'
+    | 'NI'
+    | 'NU'
+    | 'NF'
+    | 'NO'
+    | 'CF'
+    | 'UZ'
+    | 'PK'
+    | 'PW'
+    | 'PA'
+    | 'PG'
+    | 'PY'
+    | 'PE'
+    | 'PN'
+    | 'PL'
+    | 'PT'
+    | 'PR'
+    | 'RE'
+    | 'RO'
+    | 'RW'
+    | 'RU'
+    | 'BL'
+    | 'SH'
+    | 'KN'
+    | 'LC'
+    | 'MF'
+    | 'PM'
+    | 'VC'
+    | 'WS'
+    | 'SM'
+    | 'ST'
+    | 'SN'
+    | 'SC'
+    | 'RS'
+    | 'SL'
+    | 'SG'
+    | 'SX'
+    | 'SK'
+    | 'SI'
+    | 'SB'
+    | 'SO'
+    | 'LK'
+    | 'SD'
+    | 'SR'
+    | 'SY'
+    | 'SA'
+    | 'SJ'
+    | 'CL'
+    | 'TJ'
+    | 'TZ'
+    | 'TH'
+    | 'TW'
+    | 'TL'
+    | 'TG'
+    | 'TK'
+    | 'TO'
+    | 'TT'
+    | 'TN'
+    | 'TC'
+    | 'TV'
+    | 'TR'
+    | 'TM'
+    | 'UG'
+    | 'UA'
+    | 'OM'
+    | 'UY'
+    | 'JO'
+    | 'VU'
+    | 'VA'
+    | 'VE'
+    | 'VN'
+    | 'WF'
+    | 'YE'
+    | 'NC'
+    | 'NZ'
+    | 'GR'
+    | 'ZM'
+    | 'ZW';
+  province?: ('BE10' | 'BE21' | 'BE22' | 'BE23' | 'BE24' | 'BE25' | 'BE31' | 'BE32' | 'BE33' | 'BE34' | 'BE35') | null;
+  city?: string | null;
+  address: string;
+  language: 'tr' | 'nl' | 'fr' | 'en';
+  occupation: string;
+  congressNumber?: string | null;
+  references: {
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    id?: string | null;
+  }[];
+  answers?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  bylawsVersion: string;
+  key: string;
+  source?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks".
+ */
+export interface Task {
+  id: number;
+  title: string;
+  link: string;
+  dueOn: string;
+  done: boolean;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "log-entries".
  */
 export interface LogEntry {
@@ -655,7 +964,8 @@ export interface MemberSession {
 export interface PrivateFile {
   id: number;
   kind: 'portrait' | 'identity';
-  member: number | Member;
+  member?: (number | null) | Member;
+  application?: (number | null) | Application;
   name: string;
   ready: boolean;
   updatedAt: string;
@@ -667,7 +977,8 @@ export interface PrivateFile {
  */
 export interface IdentityRecord {
   id: number;
-  member: number | Member;
+  member?: (number | null) | Member;
+  application?: (number | null) | Application;
   kind: 'belgian-number' | 'tc-number';
   sealed: string;
   updatedAt: string;
@@ -712,6 +1023,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'payments';
         value: number | Payment;
+      } | null)
+    | ({
+        relationTo: 'applications';
+        value: number | Application;
+      } | null)
+    | ({
+        relationTo: 'tasks';
+        value: number | Task;
       } | null)
     | ({
         relationTo: 'board-users';
@@ -871,6 +1190,57 @@ export interface PaymentsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "applications_select".
+ */
+export interface ApplicationsSelect<T extends boolean = true> {
+  firstName?: T;
+  lastName?: T;
+  birthDate?: T;
+  gender?: T;
+  phone?: T;
+  email?: T;
+  country?: T;
+  province?: T;
+  city?: T;
+  address?: T;
+  language?: T;
+  occupation?: T;
+  congressNumber?: T;
+  references?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        phone?: T;
+        id?: T;
+      };
+  answers?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  bylawsVersion?: T;
+  key?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks_select".
+ */
+export interface TasksSelect<T extends boolean = true> {
+  title?: T;
+  link?: T;
+  dueOn?: T;
+  done?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "board-users_select".
  */
 export interface BoardUsersSelect<T extends boolean = true> {
@@ -996,6 +1366,7 @@ export interface MemberSessionsSelect<T extends boolean = true> {
 export interface PrivateFilesSelect<T extends boolean = true> {
   kind?: T;
   member?: T;
+  application?: T;
   name?: T;
   ready?: T;
   updatedAt?: T;
@@ -1007,6 +1378,7 @@ export interface PrivateFilesSelect<T extends boolean = true> {
  */
 export interface IdentityRecordsSelect<T extends boolean = true> {
   member?: T;
+  application?: T;
   kind?: T;
   sealed?: T;
   updatedAt?: T;
@@ -1457,6 +1829,153 @@ export interface PaymentDetail {
   createdAt?: string | null;
 }
 /**
+ * Ad, doğum tarihi, iletişim, adres, meslek, kimlik, fotoğraf, iki referans ve onaylar her zaman sorulur. Buraya kendi sorularını ekleyebilirsin.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "application-form".
+ */
+export interface ApplicationForm {
+  id: number;
+  /**
+   * Kapalıyken sayfa, başvuruların henüz açılmadığını söyler. Önce mevcut üyelerin hesaplarını açmak daha iyidir; yoksa referanslar kendiliğinden bulunamaz. Sunucuda kimlik bilgileri henüz açılmadıysa sayfa yine kapalı kalır.
+   */
+  open?: boolean | null;
+  /**
+   * Formun üstünde durur. Boş bırakırsan ilk metin geri gelir.
+   */
+  warning?: string | null;
+  /**
+   * Her başvuruya yazılır, böylece kimin hangi tüzüğü kabul ettiği belli olur. Tüzük değişince burayı da değiştir.
+   */
+  bylawsVersion?: string | null;
+  /**
+   * Sitedeki bir sayfa: /sayfa/tuzuk. Başka bir site: https://…
+   */
+  bylawsPage: string;
+  /**
+   * Sitedeki bir sayfa: /sayfa/tuzuk. Başka bir site: https://…
+   */
+  privacyPage: string;
+  /**
+   * Sırayı sürükleyerek değiştir. Kapatılan soru formda görünmez, eski cevaplar başvurularda kalır.
+   */
+  questions?:
+    | {
+        label?: string | null;
+        kind: 'text' | 'long' | 'yes-no' | 'choice';
+        choices?:
+          | {
+              label?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        required?: boolean | null;
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası yazılır. Dili sağ üstten seç.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "application-texts".
+ */
+export interface ApplicationText {
+  id: number;
+  joTitle?: string | null;
+  joIntro?: string | null;
+  joClosedTitle?: string | null;
+  joClosedText?: string | null;
+  joWarning?: string | null;
+  joWhere?: string | null;
+  joMap?: string | null;
+  joCountry?: string | null;
+  joOthers?: string | null;
+  joProvince?: string | null;
+  joChoose?: string | null;
+  joCity?: string | null;
+  joAddress?: string | null;
+  joAddressHint?: string | null;
+  joYou?: string | null;
+  joFirstName?: string | null;
+  joLastName?: string | null;
+  joBirthDate?: string | null;
+  joGender?: string | null;
+  joNoGender?: string | null;
+  joFemale?: string | null;
+  joMale?: string | null;
+  joOther?: string | null;
+  joEmail?: string | null;
+  joPhone?: string | null;
+  joPhoneHint?: string | null;
+  joOccupation?: string | null;
+  joOccupationHint?: string | null;
+  joCongress?: string | null;
+  joCongressHint?: string | null;
+  joOptional?: string | null;
+  joIdentity?: string | null;
+  joBelgian?: string | null;
+  joBelgianHint?: string | null;
+  joTurkish?: string | null;
+  joOneNumber?: string | null;
+  joNoNumber?: string | null;
+  joNoNumberText?: string | null;
+  joPortrait?: string | null;
+  joPortraitHint?: string | null;
+  joCopy?: string | null;
+  joCopyHint?: string | null;
+  joCopyNotice?: string | null;
+  joPick?: string | null;
+  joPickOther?: string | null;
+  joPreparing?: string | null;
+  joReferences?: string | null;
+  joReferencesHint?: string | null;
+  joReference?: string | null;
+  joReferenceName?: string | null;
+  joReferenceContact?: string | null;
+  joNoReferences?: string | null;
+  joQuestions?: string | null;
+  joYes?: string | null;
+  joNo?: string | null;
+  joBylaws?: string | null;
+  joBylawsLink?: string | null;
+  joPrivacy?: string | null;
+  joPrivacyLink?: string | null;
+  joFee?: string | null;
+  joFeeUnknown?: string | null;
+  joFeeText?: string | null;
+  joSend?: string | null;
+  joSending?: string | null;
+  joYoung?: string | null;
+  joDoneTitle?: string | null;
+  joDoneText?: string | null;
+  joCheck?: string | null;
+  joRequired?: string | null;
+  joBadEmail?: string | null;
+  joBadPhone?: string | null;
+  joBadDate?: string | null;
+  joBadNumber?: string | null;
+  joNeedNumber?: string | null;
+  joBadContact?: string | null;
+  joSameReference?: string | null;
+  joOwnReference?: string | null;
+  joNeedTick?: string | null;
+  joBadPhoto?: string | null;
+  joBadCopy?: string | null;
+  joTooLarge?: string | null;
+  joTooMany?: string | null;
+  joFailed?: string | null;
+  /**
+   * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
+   */
+  reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "identity-rules".
  */
@@ -1477,6 +1996,8 @@ export interface IdentityRule {
  */
 export interface Message {
   id: number;
+  applicationReceivedSubject?: string | null;
+  applicationReceivedText?: string | null;
   referenceRequestSubject?: string | null;
   referenceRequestText?: string | null;
   newReferenceSubject?: string | null;
@@ -1706,6 +2227,128 @@ export interface PaymentDetailsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "application-form_select".
+ */
+export interface ApplicationFormSelect<T extends boolean = true> {
+  open?: T;
+  warning?: T;
+  bylawsVersion?: T;
+  bylawsPage?: T;
+  privacyPage?: T;
+  questions?:
+    | T
+    | {
+        label?: T;
+        kind?: T;
+        choices?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        required?: T;
+        visible?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "application-texts_select".
+ */
+export interface ApplicationTextsSelect<T extends boolean = true> {
+  joTitle?: T;
+  joIntro?: T;
+  joClosedTitle?: T;
+  joClosedText?: T;
+  joWarning?: T;
+  joWhere?: T;
+  joMap?: T;
+  joCountry?: T;
+  joOthers?: T;
+  joProvince?: T;
+  joChoose?: T;
+  joCity?: T;
+  joAddress?: T;
+  joAddressHint?: T;
+  joYou?: T;
+  joFirstName?: T;
+  joLastName?: T;
+  joBirthDate?: T;
+  joGender?: T;
+  joNoGender?: T;
+  joFemale?: T;
+  joMale?: T;
+  joOther?: T;
+  joEmail?: T;
+  joPhone?: T;
+  joPhoneHint?: T;
+  joOccupation?: T;
+  joOccupationHint?: T;
+  joCongress?: T;
+  joCongressHint?: T;
+  joOptional?: T;
+  joIdentity?: T;
+  joBelgian?: T;
+  joBelgianHint?: T;
+  joTurkish?: T;
+  joOneNumber?: T;
+  joNoNumber?: T;
+  joNoNumberText?: T;
+  joPortrait?: T;
+  joPortraitHint?: T;
+  joCopy?: T;
+  joCopyHint?: T;
+  joCopyNotice?: T;
+  joPick?: T;
+  joPickOther?: T;
+  joPreparing?: T;
+  joReferences?: T;
+  joReferencesHint?: T;
+  joReference?: T;
+  joReferenceName?: T;
+  joReferenceContact?: T;
+  joNoReferences?: T;
+  joQuestions?: T;
+  joYes?: T;
+  joNo?: T;
+  joBylaws?: T;
+  joBylawsLink?: T;
+  joPrivacy?: T;
+  joPrivacyLink?: T;
+  joFee?: T;
+  joFeeUnknown?: T;
+  joFeeText?: T;
+  joSend?: T;
+  joSending?: T;
+  joYoung?: T;
+  joDoneTitle?: T;
+  joDoneText?: T;
+  joCheck?: T;
+  joRequired?: T;
+  joBadEmail?: T;
+  joBadPhone?: T;
+  joBadDate?: T;
+  joBadNumber?: T;
+  joNeedNumber?: T;
+  joBadContact?: T;
+  joSameReference?: T;
+  joOwnReference?: T;
+  joNeedTick?: T;
+  joBadPhoto?: T;
+  joBadCopy?: T;
+  joTooLarge?: T;
+  joTooMany?: T;
+  joFailed?: T;
+  reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "identity-rules_select".
  */
 export interface IdentityRulesSelect<T extends boolean = true> {
@@ -1719,6 +2362,8 @@ export interface IdentityRulesSelect<T extends boolean = true> {
  * via the `definition` "messages_select".
  */
 export interface MessagesSelect<T extends boolean = true> {
+  applicationReceivedSubject?: T;
+  applicationReceivedText?: T;
   referenceRequestSubject?: T;
   referenceRequestText?: T;
   newReferenceSubject?: T;

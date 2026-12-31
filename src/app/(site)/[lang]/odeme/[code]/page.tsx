@@ -9,7 +9,7 @@ import type { Language } from '@/shared/languages/languages';
 import { fill } from '@/shared/messages/messages';
 import { transferQr } from '@/shared/payments/bank-qr';
 import { ibanText } from '@/shared/payments/iban';
-import { euro } from '@/shared/payments/labels';
+import { money } from '@/shared/payments/money';
 import { memberOfPayCode } from '@/shared/payments/pay-link';
 import { type ToPay, toPay } from '@/shared/payments/to-pay';
 import type { Texts } from '@/shared/site-settings/texts';
@@ -30,10 +30,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // The address is a secret: search engines and other sites must not learn it.
   return { title: `${texts.payTitle} | ${name}`, robots: { index: false, follow: false }, referrer: 'no-referrer' };
 }
-
-const LOCALES = { tr: 'tr-TR', nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' } as const;
-const money = (amount: number, language: Language) =>
-  language === 'tr' ? euro(amount) : new Intl.NumberFormat(LOCALES[language], { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount);
 
 export default async function PaymentPage({ params }: Props) {
   const language = await siteLanguage();

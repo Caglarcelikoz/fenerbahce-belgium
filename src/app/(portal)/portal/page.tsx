@@ -1,10 +1,15 @@
-import { requireBoardUser } from '@/portal/session';
+import Link from 'next/link';
+import { mayI, payloadClient, requireBoardUser } from '@/portal/session';
 import { Top } from '@/portal/top';
+import { dateText } from '@/shared/members/labels';
 import { ROLES } from '@/shared/roles/roles';
 
 // A plain start. FB-33 builds the real one.
 export default async function StartPage() {
   const user = await requireBoardUser();
+  const { docs: tasks } = (await mayI('members', 'view'))
+    ? await (await payloadClient()).find({ collection: 'tasks', where: { done: { equals: false } }, sort: 'dueOn', limit: 20, depth: 0, user, overrideAccess: false })
+    : { docs: [] };
   return (
     <>
       <Top current="/" />
@@ -13,6 +18,19 @@ export default async function StartPage() {
         <div className="card">
           <p>Rolün: <b>{ROLES[user.role]}</b>. Yönetim paneli yapım aşamasında. Yukarıda açabildiğin bölümleri görürsün.</p>
         </div>
+        {tasks.length > 0 && (
+          <section className="card">
+            <h2>Yapılacaklar</h2>
+            <ul>
+              {tasks.map((task) => (
+                <li key={task.id} className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line first:border-0">
+                  <Link className="inline-flex min-h-11 items-center font-semibold" href={task.link}>{task.title}</Link>
+                  <span className="text-sm text-muted">Son gün: {dateText(task.dueOn)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     </>
   );

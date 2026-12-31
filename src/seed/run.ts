@@ -8,6 +8,7 @@ import { feeOn } from '@/shared/payments/rules';
 import { secondBoardUser, seedBoardUser, seedEditor, seedMembers } from './data';
 import { exampleFees, fillFees } from './fees';
 import { seedMessages } from './messages';
+import { fillForm } from './form';
 import { fillSite } from './site';
 
 if (!isLocalDatabase(env.databaseUrl)) throw new Error('Seed data only goes into a database on this computer.');
@@ -36,4 +37,5 @@ if (await fillFees(payload)) console.log('First fee amounts loaded.');
 // The example that Belgian banks use in their own documents. Never online: a real member could pay to it.
 if (!(await payload.findGlobal({ slug: 'payment-details' })).iban) await payload.updateGlobal({ slug: 'payment-details', data: { accountName: 'BELCIKA FENERBAHCELILER DERNEGI ASBL', iban: 'BE68 5390 0754 7034' } });
 if (await fillSite(payload)) console.log('First menus and texts of the site loaded.');
+if (await fillForm(payload, true)) console.log('Application form opened with example questions.');
 process.exit(0);

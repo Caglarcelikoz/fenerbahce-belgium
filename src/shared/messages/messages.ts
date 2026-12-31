@@ -36,6 +36,15 @@ const words = (tr: [string, string], nl: [string, string], fr: [string, string],
 };
 
 export const MESSAGES = {
+  applicationReceived: {
+    name: 'Başvuru alındı', when: 'Biri üyelik başvurusunu gönderdiğinde', uses: ['ad'], needs: [],
+    words: words(
+      ['Başvurunu aldık', 'Merhaba {ad},\n\nÜyelik başvurunu aldık. Yönetim bilgilerini ve referanslarını kontrol edecek. Bu birkaç gün sürebilir. Sonucu e-posta ile bildireceğiz.\n\nŞimdi ödeme yapman gerekmiyor.\n\nBu başvuruyu sen yapmadıysan bize haber ver.'],
+      ['We hebben je aanvraag ontvangen', 'Dag {ad},\n\nWe hebben je aanvraag om lid te worden ontvangen. Het bestuur kijkt je gegevens en je referenties na. Dat kan enkele dagen duren. Je krijgt het antwoord per e-mail.\n\nJe hoeft nu nog niets te betalen.\n\nHeb jij deze aanvraag niet gedaan? Laat het ons dan weten.'],
+      ['Nous avons reçu votre demande', 'Bonjour {ad},\n\nNous avons reçu votre demande d’adhésion. Le comité vérifie vos données et vos références. Cela peut prendre quelques jours. Vous recevrez la réponse par e-mail.\n\nVous ne devez rien payer pour le moment.\n\nVous n’avez pas fait cette demande ? Prévenez-nous.'],
+      ['We received your application', 'Hello {ad},\n\nWe received your application to join. The board checks your details and your references. This can take a few days. You will get the answer by email.\n\nYou do not have to pay anything now.\n\nWas this not you? Please let us know.'],
+    ),
+  },
   referenceRequest: {
     name: 'Referans isteği', when: 'Bir aday bu üyeyi referans gösterdiğinde', uses: ['ad', 'aday', 'baglanti'], needs: ['baglanti'],
     words: words(

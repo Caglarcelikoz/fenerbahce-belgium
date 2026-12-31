@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Badge } from '@/portal/badge';
+import { Facts } from '@/portal/facts';
 import { Form } from '@/portal/form';
 import { deactivateStep, reactivateStep } from '@/portal/members/actions';
 import { AccountBadge, StatusBadge } from '@/portal/members/badges';
@@ -18,14 +19,6 @@ import { memberStatus } from '@/shared/members/status';
 export const metadata = { title: 'Üye' };
 
 const time = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Brussels' });
-
-function Facts({ facts }: { facts: [label: string, value: React.ReactNode][] }) {
-  return (
-    <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-      {facts.map(([label, value]) => <div key={label}><dt className="text-sm text-muted">{label}</dt><dd className="font-semibold wrap-anywhere">{value || <span className="font-normal text-muted">Bilinmiyor</span>}</dd></div>)}
-    </dl>
-  );
-}
 
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireLevel('members', 'view');
@@ -52,7 +45,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           </div>
           <StatusBadge state={state} />
         </div>
-        <Photo member={member} mayEdit={mayEdit} />
+        <Photo owner={{ member: member.id }} person={member} mayEdit={mayEdit} />
         {member.deactivatedOn && <p className="card block"><b>{dateText(member.deactivatedOn)} tarihinde üyelikten çıkarıldı.</b> {member.deactivationReason}</p>}
         <div className="grid items-start gap-4.5 md:grid-cols-2">
           <section className="card">
@@ -97,7 +90,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           </div>
         </div>
         {(await mayI('payments', 'view')) && <MemberPayments member={member} me={me} />}
-        {(await mayI('identity', 'view')) && <Identity member={member.id} />}
+        {(await mayI('identity', 'view')) && <Identity owner={{ member: member.id }} />}
         <p className="card text-sm text-muted">Etkinlikler, biletler, referanslar ve aile bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
         {mayEdit && (
           <section className="card">

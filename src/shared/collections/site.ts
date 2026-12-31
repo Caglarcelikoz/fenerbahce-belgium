@@ -19,11 +19,11 @@ const refreshSite: GlobalAfterChangeHook = () => {
   }
 };
 
-const siteGlobal = (area: Area, global: Omit<GlobalConfig, 'access' | 'custom'>): GlobalConfig =>
+export const siteGlobal = (area: Area, global: Omit<GlobalConfig, 'access' | 'custom'>): GlobalConfig =>
   loggedGlobal({ ...global, admin: { ...global.admin, hideAPIURL: true }, custom: { area }, access: { read: may(area, 'view'), update: may(area, 'edit') }, hooks: { afterChange: [refreshSite] } });
 
 /** Turkish must be there; the others may follow later. */
-const translated = (field: Omit<TextField, 'type' | 'localized' | 'validate' | 'hasMany' | 'maxRows' | 'minRows'>, type: 'text' | 'textarea' = 'text') =>
+export const translated = (field: Omit<TextField, 'type' | 'localized' | 'validate' | 'hasMany' | 'maxRows' | 'minRows'>, type: 'text' | 'textarea' = 'text') =>
   ({
     ...field,
     type,
@@ -53,7 +53,7 @@ const colour = (name: keyof typeof COLOURS, label: string): Field => ({
   admin: { components: { Field: '/portal/cms/colour#Colour' } },
 });
 
-const reviewed: Field = {
+export const reviewed: Field = {
   name: 'reviewed',
   label: 'Bu dildeki metinleri kontrol ettim',
   type: 'checkbox',
@@ -61,14 +61,16 @@ const reviewed: Field = {
   admin: { position: 'sidebar', description: 'Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.' },
 };
 
-const fixedText = (key: TextKey) => ({
-  name: key,
-  label: TEXTS[key].tr.length > 60 ? `${TEXTS[key].tr.slice(0, 57)}…` : TEXTS[key].tr,
-  type: TEXTS[key].tr.length > 60 ? 'textarea' : 'text',
+/** An emptied field gives the first words back. */
+export const wordsField = (name: string, words: Record<Language, string>, description?: string) => ({
+  name,
+  label: words.tr.length > 60 ? `${words.tr.slice(0, 57)}…` : words.tr,
+  type: words.tr.length > 60 ? 'textarea' : 'text',
   localized: true,
-  admin: { description: TEXTS[key].where },
-  hooks: { afterRead: [({ value, req }) => value || TEXTS[key][(req.locale ?? MAIN) as Language]] },
+  admin: { description },
+  hooks: { afterRead: [({ value, req }) => value || words[(req.locale ?? MAIN) as Language]] },
 }) as Field;
+const fixedText = (key: TextKey) => wordsField(key, TEXTS[key], TEXTS[key].where);
 
 export const siteGlobals: GlobalConfig[] = [
   siteGlobal('content', {

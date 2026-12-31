@@ -1,0 +1,114 @@
+import type { CollectionConfig, Field } from 'payload';
+import { may, nobody } from '@/shared/access';
+import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH, type Language, MAIN } from '@/shared/languages/languages';
+import { GENDERS, optionsOf } from '@/shared/members/labels';
+import { COUNTRIES, PROVINCES } from '@/shared/members/places';
+import { checkLink } from '@/shared/site-settings/links';
+import { FORM_TEXT_KEYS, FORM_TEXTS } from '@/shared/applications/texts';
+import { reviewed, siteGlobal, translated, wordsField } from './site';
+
+const byOurCode = { create: nobody, update: nobody, delete: nobody };
+
+/** Someone who wants to become a member. Written only by `shared/applications/receive`; the portal shows it on its own pages. */
+export const Applications: CollectionConfig = {
+  slug: 'applications',
+  labels: { singular: 'Başvuru', plural: 'Başvurular' },
+  defaultSort: '-createdAt',
+  admin: { hidden: true, useAsTitle: 'lastName' },
+  custom: { area: 'members' },
+  access: { ...byOurCode, read: may('members', 'view') },
+  fields: [
+    { name: 'firstName', label: 'Ad', type: 'text', required: true },
+    { name: 'lastName', label: 'Soyad', type: 'text', required: true },
+    { name: 'birthDate', label: 'Doğum tarihi', type: 'date', required: true },
+    { name: 'gender', label: 'Cinsiyet', type: 'select', options: optionsOf(GENDERS) },
+    { name: 'phone', label: 'Telefon', type: 'text', required: true },
+    { name: 'email', label: 'E-posta', type: 'email', required: true, index: true },
+    { name: 'country', label: 'Ülke', type: 'select', required: true, options: COUNTRIES },
+    { name: 'province', label: 'İl', type: 'select', options: optionsOf(PROVINCES) },
+    { name: 'city', label: 'Şehir', type: 'text' },
+    { name: 'address', label: 'Adres', type: 'text', required: true },
+    { name: 'language', label: 'Dil', type: 'select', required: true, options: LANGUAGE_CODES.map((value) => ({ value, label: LANGUAGES_IN_TURKISH[value] })) },
+    { name: 'occupation', label: 'Meslek', type: 'text', required: true },
+    { name: 'congressNumber', label: 'Kongre üyesi numarası', type: 'text' },
+    {
+      name: 'references', label: 'Referanslar', type: 'array', required: true, minRows: 2, maxRows: 2,
+      fields: [{ name: 'name', label: 'Ad', type: 'text', required: true }, { name: 'email', label: 'E-posta', type: 'text' }, { name: 'phone', label: 'Telefon', type: 'text' }],
+    },
+    // The question as it was asked, so a later change in the form does not change what someone answered.
+    { name: 'answers', label: 'Ek sorular', type: 'array', fields: [{ name: 'question', label: 'Soru', type: 'text', required: true }, { name: 'answer', label: 'Cevap', type: 'textarea', required: true }] },
+    { name: 'bylawsVersion', label: 'Kabul edilen tüzük', type: 'text', required: true },
+    { name: 'key', type: 'text', required: true, unique: true, access: { read: nobody } }, // made by the browser once per form, so sending twice gives one application
+    { name: 'source', type: 'text', index: true, access: { read: nobody } }, // a fingerprint, kept for a day to limit spam
+  ],
+};
+
+/** Something the board has to do. FB-33 gives it a screen; until then the start page lists what is open. */
+export const Tasks: CollectionConfig = {
+  slug: 'tasks',
+  labels: { singular: 'Görev', plural: 'Görevler' },
+  defaultSort: 'dueOn',
+  admin: { hidden: true, useAsTitle: 'title' },
+  custom: { area: 'members' },
+  access: { ...byOurCode, read: may('members', 'view') },
+  fields: [
+    { name: 'title', label: 'Görev', type: 'text', required: true },
+    { name: 'link', label: 'Sayfa', type: 'text', required: true },
+    { name: 'dueOn', label: 'Son gün', type: 'date', required: true },
+    { name: 'done', label: 'Tamamlandı', type: 'checkbox', required: true, defaultValue: false, index: true },
+  ],
+};
+
+/** The board asked for exactly this text (M12). The other languages are drafts. */
+export const WARNING: Record<Language, string> = {
+  tr: 'Derneğimize üyeliğin yalnızca bilet temini amacıyla yapılmamasını rica ederiz. Üyelik ve bilet başvurusu, maç bileti garantisi anlamına gelmemektedir. Bilet dağıtımı; kontenjan, başvuru koşulları ile dernek ve kulüp değerlendirmesi doğrultusunda yapılmaktadır.',
+  nl: 'Word alsjeblieft geen lid alleen om aan tickets te geraken. Lid zijn of een ticket aanvragen is geen garantie op een ticket. Tickets worden verdeeld volgens het aantal beschikbare plaatsen, de voorwaarden van de aanvraag en de beoordeling van de vereniging en de club.',
+  fr: 'Merci de ne pas devenir membre uniquement pour obtenir des billets. L’adhésion ou une demande de billet ne garantit pas un billet. Les billets sont répartis selon le nombre de places, les conditions de la demande et l’appréciation de l’association et du club.',
+  en: 'Please do not join only to get tickets. Being a member or requesting a ticket does not guarantee a ticket. Tickets are allocated according to the number of places, the conditions of the request and the assessment of the association and the club.',
+};
+
+const page = (name: string, label: string, defaultValue: string): Field => ({ name, label, type: 'text', required: true, defaultValue, validate: checkLink, admin: { description: 'Sitedeki bir sayfa: /sayfa/tuzuk. Başka bir site: https://…' } });
+
+export const QUESTION_KINDS = { text: 'Kısa metin', long: 'Uzun metin', 'yes-no': 'Evet / Hayır', choice: 'Listeden seçim' } as const;
+
+export const ApplicationTexts = siteGlobal('settings', {
+  slug: 'application-texts',
+  label: 'Başvuru formu metinleri',
+  admin: { group: 'Site ayarları', description: 'Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası yazılır. Dili sağ üstten seç.' },
+  fields: [...FORM_TEXT_KEYS.map((key) => wordsField(key, FORM_TEXTS[key])), reviewed],
+});
+
+export const ApplicationForm = siteGlobal('rules', {
+  slug: 'application-form',
+  label: 'Başvuru formu',
+  admin: { group: 'Üyelik', description: 'Ad, doğum tarihi, iletişim, adres, meslek, kimlik, fotoğraf, iki referans ve onaylar her zaman sorulur. Buraya kendi sorularını ekleyebilirsin.' },
+  fields: [
+    {
+      name: 'open', label: 'Başvurular açık', type: 'checkbox', defaultValue: false,
+      validate: (value: unknown, { siblingData }: { siblingData: { bylawsVersion?: string | null } }) => !value || !!siblingData.bylawsVersion?.trim() || 'Önce tüzüğün tarihini veya sürümünü yaz.',
+      admin: { description: 'Kapalıyken sayfa, başvuruların henüz açılmadığını söyler. Önce mevcut üyelerin hesaplarını açmak daha iyidir; yoksa referanslar kendiliğinden bulunamaz. Sunucuda kimlik bilgileri henüz açılmadıysa sayfa yine kapalı kalır.' },
+    },
+    {
+      name: 'warning', label: 'Uyarı', type: 'textarea', localized: true, maxLength: 1000, admin: { rows: 5, description: 'Formun üstünde durur. Boş bırakırsan ilk metin geri gelir.' },
+      hooks: { afterRead: [({ value, req }) => value || WARNING[(req.locale ?? MAIN) as Language]] },
+    },
+    { name: 'bylawsVersion', label: 'Tüzüğün tarihi veya sürümü', type: 'text', maxLength: 60, admin: { description: 'Her başvuruya yazılır, böylece kimin hangi tüzüğü kabul ettiği belli olur. Tüzük değişince burayı da değiştir.' } },
+    { type: 'row', fields: [page('bylawsPage', 'Tüzük sayfası', '/sayfa/tuzuk'), page('privacyPage', 'Gizlilik sayfası', '/sayfa/gizlilik')] },
+    {
+      name: 'questions', label: 'Ek sorular', type: 'array', labels: { singular: 'Soru', plural: 'Sorular' }, maxRows: 15,
+      admin: { initCollapsed: true, description: 'Sırayı sürükleyerek değiştir. Kapatılan soru formda görünmez, eski cevaplar başvurularda kalır.', components: { RowLabel: { path: '/portal/cms/menu-row#MenuRow', clientProps: { name: 'Soru' } } } },
+      fields: [
+        translated({ name: 'label', label: 'Soru', maxLength: 200 }),
+        { name: 'kind', label: 'Tür', type: 'select', required: true, defaultValue: 'text', options: optionsOf(QUESTION_KINDS) },
+        {
+          name: 'choices', label: 'Seçenekler', type: 'array', labels: { singular: 'Seçenek', plural: 'Seçenekler' }, maxRows: 30,
+          admin: { condition: (_, row) => row?.kind === 'choice' },
+          validate: (value: unknown, { siblingData }: { siblingData: { kind?: string } }) => siblingData.kind !== 'choice' || (Array.isArray(value) && value.length > 1) || 'En az iki seçenek ekle.',
+          fields: [translated({ name: 'label', label: 'Seçenek', maxLength: 100 })],
+        } as Field,
+        { name: 'required', label: 'Zorunlu', type: 'checkbox', defaultValue: false },
+        { name: 'visible', label: 'Formda görünsün', type: 'checkbox', defaultValue: true },
+      ],
+    },
+  ],
+});

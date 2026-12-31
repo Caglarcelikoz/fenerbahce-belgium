@@ -62,7 +62,7 @@ const forgetAccess: CollectionBeforeDeleteHook = ({ id, req }) => endMemberAcces
 
 const forgetPrivate: CollectionBeforeDeleteHook = async ({ id, req }) => {
   await req.payload.delete({ collection: 'identity-records', where: { member: { equals: id } }, req });
-  await removeFiles(req.payload, Number(id), undefined, req);
+  await removeFiles(req.payload, { member: Number(id) }, undefined, req);
 };
 
 const access = inArea('members');

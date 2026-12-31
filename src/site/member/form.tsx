@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Language } from '@/shared/languages/languages';
 import type { Answer } from './actions';
+import { FIELD } from './field';
 
 type Props = {
   action: (state: Answer, form: FormData) => Promise<Answer>;
@@ -19,8 +20,6 @@ type Props = {
   /** The secret of the link this page was opened with. */
   link?: string;
 };
-
-const FIELD = 'min-h-12.5 w-full rounded-lg border-2 border-navy bg-white px-3.5 text-lg font-normal';
 
 export function Form({ action, language, button, wait, errors, done, email, code, link }: Props) {
   const [state, submit] = useActionState(action, {});

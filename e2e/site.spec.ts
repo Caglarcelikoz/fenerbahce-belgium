@@ -174,7 +174,7 @@ test('no English is left on a board screen, and every CMS screen fits on a phone
   await signIn(page);
   const english = /(?<!\p{L})(the|and|or|of|your|you|this|is|are|not|save|edit|create|delete|search|error|field|fields|loading|collections?|globals?|settings|password|email|account|language|locale|add|remove|show|hide|blocked|last|modified|created|select|value|at|untitled|dashboard|api|required|invalid)(?!\p{L})/iu;
   const member = database('SELECT min(id) FROM members');
-  for (const path of ['/', '/hesabim', '/sistem/kullanicilar', '/sistem/roller', '/sistem/kayitlar', '/cms', '/cms/account', '/cms/bestaat-niet', '/cms/collections/members', '/cms/collections/members/create', `/cms/collections/members/${member}`, '/cms/globals/home?locale=en', '/cms/globals/site-settings', '/cms/globals/menus', '/cms/globals/site-texts']) {
+  for (const path of ['/', '/hesabim', '/sistem/kullanicilar', '/sistem/roller', '/sistem/kayitlar', '/cms', '/cms/account', '/cms/bestaat-niet', '/cms/collections/members', '/cms/collections/members/create', `/cms/collections/members/${member}`, '/cms/globals/home?locale=en', '/cms/globals/site-settings', '/cms/globals/menus', '/cms/globals/site-texts', '/cms/globals/application-form?locale=tr', '/cms/globals/application-texts', '/basvurular']) {
     await page.goto(portal + path, { waitUntil: 'networkidle' });
     const words = (await page.locator('body').innerText()).replace(/\S+@\S+/g, '').split('\n').filter((line) => english.test(line));
     expect(words, path).toEqual([]);

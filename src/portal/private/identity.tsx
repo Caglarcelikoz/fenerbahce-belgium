@@ -4,23 +4,25 @@ import { mayI, payloadClient } from '@/portal/session';
 import { fileOf } from '@/shared/files/private-files';
 import { NUMBER_KINDS, type NumberKind } from '@/shared/identity/numbers';
 import { identityIsOpen } from '@/shared/identity/seal';
+import { belongsTo, type Owner } from '@/shared/owner';
 import { dateText } from '@/shared/members/labels';
 import { checkedStep, saveCopyStep, saveNumberStep, showNumberStep } from './actions';
 import { FileForm } from './file-form';
+import { OwnerFields, pageOf } from './owner';
 
 const KINDS = Object.entries(NUMBER_KINDS) as [NumberKind, string][];
 
 /** Whoever may view sees that something exists. Only an administrator opens it, and the log says so. */
-export async function Identity({ member }: { member: number }) {
+export async function Identity({ owner }: { owner: Owner }) {
   const [payload, mayOpen] = [await payloadClient(), await mayI('identity', 'edit')];
   const [{ docs: records }, copy, { copyDays }] = await Promise.all([
-    payload.find({ collection: 'identity-records', where: { member: { equals: member } }, pagination: false, depth: 0, select: { kind: true } }),
-    fileOf(payload, member, 'identity'),
+    payload.find({ collection: 'identity-records', where: belongsTo(owner), pagination: false, depth: 0, select: { kind: true } }),
+    fileOf(payload, owner, 'identity'),
     payload.findGlobal({ slug: 'identity-rules', depth: 0 }),
   ]);
   const saved = (kind: NumberKind) => records.some((record) => record.kind === kind);
   const lastDay = copy && dateText(new Date(Date.parse(copy.createdAt) + copyDays * 86_400_000).toISOString());
-  const id = <input type="hidden" name="id" value={member} />;
+  const id = <OwnerFields owner={owner} />;
   const row = 'grid gap-3 border-t border-line py-3.5 first:border-0 first:pt-0';
 
   return (
@@ -42,11 +44,11 @@ export async function Identity({ member }: { member: number }) {
           <p className="text-sm text-muted">{copy ? `Kontrol edilince silinir. Kontrol edilmezse ${lastDay} tarihinde kendiliğinden silinir.` : 'Yalnızca kontrol içindir, sonra saklanmaz.'}</p>
           {mayOpen && copy && (
             <div className="flex flex-wrap items-start gap-2">
-              <a className="button bg-white text-navy inset-ring-[1.5px] inset-ring-edge" href={`/uyeler/${member}/kimlik`} target="_blank" rel="noreferrer">Fotokopiyi aç</a>
+              <a className="button bg-white text-navy inset-ring-[1.5px] inset-ring-edge" href={`${pageOf(owner)}/kimlik`} target="_blank" rel="noreferrer">Fotokopiyi aç</a>
               <Form action={checkedStep} button="Kontrol ettim, sil">{id}</Form>
             </div>
           )}
-          {mayOpen && !copy && identityIsOpen() && <FileForm action={saveCopyStep} id={member} label="Fotoğraf veya PDF ekle" pdf />}
+          {mayOpen && !copy && identityIsOpen() && <FileForm action={saveCopyStep} owner={owner} label="Fotoğraf veya PDF ekle" pdf />}
         </div>
       </div>
       {mayOpen && identityIsOpen() && (

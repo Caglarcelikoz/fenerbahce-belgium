@@ -1,6 +1,6 @@
 import type { Language } from '@/shared/languages/languages';
 
-type Text = Record<Language, string> & { where: string };
+export type Text = Record<Language, string> & { where: string };
 
 const PAY = 'Ödeme sayfası';
 const SIGN_IN = 'Üye girişi';
