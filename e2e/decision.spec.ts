@@ -207,4 +207,19 @@ test('a refusal is confirmed, and the reason stays inside', async ({ page }) => 
   const text = await (await page.request.get(`${portal}/api/applications/${id}`, { headers: { origin: portal } })).text();
   expect(text).not.toMatch(/"(missingLink|key|source)":/);
   for (const method of ['PATCH', 'DELETE']) expect((await page.request.fetch(`${portal}/api/applications/${id}`, { method, headers: { origin: portal }, data: { state: 'approved' } })).status()).toBe(403);
+
+  // Two years after the decision nothing of this person is left, and not a day earlier.
+  const other = database("SELECT count(*) FROM applications WHERE state <> 'rejected'");
+  const kept = `SELECT (SELECT count(*) FROM applications WHERE id = ${id}), (SELECT count(*) FROM private_files WHERE application_id = ${id}), (SELECT count(*) FROM identity_records WHERE application_id = ${id}), (SELECT count(*) > 0 FROM application_references WHERE application_id = ${id}), (SELECT count(*) > 0 FROM sent_messages WHERE email = 'karar-uc@example.com')`;
+  const hourly = async () => expect((await page.request.get(`${portal}/api/hourly`, { headers: { authorization: 'Bearer only-for-tests' } })).status()).toBe(204);
+  database(`UPDATE applications SET decided_at = now() - interval '2 years' + interval '1 day' WHERE id = ${id}`);
+  await hourly();
+  expect(database(kept)).toBe('1|1|1|t|t');
+  const references = database(`SELECT string_agg(id::text, ',') FROM application_references WHERE application_id = ${id}`);
+  database(`UPDATE applications SET decided_at = now() - interval '2 years' - interval '1 day' WHERE id = ${id}`);
+  await hourly();
+  expect(database(kept)).toBe('0|0|0|f|f');
+  expect(database(`SELECT (SELECT count(*) FROM application_references WHERE id IN (${references})) + (SELECT count(*) FROM tasks WHERE link = '/basvurular/${id}')`)).toBe('0');
+  expect(database(`SELECT count(*) FROM log_entries WHERE action = 'deleted' AND collection = 'applications' AND record = '${id}'`)).toBe('1');
+  expect(database("SELECT count(*) FROM applications WHERE state <> 'rejected'")).toBe(other);
 });

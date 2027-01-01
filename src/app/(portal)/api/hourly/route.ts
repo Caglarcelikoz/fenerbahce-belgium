@@ -1,5 +1,6 @@
 import { payloadClient } from '@/portal/session';
 import { forgetSources } from '@/shared/applications/receive';
+import { removeRejected } from '@/shared/applications/retention';
 import { same } from '@/shared/gate';
 import { removeExpired } from '@/shared/files/private-files';
 import { sendWaiting } from '@/shared/messages/send';
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   if (!secret || !same(request.headers.get('authorization') ?? '', `Bearer ${secret}`)) return new Response('Not Found', { status: 404 });
   const payload = await payloadClient();
   // One that fails does not stop the other, and is seen in the log of the host.
-  const results = await Promise.allSettled([sendWaiting(payload), removeExpired(payload), forgetSources(payload)]);
+  const results = await Promise.allSettled([sendWaiting(payload), removeExpired(payload), forgetSources(payload), removeRejected(payload)]);
   const failed = results.find((result) => result.status === 'rejected');
   if (failed) throw failed.reason;
   return new Response(null, { status: 204 });

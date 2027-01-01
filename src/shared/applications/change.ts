@@ -16,7 +16,7 @@ export async function changeApplication<Result>(payload: Payload, id: number, by
   });
 }
 
-const pageOf = (application: number) => `/basvurular/${application}`;
+export const pageOf = (application: number) => `/basvurular/${application}`;
 
 export const addTask = (payload: Payload, req: PayloadRequest, application: number, title: string) =>
   payload.create({ collection: 'tasks', data: { title, link: pageOf(application), dueOn: storedDay(new Date(Date.parse(today()) + ANSWER_WITHIN_DAYS * 86_400_000).toISOString().slice(0, 10)), done: false }, req });

@@ -34,7 +34,7 @@ export async function Decided({ application }: { application: Application }) {
       <div className="flex flex-wrap items-center justify-between gap-2"><h2>Karar</h2><Badge tone={approved ? 'good' : 'stop'}>{approved ? 'Onaylandı' : 'Reddedildi'}</Badge></div>
       <p>{[...new Set(approved ? (application.approvals ?? []).map(({ by }) => nameOf(by)) : [nameOf(application.decidedBy)])].join(', ')} · {application.decidedAt && dateText(application.decidedAt)}</p>
       {approved && idOf(application.member) > 0 && <p><Link className="font-semibold" href={`/uyeler/${idOf(application.member)}`}>Üye sayfasını aç</Link><span className="block text-sm text-muted">Fotoğraf ve kimlik numaraları artık orada. Ödeme bilgileri üyeye gönderildi.</span></p>}
-      {!approved && <p className="wrap-anywhere whitespace-pre-line"><b>Neden:</b> {application.rejectionReason}<span className="block text-sm text-muted">Bu nedeni yalnızca yönetim görür. Adaya nedeni yazılmadı.</span></p>}
+      {!approved && <p className="wrap-anywhere whitespace-pre-line"><b>Neden:</b> {application.rejectionReason}<span className="block text-sm text-muted">Bu nedeni yalnızca yönetim görür. Adaya nedeni yazılmadı. Bu başvuru, karardan 2 yıl sonra kendiliğinden silinir.</span></p>}
     </section>
   );
 }
@@ -141,7 +141,7 @@ export async function Decision({ application, me }: { application: Application; 
               <div className="pt-2">
                 <Form action={rejectStep} button="Eminim, başvuruyu reddet">
                   {id}
-                  <p className="text-sm text-muted">Aday, kabul edilmediğini öğrenir ama nedenini öğrenmez. Bu geri alınamaz; kişi yeniden başvurabilir. Kimlik fotokopisi silinir.</p>
+                  <p className="text-sm text-muted">Aday, kabul edilmediğini öğrenir ama nedenini öğrenmez. Bu geri alınamaz; kişi yeniden başvurabilir. Kimlik fotokopisi hemen, geri kalan bilgiler 2 yıl sonra silinir.</p>
                   <label>Neden (yalnızca yönetim görür)<textarea name="reason" className="min-h-24 w-full rounded-[10px] border border-edge bg-white px-3.5 py-2 text-base/normal font-normal" maxLength={1000} required /></label>
                 </Form>
               </div>
