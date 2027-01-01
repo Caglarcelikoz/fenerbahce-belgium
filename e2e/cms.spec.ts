@@ -39,7 +39,7 @@ test('the same menu leads through the portal and the CMS', async ({ page }) => {
 test('languages change with a button, and unsaved text is not lost without a question', async ({ page }) => {
   await signIn(page, seedEditor);
   await bar(page).getByRole('link', { name: 'İçerik' }).click();
-  await menu(page, 'İçerik').getByRole('link', { name: 'Haberler' }).click();
+  await menu(page, 'İçerik').getByRole('link', { name: 'Haberler', exact: true }).click();
   const row = page.locator('tr', { hasText: 'Üye kartları lokalde dağıtılıyor' });
   await expect(row.locator('.cms-badges > span')).toHaveText([/^TR.*yayında$/, /^NL.*eksik$/, /^FR.*eksik$/, /^EN.*eksik$/]);
   await row.getByRole('link', { name: 'Üye kartları lokalde dağıtılıyor' }).click();
@@ -90,7 +90,7 @@ test('a content editor sees only content, also on a phone', async ({ page }) => 
   const open = page.getByRole('button', { name: /Menü/ });
   await expect(menu(page, 'İçerik')).toBeHidden();
   await open.click();
-  await expect(places(page, 'İçerik')).toHaveText(['İçerik özeti', 'Ana sayfa', 'Haberler', 'Sayfalar', '20 yılın hikâyesi', 'Sponsorlar', 'Üye avantajları', 'Fotoğraflar', 'Belgeler']);
+  await expect(places(page, 'İçerik')).toHaveText(['İçerik özeti', 'Ana sayfa', 'Haberler', 'Kulüp haberleri', 'Sayfalar', '20 yılın hikâyesi', 'Sponsorlar', 'Üye avantajları', 'Fotoğraflar', 'Belgeler']);
   await places(page, 'İçerik').filter({ hasText: 'Fotoğraflar' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Fotoğraflar' })).toBeVisible();
   await expect(menu(page, 'İçerik')).toBeHidden(); // closed again on the next page

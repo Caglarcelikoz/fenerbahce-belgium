@@ -86,6 +86,7 @@ export interface Config {
     'private-files': PrivateFile;
     'identity-records': IdentityRecord;
     news: News;
+    'club-news': ClubNew;
     pages: Page;
     sponsors: Sponsor;
     benefits: Benefit;
@@ -118,6 +119,7 @@ export interface Config {
     'private-files': PrivateFilesSelect<false> | PrivateFilesSelect<true>;
     'identity-records': IdentityRecordsSelect<false> | IdentityRecordsSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
+    'club-news': ClubNewsSelect<false> | ClubNewsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
     benefits: BenefitsSelect<false> | BenefitsSelect<true>;
@@ -142,6 +144,7 @@ export interface Config {
     'site-texts': SiteText;
     'content-texts': ContentText;
     'member-texts': MemberText;
+    'club-news-source': ClubNewsSource;
     'payment-details': PaymentDetail;
     'renewal-rules': RenewalRule;
     'application-form': ApplicationForm;
@@ -158,6 +161,7 @@ export interface Config {
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
     'content-texts': ContentTextsSelect<false> | ContentTextsSelect<true>;
     'member-texts': MemberTextsSelect<false> | MemberTextsSelect<true>;
+    'club-news-source': ClubNewsSourceSelect<false> | ClubNewsSourceSelect<true>;
     'payment-details': PaymentDetailsSelect<false> | PaymentDetailsSelect<true>;
     'renewal-rules': RenewalRulesSelect<false> | RenewalRulesSelect<true>;
     'application-form': ApplicationFormSelect<false> | ApplicationFormSelect<true>;
@@ -1241,6 +1245,30 @@ export interface Photo {
   focalY?: number | null;
 }
 /**
+ * fenerbahce.org’daki haberlerin başlıkları. Her gün otomatik alınır, sen de ekleyebilirsin. Haberin metnini veya fotoğrafını kopyalama. Otomatik gelen başlıklar 60 gün sonra silinir; öne çıkardıkların kalır.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-news".
+ */
+export interface ClubNew {
+  id: number;
+  title: string;
+  /**
+   * Haberin fenerbahce.org’daki adresi.
+   */
+  link: string;
+  publishedOn: string;
+  /**
+   * Listenin en üstünde kalır.
+   */
+  featured?: boolean | null;
+  visible?: boolean | null;
+  origin: 'hand' | 'source';
+  guid?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Hakkımızda, tüzük ve gizlilik gibi kalıcı sayfalar. Her dilin kendi taslağı ve yayını vardır. Önizleme, son kaydettiğin hâli gösterir.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1497,6 +1525,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'news';
         value: number | News;
+      } | null)
+    | ({
+        relationTo: 'club-news';
+        value: number | ClubNew;
       } | null)
     | ({
         relationTo: 'pages';
@@ -1922,6 +1954,21 @@ export interface NewsSelect<T extends boolean = true> {
   state?: T;
   publishOn?: T;
   category?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-news_select".
+ */
+export interface ClubNewsSelect<T extends boolean = true> {
+  title?: T;
+  link?: T;
+  publishedOn?: T;
+  featured?: T;
+  visible?: T;
+  origin?: T;
+  guid?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2512,6 +2559,8 @@ export interface ContentText {
   neAll?: string | null;
   neNewer?: string | null;
   neOlder?: string | null;
+  clTitle?: string | null;
+  clNote?: string | null;
   neVideo?: string | null;
   neVideoText?: string | null;
   pgDocuments?: string | null;
@@ -2593,6 +2642,23 @@ export interface MemberText {
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
   reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Başlıklar günde bir kez Google Haberler’den alınır. Google bu kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-news-source".
+ */
+export interface ClubNewsSource {
+  id: number;
+  /**
+   * Kapatınca yeni başlık alınmaz ve otomatik gelenler siteden kalkar. Elle eklediklerin kalır.
+   */
+  active?: boolean | null;
+  checkedAt?: string | null;
+  succeededAt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3072,6 +3138,8 @@ export interface ContentTextsSelect<T extends boolean = true> {
   neAll?: T;
   neNewer?: T;
   neOlder?: T;
+  clTitle?: T;
+  clNote?: T;
   neVideo?: T;
   neVideoText?: T;
   pgDocuments?: T;
@@ -3145,6 +3213,18 @@ export interface MemberTextsSelect<T extends boolean = true> {
   acExpired?: T;
   owSaved?: T;
   reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-news-source_select".
+ */
+export interface ClubNewsSourceSelect<T extends boolean = true> {
+  active?: T;
+  checkedAt?: T;
+  succeededAt?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

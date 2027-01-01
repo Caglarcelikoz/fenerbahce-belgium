@@ -17,6 +17,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ClubSourceState as ClubSourceState_52c5675e9e9746e1081c0907e20bf336 } from '../../../../portal/cms/club-source'
 import { Uses as Uses_5b4855be0f084eec57dcd48ad1ffa6aa } from '../../../../portal/cms/uses'
 import { SmallerPhoto as SmallerPhoto_401cc8c254f4c99fa13a2cbe9b554d89 } from '../../../../portal/cms/smaller-photo'
 import { FileSize as FileSize_eeb28bee53f5b36246f06d530e550c23 } from '../../../../portal/cms/file-size'
@@ -52,6 +53,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/portal/cms/club-source#ClubSourceState": ClubSourceState_52c5675e9e9746e1081c0907e20bf336,
   "/portal/cms/uses#Uses": Uses_5b4855be0f084eec57dcd48ad1ffa6aa,
   "/portal/cms/smaller-photo#SmallerPhoto": SmallerPhoto_401cc8c254f4c99fa13a2cbe9b554d89,
   "/portal/cms/file-size#FileSize": FileSize_eeb28bee53f5b36246f06d530e550c23,

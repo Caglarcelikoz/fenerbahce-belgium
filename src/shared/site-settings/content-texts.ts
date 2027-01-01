@@ -13,6 +13,8 @@ export const CONTENT_TEXTS = {
   neAll: { tr: 'Tüm haberler', nl: 'Alle berichten', fr: 'Toutes les actualités', en: 'All news' },
   neNewer: { tr: 'Daha yeni', nl: 'Nieuwere berichten', fr: 'Plus récentes', en: 'Newer' },
   neOlder: { tr: 'Daha eski', nl: 'Oudere berichten', fr: 'Plus anciennes', en: 'Older' },
+  clTitle: { tr: 'Kulüpten', nl: 'Van de club', fr: 'Du club', en: 'From the club' },
+  clNote: { tr: 'fenerbahce.org', nl: 'fenerbahce.org, in het Turks', fr: 'fenerbahce.org, en turc', en: 'fenerbahce.org, in Turkish' },
   neVideo: { tr: 'Videoyu oynat', nl: 'Video afspelen', fr: 'Lire la vidéo', en: 'Play video' },
   neVideoText: { tr: 'Video YouTube’dan yüklenir. YouTube bu sırada çerez kullanabilir.', nl: 'De video komt van YouTube. YouTube kan dan cookies gebruiken.', fr: 'La vidéo vient de YouTube, qui peut alors utiliser des cookies.', en: 'The video comes from YouTube, which may then use cookies.' },
   pgDocuments: { tr: 'Belgeler', nl: 'Documenten', fr: 'Documents', en: 'Documents' },

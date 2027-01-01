@@ -4,6 +4,7 @@ import { mayI, payloadClient, requireBoardUser } from '@/portal/session';
 import { MAIN, pick, type Translated } from '@/shared/languages/languages';
 import { textStates } from '@/shared/languages/states';
 import { dateText } from '@/shared/members/labels';
+import { clubNewsSilent, SILENT } from './club-source';
 import { LanguageBadges } from './language-badges';
 
 const LOOK_BACK = 100;
@@ -20,10 +21,12 @@ export async function Overview() {
   const [news, pages] = sees ? await Promise.all([payload.find({ collection: 'news', sort: '-publishOn', select: { title: true, state: true, publishOn: true }, ...all }), payload.find({ collection: 'pages', sort: '-updatedAt', select: { title: true, state: true }, ...all })]) : [{ docs: [] }, { docs: [] }];
   const unfinished = [...pages.docs.map((doc) => ({ ...doc, kind: 'pages' })), ...news.docs.map((doc) => ({ ...doc, kind: 'news' }))].map((doc) => doc as unknown as Unfinished).filter((doc) => textStates(doc).some(([, state]) => state !== 'published'));
   const now = new Date().toISOString();
+  const silent = await clubNewsSilent();
   return (
     <div className="overview">
       <h1>İçerik özeti</h1>
       <p>Sitede görünen her şey buradan yönetilir.</p>
+      {silent && <p className="cms-note cms-warning">{SILENT} <Link href={maySet ? '/cms/globals/club-news-source' : '/cms/collections/club-news'} prefetch={false}>Bak</Link></p>}
       {mayWrite && (
         <p className="overview-buttons">
           <Link href={`/cms/collections/news/create?locale=${MAIN}`} prefetch={false}>Yeni haber</Link>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { mayI, payloadClient, requireBoardUser } from '@/portal/session';
+import { clubNewsSilent, SILENT } from '@/portal/cms/club-source';
 import { Top } from '@/portal/top';
 import { dateText } from '@/shared/members/labels';
 import { ROLES } from '@/shared/roles/roles';
@@ -14,6 +15,7 @@ export default async function StartPage() {
         payload.count({ collection: 'sent-messages', where: { status: { equals: 'by-hand' } }, user, overrideAccess: false }).then(({ totalDocs }) => totalDocs),
       ])
     : [[], 0];
+  const silent = (await mayI('content', 'view')) && (await clubNewsSilent());
   return (
     <>
       <Top current="/" />
@@ -22,6 +24,8 @@ export default async function StartPage() {
         <div className="card">
           <p>Rolün: <b>{ROLES[user.role]}</b>. Yönetim paneli yapım aşamasında. Menüde açabildiğin bölümleri görürsün.</p>
         </div>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
+        {silent && <p className="card text-sm">{SILENT} <a href="/cms/collections/club-news">Kulüp haberlerine bak</a></p>}
         {(tasks.length > 0 || byHand > 0) && (
           <section className="card">
             <h2>Yapılacaklar</h2>

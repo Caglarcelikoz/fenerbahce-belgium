@@ -24,6 +24,7 @@ export default defineConfig({
       DATABASE_URL: 'postgres://fenerbahce:local@127.0.0.1:5434/fenerbahce_test',
       PAYLOAD_SECRET: 'only-for-tests',
       CRON_SECRET: 'only-for-tests',
+      CLUB_NEWS_FEED: 'http://localhost:3199/', // only there while club-news.spec.ts runs
       LOCAL_MAIL_FILE: 'test.jsonl',
     },
   },
