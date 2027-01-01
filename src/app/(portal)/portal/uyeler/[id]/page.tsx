@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { References } from '@/portal/applications/references';
 import { Badge } from '@/portal/badge';
 import { Facts } from '@/portal/facts';
 import { Form } from '@/portal/form';
@@ -25,9 +26,10 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
   const [payload, mayEdit, access] = [await payloadClient(), await mayI('members', 'edit'), { user: me, overrideAccess: false, depth: 0 } as const];
-  const [member, { docs: periods }] = await Promise.all([
+  const [member, { docs: periods }, { docs: [application] }] = await Promise.all([
     payload.findByID({ collection: 'members', id: Number(id), disableErrors: true, ...access }),
     payload.find({ collection: 'membership-periods', where: { member: { equals: Number(id) } }, sort: '-startsOn', pagination: false, ...access }),
+    payload.find({ collection: 'applications', where: { member: { equals: Number(id) } }, sort: '-createdAt', limit: 1, ...access }),
   ]);
   if (!member) notFound();
   const state = memberStatus(member);
@@ -89,9 +91,10 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
             </section>
           </div>
         </div>
+        {application && <References application={application} me={me} closed />}
         {(await mayI('payments', 'view')) && <MemberPayments member={member} me={me} />}
         {(await mayI('identity', 'view')) && <Identity owner={{ member: member.id }} />}
-        <p className="card text-sm text-muted">Etkinlikler, biletler, referanslar ve aile bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
+        <p className="card text-sm text-muted">Etkinlikler, biletler ve aile bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
         {mayEdit && (
           <section className="card">
             {member.deactivatedOn ? (

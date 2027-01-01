@@ -9,5 +9,5 @@ export const newCode = () => randomInt(1_000_000).toString().padStart(6, '0');
 export const tidy = (typed: string) => typed.replace(/[\s-]/g, '');
 
 /** What we store in place of a secret. Useless without the key of the server. */
-export const fingerprint = (kind: 'browser' | 'code' | 'remembered' | 'member-code' | 'member-link' | 'member-session' | 'address' | 'source', value: string) =>
+export const fingerprint = (kind: 'browser' | 'code' | 'remembered' | 'member-code' | 'member-link' | 'member-session' | 'address' | 'source' | 'reference', value: string) =>
   createHmac('sha256', env.payloadSecret).update(`${kind}:${value}`).digest('hex');

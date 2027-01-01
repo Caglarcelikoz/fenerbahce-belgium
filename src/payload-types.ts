@@ -72,6 +72,7 @@ export interface Config {
     fees: Fee;
     payments: Payment;
     applications: Application;
+    'application-references': ApplicationReference;
     tasks: Task;
     'board-users': BoardUser;
     'log-entries': LogEntry;
@@ -94,6 +95,7 @@ export interface Config {
     fees: FeesSelect<false> | FeesSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
+    'application-references': ApplicationReferencesSelect<false> | ApplicationReferencesSelect<true>;
     tasks: TasksSelect<false> | TasksSelect<true>;
     'board-users': BoardUsersSelect<false> | BoardUsersSelect<true>;
     'log-entries': LogEntriesSelect<false> | LogEntriesSelect<true>;
@@ -805,12 +807,6 @@ export interface Application {
   language: 'tr' | 'nl' | 'fr' | 'en';
   occupation: string;
   congressNumber?: string | null;
-  references: {
-    name: string;
-    email?: string | null;
-    phone?: string | null;
-    id?: string | null;
-  }[];
   answers?:
     | {
         question: string;
@@ -819,8 +815,41 @@ export interface Application {
       }[]
     | null;
   bylawsVersion: string;
+  member?: (number | null) | Member;
   key: string;
   source?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "application-references".
+ */
+export interface ApplicationReference {
+  id: number;
+  application: number | Application;
+  position: number;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  member?: (number | null) | Member;
+  state: 'open' | 'asked' | 'confirmed' | 'denied' | 'asked-other';
+  linkedBy?: (number | null) | BoardUser;
+  confirmedBy?: (number | null) | BoardUser;
+  takenOverBy?: (number | null) | BoardUser;
+  answeredAt?: string | null;
+  before?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  link?: string | null;
+  linkExpiresAt?: string | null;
+  replacedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -867,6 +896,12 @@ export interface LogEntry {
     | 'identity-saved'
     | 'identity-opened'
     | 'identity-checked'
+    | 'reference-linked'
+    | 'reference-asked-again'
+    | 'reference-confirmed'
+    | 'reference-other'
+    | 'reference-taken'
+    | 'reference-returned'
     | 'identity-deleted';
   by?: (number | null) | BoardUser;
   about?: (number | null) | BoardUser;
@@ -1029,6 +1064,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'applications';
         value: number | Application;
+      } | null)
+    | ({
+        relationTo: 'application-references';
+        value: number | ApplicationReference;
       } | null)
     | ({
         relationTo: 'tasks';
@@ -1210,14 +1249,6 @@ export interface ApplicationsSelect<T extends boolean = true> {
   language?: T;
   occupation?: T;
   congressNumber?: T;
-  references?:
-    | T
-    | {
-        name?: T;
-        email?: T;
-        phone?: T;
-        id?: T;
-      };
   answers?:
     | T
     | {
@@ -1226,8 +1257,32 @@ export interface ApplicationsSelect<T extends boolean = true> {
         id?: T;
       };
   bylawsVersion?: T;
+  member?: T;
   key?: T;
   source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "application-references_select".
+ */
+export interface ApplicationReferencesSelect<T extends boolean = true> {
+  application?: T;
+  position?: T;
+  name?: T;
+  email?: T;
+  phone?: T;
+  member?: T;
+  state?: T;
+  linkedBy?: T;
+  confirmedBy?: T;
+  takenOverBy?: T;
+  answeredAt?: T;
+  before?: T;
+  link?: T;
+  linkExpiresAt?: T;
+  replacedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1882,7 +1937,7 @@ export interface ApplicationForm {
   createdAt?: string | null;
 }
 /**
- * Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası yazılır. Dili sağ üstten seç.
+ * Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası, {kisi} yerine yazılan kişinin adı gelir. Dili sağ üstten seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "application-texts".
@@ -1970,6 +2025,15 @@ export interface ApplicationText {
   joTooLarge?: string | null;
   joTooMany?: string | null;
   joFailed?: string | null;
+  rfTitle?: string | null;
+  rfText?: string | null;
+  rfYes?: string | null;
+  rfNo?: string | null;
+  rfThanks?: string | null;
+  rfExpired?: string | null;
+  rfOtherTitle?: string | null;
+  rfOtherText?: string | null;
+  rfSend?: string | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
@@ -2342,6 +2406,15 @@ export interface ApplicationTextsSelect<T extends boolean = true> {
   joTooLarge?: T;
   joTooMany?: T;
   joFailed?: T;
+  rfTitle?: T;
+  rfText?: T;
+  rfYes?: T;
+  rfNo?: T;
+  rfThanks?: T;
+  rfExpired?: T;
+  rfOtherTitle?: T;
+  rfOtherText?: T;
+  rfSend?: T;
   reviewed?: T;
   updatedAt?: T;
   createdAt?: T;

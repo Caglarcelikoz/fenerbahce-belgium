@@ -3,14 +3,14 @@ import type { Where } from 'payload';
 import { addressOf } from '@/portal/address';
 import { Choice, Search } from '@/portal/filters';
 import { Form } from '@/portal/form';
-import { sentByHandStep, tryAgainStep, trySendStep } from '@/portal/messages/actions';
+import { ByHand } from '@/portal/messages/by-hand';
+import { tryAgainStep, trySendStep } from '@/portal/messages/actions';
 import { Select } from '@/portal/select';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { MESSAGE_STATES, type MessageState } from '@/shared/collections/messages';
 import { isLanguage, LANGUAGES_IN_TURKISH, MAIN } from '@/shared/languages/languages';
 import { definition, isMessage, MEMBER_MESSAGES } from '@/shared/messages/messages';
-import { whatsappLink } from '@/shared/messages/whatsapp';
 
 export const metadata = { title: 'Mesajlar' };
 
@@ -71,15 +71,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   <span className="text-sm text-muted">{row.email ?? row.phone ?? 'E-posta ve telefon yok'} · {isLanguage(row.language) ? LANGUAGES_IN_TURKISH[row.language] : row.language}</span>
                   {row.error && row.status !== 'sent' && <span className="text-sm">{row.error}</span>}
                   {mayEdit && row.status === 'failed' && <div className="justify-self-start"><Form action={tryAgainStep} button="Tekrar gönder" quiet><input type="hidden" name="id" value={row.id} /></Form></div>}
-                  {texts.has(row.id) && (
-                    <div className="mt-1 grid gap-3 rounded-lg bg-back p-3.5">
-                      <p className="text-sm whitespace-pre-wrap">{texts.get(row.id)}</p>
-                      <div className="flex flex-wrap gap-2.5">
-                        <a className="button" href={whatsappLink(row.phone, texts.get(row.id)!)} target="_blank" rel="noreferrer">WhatsApp’ta aç</a>
-                        <Form action={sentByHandStep} button="Gönderdim" quiet><input type="hidden" name="id" value={row.id} /></Form>
-                      </div>
-                    </div>
-                  )}
+                  {texts.has(row.id) && <ByHand id={row.id} phone={row.phone} text={texts.get(row.id)!} />}
                 </div>
               </li>
             ))}

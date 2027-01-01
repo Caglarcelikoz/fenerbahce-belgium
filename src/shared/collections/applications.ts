@@ -32,15 +32,41 @@ export const Applications: CollectionConfig = {
     { name: 'language', label: 'Dil', type: 'select', required: true, options: LANGUAGE_CODES.map((value) => ({ value, label: LANGUAGES_IN_TURKISH[value] })) },
     { name: 'occupation', label: 'Meslek', type: 'text', required: true },
     { name: 'congressNumber', label: 'Kongre üyesi numarası', type: 'text' },
-    {
-      name: 'references', label: 'Referanslar', type: 'array', required: true, minRows: 2, maxRows: 2,
-      fields: [{ name: 'name', label: 'Ad', type: 'text', required: true }, { name: 'email', label: 'E-posta', type: 'text' }, { name: 'phone', label: 'Telefon', type: 'text' }],
-    },
     // The question as it was asked, so a later change in the form does not change what someone answered.
     { name: 'answers', label: 'Ek sorular', type: 'array', fields: [{ name: 'question', label: 'Soru', type: 'text', required: true }, { name: 'answer', label: 'Cevap', type: 'textarea', required: true }] },
     { name: 'bylawsVersion', label: 'Kabul edilen tüzük', type: 'text', required: true },
+    { name: 'member', label: 'Üye', type: 'relationship', relationTo: 'members', index: true }, // who this person became, filled in at the approval (FB-14)
     { name: 'key', type: 'text', required: true, unique: true, access: { read: nobody } }, // made by the browser once per form, so sending twice gives one application
     { name: 'source', type: 'text', index: true, access: { read: nobody } }, // a fingerprint, kept for a day to limit spam
+  ],
+};
+
+export const REFERENCE_STATES = { open: 'Bağlı değil', asked: 'Yanıt bekleniyor', confirmed: 'Tanıyor', denied: 'Tanımıyor', 'asked-other': 'Yeni referans istendi' } as const;
+
+/** Someone the applicant named. Changed only by `shared/references/references`. Two of them count; whoever was replaced stays, with `replacedAt`. */
+export const ApplicationReferences: CollectionConfig = {
+  slug: 'application-references',
+  labels: { singular: 'Referans', plural: 'Referanslar' },
+  admin: { hidden: true, useAsTitle: 'name' },
+  custom: { area: 'members' },
+  access: { ...byOurCode, read: may('members', 'view') },
+  fields: [
+    { name: 'application', label: 'Başvuru', type: 'relationship', relationTo: 'applications', required: true, index: true },
+    { name: 'position', label: 'Sıra', type: 'number', required: true },
+    // As the applicant typed it. Never changed, also when a Board User takes the place (R7).
+    { name: 'name', label: 'Ad', type: 'text', required: true },
+    { name: 'email', label: 'E-posta', type: 'text' },
+    { name: 'phone', label: 'Telefon', type: 'text' },
+    { name: 'member', label: 'Üye', type: 'relationship', relationTo: 'members', index: true },
+    { name: 'state', label: 'Durum', type: 'select', required: true, defaultValue: 'open', options: optionsOf(REFERENCE_STATES) },
+    { name: 'linkedBy', label: 'Eşleştiren', type: 'relationship', relationTo: 'board-users' }, // empty when it was certain
+    { name: 'confirmedBy', label: 'Elle doğrulayan', type: 'relationship', relationTo: 'board-users' },
+    { name: 'takenOverBy', label: 'Yerine geçen', type: 'relationship', relationTo: 'board-users' },
+    { name: 'answeredAt', label: 'Yanıt tarihi', type: 'date' },
+    { name: 'before', type: 'json', access: { read: nobody } }, // what a Board User took the place of, to undo it
+    { name: 'link', type: 'text', unique: true, access: { read: nobody } }, // a fingerprint
+    { name: 'linkExpiresAt', label: 'Bağlantının son günü', type: 'date' },
+    { name: 'replacedAt', label: 'Değiştirildiği gün', type: 'date' },
   ],
 };
 
@@ -75,7 +101,7 @@ export const QUESTION_KINDS = { text: 'Kısa metin', long: 'Uzun metin', 'yes-no
 export const ApplicationTexts = siteGlobal('settings', {
   slug: 'application-texts',
   label: 'Başvuru formu metinleri',
-  admin: { group: 'Site ayarları', description: 'Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası yazılır. Dili sağ üstten seç.' },
+  admin: { group: 'Site ayarları', description: 'Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası, {kisi} yerine yazılan kişinin adı gelir. Dili sağ üstten seç.' },
   fields: [...FORM_TEXT_KEYS.map((key) => wordsField(key, FORM_TEXTS[key])), reviewed],
 });
 

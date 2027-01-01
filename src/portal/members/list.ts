@@ -1,5 +1,6 @@
 import type { Member } from '@/payload-types';
 import { ACCOUNT_LABELS, type AccountStatus, dateText, FEE_TYPES, memberNumberText, STATUS_LABELS } from '@/shared/members/labels';
+import { plain } from '@/shared/members/names';
 import { countryName, PROVINCES } from '@/shared/members/places';
 import { type MemberStatus, memberStatus } from '@/shared/members/status';
 import { readFeeReference } from '@/shared/payments/reference';
@@ -27,9 +28,6 @@ export function readFilter(query: Record<string, string | string[] | undefined>)
   };
   return Object.fromEntries(Object.keys(FILTERS).map((name) => [name, read(name as keyof typeof FILTERS)])) as Filter;
 }
-
-/** So that "isil" finds "Işıl" and "ISIL". */
-const plain = (text: string) => text.toLocaleLowerCase('tr').replaceAll('ı', 'i').normalize('NFD').replace(/\p{M}/gu, '');
 
 function matches(row: Row, words: string[]) {
   const digits = row.phone?.replace(/\D/g, '');

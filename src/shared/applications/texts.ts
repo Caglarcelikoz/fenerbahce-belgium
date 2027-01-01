@@ -2,7 +2,7 @@ import type { Language } from '@/shared/languages/languages';
 
 /**
  * The words of the application form. The board changes them on a page of their own in the CMS: Postgres reads at most 100 translated fields of one page.
- * Dutch, French and English are drafts until someone marks them as checked there. {ad} is the first name, {no} the number of the reference.
+ * Dutch, French and English are drafts until someone marks them as checked there. {ad} is the first name, {no} the number of the reference, {kisi} the name of someone else.
  */
 export const FORM_TEXTS = {
   joTitle: { tr: 'Üye ol', nl: 'Word lid', fr: 'Devenir membre', en: 'Become a member' },
@@ -86,6 +86,15 @@ export const FORM_TEXTS = {
   joTooLarge: { tr: 'Bu dosya çok büyük. En çok 3 MB.', nl: 'Dit bestand is te groot. Maximaal 3 MB.', fr: 'Ce fichier est trop grand. Maximum 3 Mo.', en: 'This file is too large. At most 3 MB.' },
   joTooMany: { tr: 'Şu an çok fazla başvuru var. Yarın tekrar dene veya bize yaz.', nl: 'Er zijn nu te veel aanvragen. Probeer het morgen opnieuw of schrijf ons.', fr: 'Il y a trop de demandes pour le moment. Réessayez demain ou écrivez-nous.', en: 'There are too many applications right now. Try again tomorrow or write to us.' },
   joFailed: { tr: 'Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene. Yazdıkların duruyor.', nl: 'Versturen is niet gelukt. Kijk je internetverbinding na en probeer opnieuw. Wat je invulde, staat er nog.', fr: 'L’envoi a échoué. Vérifiez votre connexion et réessayez. Ce que vous avez rempli est toujours là.', en: 'Sending failed. Check your connection and try again. What you filled in is still there.' },
+  rfTitle: { tr: 'Bu kişiyi tanıyor musun?', nl: 'Ken je deze persoon?', fr: 'Connaissez-vous cette personne ?', en: 'Do you know this person?' },
+  rfText: { tr: '{kisi} üye olmak istiyor ve seni referans gösterdi. Yanıtını yalnızca yönetim görür.', nl: '{kisi} wil lid worden en gaf jou op als referentie. Alleen het bestuur ziet je antwoord.', fr: '{kisi} souhaite devenir membre et vous a cité comme référence. Seul le comité voit votre réponse.', en: '{kisi} wants to become a member and named you as a reference. Only the board sees your answer.' },
+  rfYes: { tr: 'Evet, tanıyorum', nl: 'Ja, ik ken deze persoon', fr: 'Oui, je la connais', en: 'Yes, I do' },
+  rfNo: { tr: 'Hayır, tanımıyorum', nl: 'Nee, ik ken deze persoon niet', fr: 'Non, je ne la connais pas', en: 'No, I do not' },
+  rfThanks: { tr: 'Teşekkürler! Yanıtını aldık.', nl: 'Bedankt! We hebben je antwoord.', fr: 'Merci ! Nous avons bien reçu votre réponse.', en: 'Thank you! We have your answer.' },
+  rfExpired: { tr: 'Bu bağlantı artık çalışmıyor. Zaten yanıtladıysan bir şey yapman gerekmez.', nl: 'Deze link werkt niet meer. Heb je al geantwoord, dan hoef je niets te doen.', fr: 'Ce lien ne fonctionne plus. Si vous avez déjà répondu, vous n’avez rien à faire.', en: 'This link no longer works. If you have already answered, there is nothing to do.' },
+  rfOtherTitle: { tr: 'Yeni bir referans yaz', nl: 'Geef een andere referentie op', fr: 'Indiquez une autre référence', en: 'Name another reference' },
+  rfOtherText: { tr: 'Merhaba {ad}, {kisi} yerine seni tanıyan başka bir üye yaz. Başvurunun geri kalanı bizde duruyor.', nl: 'Dag {ad}, geef in plaats van {kisi} een ander lid op dat je kent. De rest van je aanvraag hebben we nog.', fr: 'Bonjour {ad}, indiquez à la place de {kisi} un autre membre qui vous connaît. Nous avons toujours le reste de votre demande.', en: 'Hello {ad}, name another member who knows you instead of {kisi}. We still have the rest of your application.' },
+  rfSend: { tr: 'Gönder', nl: 'Versturen', fr: 'Envoyer', en: 'Send' },
 } satisfies Record<string, Record<Language, string>>;
 
 export type FormTextKey = keyof typeof FORM_TEXTS;

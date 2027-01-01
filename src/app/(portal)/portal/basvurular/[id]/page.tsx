@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { References } from '@/portal/applications/references';
 import { Facts } from '@/portal/facts';
 import { Identity } from '@/portal/private/identity';
 import { Photo } from '@/portal/private/photo';
@@ -53,11 +54,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
             ]} />
           </section>
           <div className="grid gap-4.5">
-            <section className="card">
-              <h2>Referanslar</h2>
-              <Facts facts={found.references.map((reference) => [reference.name, reference.email ? mailLink(reference.email) : reference.phone && phoneLink(reference.phone)])} />
-              <p className="text-sm text-muted">Adayın yazdığı gibi. Üyelerle eşleştirme sonraki adımda eklenecek.</p>
-            </section>
+            <References application={found} me={me} />
             {!!found.answers?.length && (
               <section className="card">
                 <h2>Ek sorular</h2>

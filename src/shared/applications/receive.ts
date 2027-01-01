@@ -7,6 +7,7 @@ import { storedDay, today } from '@/shared/members/periods';
 import type { Province } from '@/shared/members/places';
 import { together } from '@/shared/members/register';
 import { queueMessage } from '@/shared/messages/send';
+import { addReferences } from '@/shared/references/references';
 import { fingerprint } from '@/shared/secrets';
 import type { Problems, readApplication } from './read';
 
@@ -38,7 +39,7 @@ async function tooMany(payload: Payload, source: string, email: string) {
 }
 
 /** Takes in an application that `readApplication` found complete. All of it is saved, or nothing. Sent twice, the second one does nothing. */
-export async function receive(payload: Payload, { data, numbers, answers, key, language, bylawsVersion, ...rest }: Application): Promise<{ done: true } | { problems: Problems } | { tooMany: true }> {
+export async function receive(payload: Payload, { data: { references, ...data }, numbers, answers, key, language, bylawsVersion, ...rest }: Application): Promise<{ done: true } | { problems: Problems } | { tooMany: true }> {
   if (await alreadyHere(payload, key)) return { done: true };
   const source = fingerprint('source', rest.source);
   if (await tooMany(payload, source, data.email)) return { tooMany: true };
@@ -50,10 +51,11 @@ export async function receive(payload: Payload, { data, numbers, answers, key, l
   const req = await createLocalReq({}, payload);
   try {
     await together(req, async () => {
-      const { id } = await payload.create({
-        collection: 'applications', req,
+      const application = await payload.create({
+        collection: 'applications', depth: 0, req,
         data: { ...data, birthDate: storedDay(data.birthDate), province: data.province as Province | null, country: data.country as 'BE', language, answers, bylawsVersion, key, source },
       });
+      const { id } = application;
       const owner = { application: id };
       await giveFile(payload, portrait, owner, req);
       await giveFile(payload, copy, owner, req);
@@ -61,6 +63,7 @@ export async function receive(payload: Payload, { data, numbers, answers, key, l
       const dueOn = storedDay(new Date(Date.parse(today()) + ANSWER_WITHIN_DAYS * 86_400_000).toISOString().slice(0, 10));
       await payload.create({ collection: 'tasks', data: { title: 'Yeni üyelik başvurusunu incele', link: `/basvurular/${id}`, dueOn, done: false }, req });
       await queueMessage(payload, { message: 'applicationReceived', cause: String(id), to: { name: `${data.firstName} ${data.lastName}`, email: data.email, phone: data.phone, language }, values: { ad: data.firstName }, req });
+      await addReferences(payload, req, application, references);
     });
   } catch (error) {
     if (!(await alreadyHere(payload, key))) throw error; // else the same form arrived twice at the same moment

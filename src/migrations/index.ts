@@ -14,6 +14,7 @@ import * as migration_20261231_220345_applications from './20261231_220345_appli
 import * as migration_20261231_232725_gender from './20261231_232725_gender';
 import * as migration_20261231_233126_form_countries from './20261231_233126_form_countries';
 import * as migration_20270101_112349_address from './20270101_112349_address';
+import * as migration_20270101_120146_references from './20270101_120146_references';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20270101_112349_address.up,
     down: migration_20270101_112349_address.down,
-    name: '20270101_112349_address'
+    name: '20270101_112349_address',
+  },
+  {
+    up: migration_20270101_120146_references.up,
+    down: migration_20270101_120146_references.down,
+    name: '20270101_120146_references'
   },
 ];

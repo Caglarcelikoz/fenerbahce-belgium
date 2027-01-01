@@ -26,6 +26,18 @@ export const isBirthDate = (day: string, today: string) => {
 
 type Reference = { name: string; email: string | null; phone: string | null };
 
+type Contact = { email: string | null; phone: string | null };
+
+/** One reference. Compares only what this person typed, so it tells nothing about who is a member (R4). */
+export function readReference(typed: { name: string; contact: string }, applicant: Contact & { country: string }): { reference: Reference; problems: { name?: Problem; contact?: Problem } } {
+  const [name, contact] = [typed.name.slice(0, 160), typed.contact.toLowerCase()];
+  const email = contact.includes('@') && looksLikeEmail(contact) ? contact : null;
+  const phone = contact.includes('@') ? null : internationalPhone(contact, applicant.country);
+  const self = (!!email && email === applicant.email) || (!!phone && phone === applicant.phone);
+  const problem = !contact ? 'required' : !email && !phone ? 'contact' : self ? 'self' : undefined;
+  return { reference: { name, email, phone }, problems: { ...(!name && { name: 'required' as const }), ...(problem && { contact: problem }) } };
+}
+
 /** `typed` gives what was filled in, without spaces around it. The files are checked apart, because only the server can look inside. */
 export function readApplication(typed: (name: string) => string, questions: Question[], today: string) {
   const problems: Problems = {};
@@ -53,14 +65,10 @@ export function readApplication(typed: (name: string) => string, questions: Ques
   if (typed('phone') && !phone) wrong('phone', 'phone');
 
   const references = [0, 1].map((i): Reference => {
-    const [name, contact] = [typed(`referenceName${i}`).slice(0, 160), typed(`referenceContact${i}`).toLowerCase()];
-    if (!name) wrong(`referenceName${i}`, 'required');
-    if (!contact) wrong(`referenceContact${i}`, 'required');
-    const found = contact.includes('@') ? { email: looksLikeEmail(contact) ? contact : null, phone: null } : { email: null, phone: internationalPhone(contact, country) };
-    if (contact && !found.email && !found.phone) wrong(`referenceContact${i}`, 'contact');
-    // Compares only what this person typed, so it tells nothing about who is a member (R4).
-    if ((found.email && found.email === email) || (found.phone && found.phone === phone)) wrong(`referenceContact${i}`, 'self');
-    return { name, ...found };
+    const { reference, problems: found } = readReference({ name: typed(`referenceName${i}`), contact: typed(`referenceContact${i}`) }, { email, phone, country });
+    if (found.name) wrong(`referenceName${i}`, found.name);
+    if (found.contact) wrong(`referenceContact${i}`, found.contact);
+    return reference;
   });
   const [first, second] = references.map((reference) => reference.email ?? reference.phone);
   if (first && first === second) wrong('referenceContact1', 'same');

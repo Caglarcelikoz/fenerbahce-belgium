@@ -22,7 +22,7 @@ export async function siteLanguage(): Promise<Language> {
   return typeof code === 'string' && isLanguage(code) ? code : notFound();
 }
 
-/** A change in the CMS clears this at once; without that signal it is a minute old at most. */
+/** A change in the CMS clears this at once; without that signal it is a minute old at most. It outlives a release, so `name` has to change when the shape does. */
 const keep = <Arguments extends unknown[], Result>(name: string, read: (...given: Arguments) => Promise<Result>) =>
   cache(unstable_cache(read, [name], { tags: [SITE_TAG], revalidate: 60 }));
 
@@ -39,7 +39,7 @@ function menu(rows: Row[] | null | undefined, language: Language) {
 export const address = (link: string, language: Language) => (isOwnPage(link) ? `/${language}${link === '/' ? '' : link}` : link);
 
 /** Header, footer, texts and colours for one language. */
-export const shell = keep('shell', async (language: Language) => {
+export const shell = keep(`shell:${TEXT_KEYS}`, async (language: Language) => {
   const payload = await getPayload({ config });
   const all = { locale: 'all', depth: 0 } as const;
   const [settings, menus, texts] = await Promise.all([
@@ -72,7 +72,7 @@ type Labelled = { id?: string | null; label?: unknown };
 export type AskedQuestion = Question & { label: string; names: Record<string, string>; /** For the board, which reads Turkish. */ turkish: Record<string, string> };
 
 /** The application form in one language. Whether identity data may be saved is asked by the page itself, because that is no setting of the CMS. */
-export const applicationForm = keep('application-form', async (language: Language) => {
+export const applicationForm = keep(`application-form:${FORM_TEXT_KEYS}`, async (language: Language) => {
   const payload = await getPayload({ config });
   const [texts, form, { docs: years }] = await Promise.all([payload.findGlobal({ slug: 'application-texts', locale: language, depth: 0 }), payload.findGlobal({ slug: 'application-form', locale: 'all', depth: 0 }), payload.find({ collection: 'fees', pagination: false, depth: 0 })]);
   const fee = (type: keyof ApplicantFees) => feeOn(years, type, today());

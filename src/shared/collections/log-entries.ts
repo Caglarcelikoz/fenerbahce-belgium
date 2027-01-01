@@ -33,6 +33,12 @@ export const LOG_ACTIONS = {
   'identity-saved': 'Kimlik bilgisini kaydetti',
   'identity-opened': 'Kimlik bilgisini açtı',
   'identity-checked': 'Kimliğini kontrol etti, fotokopi silindi',
+  'reference-linked': 'Referansı bir üyeye bağladı',
+  'reference-asked-again': 'Referansa yeniden sordu',
+  'reference-confirmed': 'Referansı elle doğruladı',
+  'reference-other': 'Adaydan başka referans istedi',
+  'reference-taken': 'Kendisi referans oldu',
+  'reference-returned': 'Referanslığı geri aldı',
   'identity-deleted': 'Kimlik fotokopisi süresi dolunca silindi',
 } as const;
 export type LogAction = keyof typeof LOG_ACTIONS;
