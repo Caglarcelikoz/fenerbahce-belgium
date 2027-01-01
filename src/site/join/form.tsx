@@ -8,7 +8,7 @@ import type { Language } from '@/shared/languages/languages';
 import { HOME_COUNTRY, type Province, provinceOf } from '@/shared/members/places';
 import { money } from '@/shared/payments/money';
 import type { AskedQuestion } from '@/site/content';
-import { Failure, Problem } from '@/site/problem';
+import { Failure, Problem } from '@/shared/problem';
 import { sendApplication } from './actions';
 import { dropDraft, keepDraft, readDraft, type Values } from './draft';
 import { Field, Input, Select } from './fields';

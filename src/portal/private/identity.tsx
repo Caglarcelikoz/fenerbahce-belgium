@@ -1,4 +1,5 @@
 import { Badge } from '@/portal/badge';
+import { Input } from '@/portal/field';
 import { Form } from '@/portal/form';
 import { Select } from '@/portal/select';
 import { mayI, payloadClient } from '@/portal/session';
@@ -60,7 +61,7 @@ export async function Identity({ owner, closed }: { owner: Owner; /** Nothing ca
               {id}
               <div className="fields">
                 <Select name="kind" label="Tür" options={kinds} defaultValue={kinds[0][0]} />
-                <label>Numara<input name="number" autoComplete="off" maxLength={20} required /></label>
+                <Input label="Numara" name="number" autoComplete="off" maxLength={20} required />
               </div>
             </Form>
           </div>

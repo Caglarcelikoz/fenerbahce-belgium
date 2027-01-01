@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Language } from '@/shared/languages/languages';
 import type { Answer } from './actions';
-import { Failure } from '@/site/problem';
+import { Failure } from '@/shared/problem';
 import { FIELD } from './field';
 
 type Props = {

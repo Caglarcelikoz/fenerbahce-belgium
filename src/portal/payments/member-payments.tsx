@@ -1,5 +1,6 @@
 import type { TypedUser } from 'payload';
 import type { Member } from '@/payload-types';
+import { Area } from '@/portal/field';
 import { Form } from '@/portal/form';
 import { mayI, payloadClient } from '@/portal/session';
 import { Copy } from '@/shared/copy';
@@ -83,7 +84,7 @@ export async function MemberPayments({ member, me }: { member: Member; me: Typed
                     <div className="pt-2"><Form action={reverseStep} button="Ödemeyi geri al">
                       <input type="hidden" name="id" value={payment.id} />
                       <p className="text-sm text-muted">Yanlış girilen bir ödeme için. Kayıt, nedeniyle birlikte görünür kalır. Üyelik dönemi ve durum yeniden hesaplanır; üye numarası değişmez.</p>
-                      <label>Neden<textarea name="reason" className="min-h-24 w-full rounded-[10px] border border-edge bg-white px-3.5 py-2 text-base/normal font-normal" maxLength={1000} required /></label>
+                      <Area label="Neden" name="reason" maxLength={1000} required />
                     </Form></div>
                   </details>
                 )}

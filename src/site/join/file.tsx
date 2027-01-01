@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { PHOTOS, smaller } from '@/shared/files/smaller';
 import type { Problem as Mistake } from '@/shared/applications/read';
 import type { FormTexts } from '@/shared/applications/texts';
-import { Problem } from '@/site/problem';
+import { Problem } from '@/shared/problem';
 
 /** The host refuses more than 4.5 MB for everything together, and a photo stays far below that once it is smaller. */
 const LARGEST_PDF = 3 * 1024 * 1024;

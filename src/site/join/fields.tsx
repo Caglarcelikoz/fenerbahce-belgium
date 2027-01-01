@@ -1,6 +1,6 @@
 import { Dropdown, type Look, type Option } from '@/shared/dropdown';
 import { FIELD } from '@/site/member/field';
-import { Problem } from '@/site/problem';
+import { Problem } from '@/shared/problem';
 
 type Shared = { name: string; label: string; hint?: string; /** Behind the label, for what may stay empty. */ optional?: string; problem?: string; wide?: boolean };
 

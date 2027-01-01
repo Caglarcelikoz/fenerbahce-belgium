@@ -14,7 +14,9 @@ import type { Person, WorkbookPayment } from './workbook';
 // The old member list: everyone waits here until the board confirms that person. Each step does everything or nothing.
 
 /** What the rules refuse, in words for the board. */
-export class WaitingRefused extends Error {}
+export class WaitingRefused extends Error {
+  constructor(message: string, /** The field it is about. */ readonly field?: string) { super(message); }
+}
 
 const sealedFor = (memberNumber: number) => `waiting:${memberNumber}`;
 const changeBy = (payload: Payload, by: TypedUser) => createLocalReq({ user: by, context: { logAs: false } }, payload);
@@ -76,15 +78,15 @@ export async function confirmPerson(payload: Payload, id: number, { memberNumber
     const { docs: [holder] } = await payload.find({ collection: 'members', where: same, limit: 1, depth: 0, req });
     const { docs: [other] } = await payload.find({ collection: 'waiting-members', where: { and: [same, { id: { not_equals: id } }] }, limit: 1, depth: 0, req });
     const owner = holder ?? other;
-    if (owner) throw new WaitingRefused(`${memberNumberText(memberNumber)} numarası başkasında: ${[owner.firstName, owner.lastName].filter(Boolean).join(' ')}.`);
+    if (owner) throw new WaitingRefused(`${memberNumberText(memberNumber)} numarası başkasında: ${[owner.firstName, owner.lastName].filter(Boolean).join(' ')}.`, 'memberNumber');
 
     const pays = data.feeType === 'child' ? null : payment;
     const { docs: years } = await payload.find({ collection: 'fees', pagination: false, depth: 0, req });
     const period = pays && oldPeriod(pays.paidOn);
     const expected = pays && feeOn(years, data.feeType, pays.paidOn ?? period!.endsOn);
-    if (pays?.paidOn && pays.paidOn > today()) throw new WaitingRefused('Ödeme tarihi bugünden sonra olamaz.');
+    if (pays?.paidOn && pays.paidOn > today()) throw new WaitingRefused('Ödeme tarihi bugünden sonra olamaz.', 'paidOn');
     if (pays && expected === null) throw new WaitingRefused('Bu tarih ve aidat türü için tutar girilmemiş. Önce aidat tutarlarını tamamla.');
-    if (pays && pays.amount < expected! && !pays.enough) throw new WaitingRefused(`Bu aidat türünde beklenen tutar ${euro(expected!)}. Daha azını kabul ediyorsan “Aidattan az olsa da tam ödeme say” kutusunu işaretle.`);
+    if (pays && pays.amount < expected! && !pays.enough) throw new WaitingRefused(`Bu aidat türünde beklenen tutar ${euro(expected!)}. Daha azını kabul ediyorsan “Aidattan az olsa da tam ödeme say” kutusunu işaretle.`, 'amount');
 
     // Who did not pay had a membership before the workbook started, so it is over and the number stays.
     const validUntil = period ? storedDay(period.endsOn) : data.feeType === 'child' ? null : storedDay(`${WORKBOOK_YEAR - 1}-12-31`);

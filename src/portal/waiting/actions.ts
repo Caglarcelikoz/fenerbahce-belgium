@@ -13,6 +13,7 @@ import { readAmount } from '@/shared/payments/rules';
 import { addPeople, compare, type Confirmed, confirmPerson, openNumbers, returnPerson, skipPerson, WaitingRefused } from '@/shared/waiting/waiting';
 import { type Person, readPeople } from '@/shared/waiting/workbook';
 import { NotAWorkbook } from '@/shared/waiting/xlsx';
+import type { Problems } from '@/portal/field';
 import { portalOnly } from '@/portal/portal-only';
 import { payloadClient, requireLevel } from '@/portal/session';
 import type { FormState } from '@/portal/sign-in/actions';
@@ -56,22 +57,26 @@ export async function importStep(_: ImportState, form: FormData): Promise<Import
 
 const isDay = (day: string) => /^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) && new Date(day).toISOString().startsWith(day) && day > '1900';
 
-/** What the board sends, or what is wrong with it. */
-function readForm(form: FormData): Confirmed | string {
+/** What the board sends, and what is wrong with it per field. */
+function readForm(form: FormData): { filled: Confirmed; problems: Problems } {
+  const problems: Problems = {};
   const typed = (name: string, longest = 100) => text(form, name).slice(0, longest);
+  const need = (name: string, right: unknown, problem: string) => { if (!right) problems[name] = typed(name) ? problem : 'Bu alanı doldur.'; };
+
   const memberNumber = Number(typed('memberNumber'));
-  if (!Number.isInteger(memberNumber) || memberNumber < 1 || memberNumber > 99_999) return 'Üye numarasını 142 gibi yaz.';
+  need('memberNumber', Number.isInteger(memberNumber) && memberNumber > 0 && memberNumber <= 99_999, 'Üye numarasını 142 gibi yaz.');
   const [firstName, lastName] = [typed('firstName'), typed('lastName')];
-  if (!firstName || !lastName) return 'Ad ve soyad zorunlu.';
+  need('firstName', firstName, '');
+  need('lastName', lastName, '');
   const feeType = typed('feeType') as keyof typeof FEE_TYPES;
-  if (!Object.hasOwn(FEE_TYPES, feeType)) return 'Aidat türünü seç.';
+  need('feeType', Object.hasOwn(FEE_TYPES, feeType), 'Aidat türünü seç.');
   const birthDate = typed('birthDate');
-  if (birthDate && (!isDay(birthDate) || Date.parse(birthDate) > Date.now())) return 'Doğum tarihi doğru değil.';
+  if (birthDate && (!isDay(birthDate) || Date.parse(birthDate) > Date.now())) problems.birthDate = 'Doğum tarihi doğru değil.';
   const email = typed('email', 254).toLowerCase();
-  if (email && !looksLikeEmail(email)) return 'E-posta adresi doğru değil.';
+  if (email && !looksLikeEmail(email)) problems.email = 'E-posta adresini ad@ornek.com gibi yaz.';
   const country = COUNTRIES.find(({ value }) => value === typed('country'))?.value;
   const phone = typed('phone', 40) && internationalPhone(typed('phone', 40), country ?? HOME_COUNTRY);
-  if (phone === null) return 'Telefon numarası doğru değil.';
+  if (phone === null) problems.phone = 'Telefon numarası doğru değil.';
   const [gender, province] = [typed('gender') as keyof typeof GENDERS, typed('province')];
   const congressMember = typed('congressMember') === 'yes';
 
@@ -82,22 +87,22 @@ function readForm(form: FormData): Confirmed | string {
     address: typed('address', 200) || null, postalCode: typed('postalCode', 12) || null, city: typed('city') || null,
     congressNumber: (congressMember && typed('congressNumber', 40)) || null,
   };
-  if (feeType === 'child' || typed('paid') === 'no') return { memberNumber, member, payment: null };
-  if (typed('paid') !== 'yes') return 'Ödeyip ödemediğini seç.';
+  if (feeType !== 'child' && !['yes', 'no'].includes(typed('paid'))) problems.paid = 'Ödeyip ödemediğini seç.';
+  if (feeType === 'child' || typed('paid') !== 'yes') return { filled: { memberNumber, member, payment: null }, problems };
   const [amount, paidOn, method, dayUnknown] = [readAmount(typed('amount')), typed('paidOn'), typed('method') as keyof typeof SAVED_METHODS, typed('dayUnknown') === 'yes'];
-  if (!amount) return 'Tutarı 80 veya 80,50 gibi yaz.';
-  if (!dayUnknown && !isDay(paidOn)) return 'Ödeme tarihini yaz veya tarihin bilinmediğini işaretle.';
-  if (!Object.hasOwn(SAVED_METHODS, method)) return 'Ödeme yöntemini seç.';
-  return { memberNumber, member, payment: { amount, paidOn: dayUnknown ? null : paidOn, method, enough: typed('enough') === 'yes' } };
+  need('amount', amount, 'Tutarı 80 veya 80,50 gibi yaz.');
+  if (!dayUnknown && !isDay(paidOn)) problems.paidOn = 'Ödeme tarihini yaz veya tarihin bilinmediğini işaretle.';
+  need('method', Object.hasOwn(SAVED_METHODS, method), 'Ödeme yöntemini seç.');
+  return { filled: { memberNumber, member, payment: { amount: amount ?? 0, paidOn: dayUnknown ? null : paidOn, method, enough: typed('enough') === 'yes' } }, problems };
 }
 
 /** Only there after the board opened the numbers. An empty field takes that number away. */
-function readNumbers(form: FormData): Person['numbers'] | string {
+function readNumbers(form: FormData, problems: Problems) {
   const numbers: Person['numbers'] = [];
   for (const kind of Object.keys(NUMBER_KINDS).filter(isNumberKind)) {
     const typed = text(form, kind);
     const number = typed && readNumber(kind, typed);
-    if (number === null) return `${NUMBER_KINDS[kind]} doğru değil. Başka bir belgenin numarasıysa onu doğru alana yaz.`;
+    if (number === null) problems[kind] = 'Bu numara doğru değil. Başka bir belgeninse onu doğru alana yaz.';
     if (number) numbers.push({ kind, number });
   }
   return numbers;
@@ -127,19 +132,23 @@ async function answer(work: () => Promise<void>, done: string): Promise<FormStat
   return { done };
 }
 
-export async function confirmStep(_: FormState, form: FormData): Promise<FormState> {
+export type ConfirmState = FormState & { problems?: Problems };
+
+export async function confirmStep(_: ConfirmState, form: FormData): Promise<ConfirmState> {
   const { me, payload, id } = await start(form);
-  const filled = readForm(form);
-  if (typeof filled === 'string') return { error: filled };
+  const { filled, problems } = readForm(form);
   if (text(form, 'numbersOpen') === 'yes') {
     await requireLevel('identity', 'edit');
-    const numbers = readNumbers(form);
-    if (typeof numbers === 'string') return { error: numbers };
-    filled.numbers = numbers;
+    filled.numbers = readNumbers(form, problems);
   }
-  let memberId = 0;
-  const { error } = await answer(async () => { memberId = await confirmPerson(payload, id, filled, me); }, '');
-  if (error) return { error };
+  if (Object.keys(problems).length) return { problems };
+  let memberId: number;
+  try {
+    memberId = await confirmPerson(payload, id, filled, me);
+  } catch (error) {
+    if (!(error instanceof WaitingRefused)) throw error;
+    return error.field ? { problems: { [error.field]: error.message } } : { error: error.message };
+  }
   // On to the next one: after this number first, then from the start.
   const next = (after: number) => payload.find({ collection: 'waiting-members', where: { and: [{ state: { equals: 'waiting' } }, { memberNumber: { greater_than: after } }] }, sort: 'memberNumber', limit: 1, depth: 0, select: {} });
   const person = (await next(filled.memberNumber)).docs[0] ?? (await next(0)).docs[0];

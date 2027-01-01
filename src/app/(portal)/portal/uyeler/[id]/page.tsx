@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { References } from '@/portal/applications/references';
 import { Badge } from '@/portal/badge';
 import { Facts } from '@/portal/facts';
+import { Area } from '@/portal/field';
 import { Form } from '@/portal/form';
 import { deactivateStep, reactivateStep, renewCardStep } from '@/portal/members/actions';
 import { AccountBadge, StatusBadge } from '@/portal/members/badges';
@@ -117,7 +118,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                 <div className="pt-2"><Form action={deactivateStep} button="Üyelikten çıkar">
                   <input type="hidden" name="id" value={member.id} />
                   <p className="text-sm text-muted">Bu, yönetimin bilinçli kararıdır. Hatırlatma almaz ve hesabına giremez. Numarası onda kalır. İstersen geri alabilirsin.</p>
-                  <label>Neden<textarea name="reason" className="min-h-24 w-full rounded-[10px] border border-edge bg-white px-3.5 py-2 text-base/normal font-normal" maxLength={1000} required /></label>
+                  <Area label="Neden" name="reason" maxLength={1000} required />
                 </Form></div>
               </details>
             )}

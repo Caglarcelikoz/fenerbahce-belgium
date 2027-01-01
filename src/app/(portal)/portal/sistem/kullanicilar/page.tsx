@@ -1,4 +1,5 @@
 import { Badge } from '@/portal/badge';
+import { Input } from '@/portal/field';
 import { Form } from '@/portal/form';
 import { Select } from '@/portal/select';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
@@ -32,8 +33,8 @@ export default async function UsersPage() {
             <h2>Yeni kullanıcı davet et</h2>
             <Form action={inviteStep} button="Davet gönder">
               <div className="fields">
-                <label>Ad soyad<input name="name" maxLength={100} autoComplete="off" required /></label>
-                <label>E-posta<input name="email" type="email" autoComplete="off" required /></label>
+                <Input label="Ad soyad" name="name" maxLength={100} autoComplete="off" required />
+                <Input label="E-posta" name="email" type="email" autoComplete="off" required />
                 <Select name="role" label="Rol" options={roles} placeholder="Seç" required />
               </div>
             </Form>
@@ -55,7 +56,7 @@ export default async function UsersPage() {
                     <Form action={changeUserStep} button="Kaydet">
                       <input type="hidden" name="id" value={user.id} />
                       <div className="fields">
-                        <label>Ad soyad<input key={user.name} name="name" maxLength={100} autoComplete="off" required defaultValue={user.name} /></label>
+                        <Input key={user.name} label="Ad soyad" name="name" maxLength={100} autoComplete="off" required defaultValue={user.name} />
                         <Select key={`role-${user.role}`} name="role" label="Rol" options={roles} defaultValue={user.role} />
                         <Select key={`member-${user.member}`} name="member" label="Üye kaydı" options={memberChoices} defaultValue={String(user.member ?? '')} />
                       </div>
@@ -63,7 +64,7 @@ export default async function UsersPage() {
                     <div className="fields border-t border-line pt-4.5">
                       <Form action={changeEmailStep} button="E-postayı değiştir" quiet>
                         <input type="hidden" name="id" value={user.id} />
-                        <label>Yeni e-posta<input name="email" type="email" autoComplete="off" required /></label>
+                        <Input label="Yeni e-posta" name="email" type="email" autoComplete="off" required />
                       </Form>
                       {!user.blockedAt && (
                         <Form action={resetPasswordStep} button={user.passwordSetAt ? 'Parolayı sıfırla' : 'Daveti yeniden gönder'} quiet>

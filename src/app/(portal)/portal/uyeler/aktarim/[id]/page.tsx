@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Badge } from '@/portal/badge';
+import { Area } from '@/portal/field';
 import { Form } from '@/portal/form';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
@@ -69,7 +70,7 @@ export default async function WaitingPersonPage({ params, searchParams }: { para
                   <div className="pt-2"><Form action={skipStep} button="Üye yapma">
                     <input type="hidden" name="id" value={person.id} />
                     <p className="text-sm text-muted">Kişi üye olmaz, numarası başkasına verilmez. İstersen geri alabilirsin.</p>
-                    <label>Neden<textarea name="reason" className="min-h-24 w-full rounded-[10px] border border-edge bg-white px-3.5 py-2 text-base/normal font-normal" maxLength={1000} required /></label>
+                    <Area label="Neden" name="reason" maxLength={1000} required />
                   </Form></div>
                 </details>
               </section>

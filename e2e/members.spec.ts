@@ -88,7 +88,7 @@ test('removing a member asks for a reason, is logged, stops reminders and can be
   await page.locator('summary', { hasText: 'Üyelikten çıkar' }).click();
   await page.getByLabel('Neden').fill('  ');
   await page.getByRole('button', { name: 'Üyelikten çıkar' }).click();
-  await expect(page.getByText('Kısa bir neden yaz.')).toBeVisible();
+  await expect(page.getByText('Bu alanı doldur.')).toBeVisible();
   await page.getByLabel('Neden').fill('Taşındı, gizli sebep');
   await page.getByRole('button', { name: 'Üyelikten çıkar' }).click();
   await expect(page.getByText('tarihinde üyelikten çıkarıldı.')).toBeVisible();

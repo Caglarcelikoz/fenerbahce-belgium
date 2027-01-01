@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
+import { FoundProblems, Input, useProblems } from './field';
 import type { FormState } from './sign-in/actions';
 
 type Props = {
@@ -20,17 +21,15 @@ type Props = {
 
 export function Form({ action, button, quiet, once, readOnly, email, children, after }: Props) {
   const [state, submit] = useActionState(action, {});
+  const { found, check, changed } = useProblems();
   return (
-    <form action={submit}>
+    <form action={submit} onSubmit={(event) => { if (!check(event.currentTarget)) event.preventDefault(); }} onChange={changed} noValidate>
       {!(once && state.done) && (
         <>
-          {email && (
-            <label>
-              {email.label}
-              <input key={state.email} name="email" type="email" autoComplete="username" required defaultValue={state.email} autoFocus={email.autoFocus && !state.email} />
-            </label>
-          )}
-          <fieldset disabled={readOnly}>{children}</fieldset>
+          <FoundProblems value={found}>
+            {email && <Input key={state.email} label={email.label} name="email" type="email" autoComplete="username" required defaultValue={state.email} autoFocus={email.autoFocus && !state.email} />}
+            <fieldset disabled={readOnly}>{children}</fieldset>
+          </FoundProblems>
         </>
       )}
       <div role="status" aria-live="polite">

@@ -10,7 +10,7 @@ import type { Language } from '@/shared/languages/languages';
 import { Input, Select } from '@/site/join/fields';
 import { type Chosen, FileField } from '@/site/join/file';
 import { MISTAKES } from '@/site/join/mistakes';
-import { Failure } from '@/site/problem';
+import { Failure } from '@/shared/problem';
 import { completeApplication } from './actions';
 
 type Props = { link: string; language: Language; asked: Missing[]; firstName: string; country: string; texts: FormTexts; today: string; countries: Option[]; provinces: Record<Province, string> };

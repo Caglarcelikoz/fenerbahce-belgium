@@ -8,7 +8,7 @@ import type { Language } from '@/shared/languages/languages';
 import { HOME_COUNTRY, type Province, provinceOf } from '@/shared/members/places';
 import { Input, Select } from '@/site/join/fields';
 import { MISTAKES } from '@/site/join/mistakes';
-import { Failure } from '@/site/problem';
+import { Failure } from '@/shared/problem';
 import { saveOwn } from './actions';
 
 type Props = {

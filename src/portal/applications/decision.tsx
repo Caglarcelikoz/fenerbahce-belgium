@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { TypedUser } from 'payload';
 import type { Application } from '@/payload-types';
 import { Badge } from '@/portal/badge';
+import { Area } from '@/portal/field';
 import { Form } from '@/portal/form';
 import { StatusBadge } from '@/portal/members/badges';
 import { Select } from '@/portal/select';
@@ -142,7 +143,7 @@ export async function Decision({ application, me }: { application: Application; 
                 <Form action={rejectStep} button="Eminim, başvuruyu reddet">
                   {id}
                   <p className="text-sm text-muted">Aday, kabul edilmediğini öğrenir ama nedenini öğrenmez. Bu geri alınamaz; kişi yeniden başvurabilir. Kimlik fotokopisi hemen, geri kalan bilgiler 2 yıl sonra silinir.</p>
-                  <label>Neden (yalnızca yönetim görür)<textarea name="reason" className="min-h-24 w-full rounded-[10px] border border-edge bg-white px-3.5 py-2 text-base/normal font-normal" maxLength={1000} required /></label>
+                  <Area label="Neden (yalnızca yönetim görür)" name="reason" maxLength={1000} required />
                 </Form>
               </div>
             </details>

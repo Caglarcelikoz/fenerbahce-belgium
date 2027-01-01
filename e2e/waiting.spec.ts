@@ -72,7 +72,7 @@ test('confirming makes the member with the own number and payment, and goes on t
   await page.getByLabel('T.C. kimlik no').fill('');
   await page.getByLabel('Belçika kimlik no').fill('12345678901');
   await confirm(page);
-  await expect(page.getByText('Belçika kimlik no doğru değil.')).toBeVisible();
+  await expect(page.getByText('Bu numara doğru değil.', { exact: false })).toBeVisible();
   await expect(page.getByLabel('Belçika kimlik no')).toHaveValue('12345678901');
   await page.getByLabel('Belçika kimlik no').fill(EXAMPLE_NUMBERS.belgian);
   await confirm(page);
@@ -136,7 +136,11 @@ test('mistakes stay on the screen, and a number belongs to one person', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Yağmur');
   await page.getByLabel('Soyad').fill('   ');
   await confirm(page);
-  await expect(page.getByText('Ad ve soyad zorunlu.')).toBeVisible();
+  await expect(page.getByText('Bu alanı doldur.')).toBeVisible();
+  await expect(page.getByLabel('Soyad')).toBeFocused();
+  await expect(page.getByLabel('Soyad')).toHaveAccessibleDescription('Bu alanı doldur.');
+  await page.getByLabel('Soyad').fill('Y');
+  await expect(page.getByText('Bu alanı doldur.')).toHaveCount(0);
 });
 
 test('someone can be left out and come back; the number stays taken', async ({ page }) => {

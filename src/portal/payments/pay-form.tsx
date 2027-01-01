@@ -1,6 +1,7 @@
 'use client';
 
 import { type FormEvent, startTransition, useActionState, useState } from 'react';
+import { FoundProblems, Input, useProblem, useProblems } from '@/portal/field';
 import type { FormState } from '@/portal/sign-in/actions';
 import { dateText, type FeeType } from '@/shared/members/labels';
 import { euro, METHODS } from '@/shared/payments/labels';
@@ -46,9 +47,12 @@ export function PayForm({ id, feeType, years, validUntil, open, known, reversed,
   const same = !!amount && known.some((payment) => payment.amount === amount && payment.paidOn === paidOn);
   const outcome = amount && expected !== null ? settle([...open, { amount, expected, paidOn, confirmedOn: confirmationDay(paidOn, reversed, today) }], validUntil) : null;
 
+  const { found, check, changed } = useProblems();
+
   // Not as the `action` of the form: React would then empty the fields after a mistake.
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!check(event.currentTarget)) return;
     const form = new FormData(event.currentTarget);
     startTransition(() => submit(form));
   };
@@ -59,12 +63,12 @@ export function PayForm({ id, feeType, years, validUntil, open, known, reversed,
         {state.done && !shown && <p className="rounded-lg bg-green-pale px-3.25 py-2.75 text-sm text-green">{state.done}</p>}
       </div>
       {!shown ? <button type="button" className="sm:justify-self-start" onClick={() => setShown(true)}>Ödeme gir</button> : (
-        <form onSubmit={send} aria-label="Ödeme gir" className="rounded-xl bg-back p-4">
+        <FoundProblems value={found}><form onSubmit={send} onChange={changed} noValidate aria-label="Ödeme gir" className="rounded-xl bg-back p-4">
           <input type="hidden" name="id" value={id} />
           {open.length > 0 && <p className="text-sm">Aidat {euro(before.due)}. Şimdiye kadar {euro(sum(open.map((part) => part.amount)))} ödendi, <b>{euro(before.missing)} eksik</b>.</p>}
           <div className="fields">
-            <label>Tutar (€)<input name="amount" inputMode="decimal" autoComplete="off" required maxLength={9} value={amountText} onChange={(event) => setTyped({ ...typed, amount: event.target.value })} /></label>
-            <label>Ödeme tarihi<input name="paidOn" type="date" required max={today} value={paidOn} onChange={(event) => setTyped({ ...typed, paidOn: event.target.value })} /></label>
+            <Input label="Tutar (€)" name="amount" inputMode="decimal" autoComplete="off" required maxLength={9} value={amountText} onChange={(event) => setTyped({ ...typed, amount: event.target.value })} />
+            <Input label="Ödeme tarihi" name="paidOn" type="date" required max={today} value={paidOn} onChange={(event) => setTyped({ ...typed, paidOn: event.target.value })} />
           </div>
           <fieldset>
             <legend className="sr-only">Yöntem</legend>
@@ -82,16 +86,24 @@ export function PayForm({ id, feeType, years, validUntil, open, known, reversed,
             {outcome?.period && <p>Üyelik dönemi: <b>{dateText(outcome.period.startsOn)} – {dateText(outcome.period.endsOn)}</b></p>}
             {outcome?.period && sum(outcome.support) > 0 && <p>Aidat {euro(minus(sum([...open.map((part) => part.amount), amount!]), sum(outcome.support)))}, kalan <b>{euro(sum(outcome.support))} destek</b> olarak yazılır.</p>}
           </div>
-          {same && (
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg bg-[#FFF3BF] p-3 text-[#5C4700]">
-              <input type="checkbox" name="second" value="yes" required className="mt-0.5 size-5 min-h-0 shrink-0" checked={typed.second} onChange={(event) => setTyped({ ...typed, second: event.target.checked })} />
-              Aynı gün aynı tutarda bir ödeme zaten kayıtlı. Bu gerçekten ikinci bir ödeme.
-            </label>
-          )}
+          {same && <Second checked={typed.second} change={(second) => setTyped({ ...typed, second })} />}
           <div role="status" aria-live="polite">{state.error && <p className="rounded-lg bg-red-pale px-3.25 py-2.75 text-sm text-red">{state.error}</p>}</div>
           <button disabled={pending}>{pending ? 'Bekle…' : 'Ödemeyi onayla'}</button>
-        </form>
+        </form></FoundProblems>
       )}
+    </div>
+  );
+}
+
+function Second({ checked, change }: { checked: boolean; change: (checked: boolean) => void }) {
+  const { aria, remark } = useProblem('second');
+  return (
+    <div className="grid gap-1.25">
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-lg bg-[#FFF3BF] p-3 text-[#5C4700]">
+        <input type="checkbox" name="second" value="yes" required {...aria} className="mt-0.5 size-5 min-h-0 shrink-0" checked={checked} onChange={(event) => change(event.target.checked)} />
+        Aynı gün aynı tutarda bir ödeme zaten kayıtlı. Bu gerçekten ikinci bir ödeme.
+      </label>
+      {remark}
     </div>
   );
 }

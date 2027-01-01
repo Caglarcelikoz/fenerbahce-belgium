@@ -1,4 +1,7 @@
+'use client';
+
 import { useId } from 'react';
+import { useProblem } from '@/portal/field';
 import { Dropdown, type Look, type Option } from '@/shared/dropdown';
 
 const LOOK: Look = {
@@ -11,6 +14,7 @@ type Props = { name: string; label: string; options: readonly Option[]; defaultV
 
 export function Select({ label, quiet, ...props }: Props) {
   const id = useId();
+  const { aria, remark, clear } = useProblem(props.name);
   if (quiet) return <Dropdown {...props} look={LOOK} aria-label={label} />;
-  return <div className="grid min-w-0 gap-1.25"><label htmlFor={id}>{label}</label><Dropdown {...props} id={id} look={LOOK} /></div>;
+  return <div className="grid min-w-0 gap-1.25"><label htmlFor={id}>{label}</label><Dropdown {...props} {...aria} id={id} look={LOOK} change={clear} />{remark}</div>;
 }

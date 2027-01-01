@@ -39,6 +39,7 @@
   fieldset { @apply contents; }
   input { @apply min-h-12 w-full min-w-0 rounded-[10px] border border-edge bg-white px-3.5 text-base/normal font-normal; }
   input[type=search]::-webkit-search-cancel-button { @apply hidden; }
+  :is(input:not([type=checkbox]), textarea, [role=combobox])[aria-invalid=true] { @apply border-red bg-red-pale; }
   input:disabled, fieldset:disabled input { @apply cursor-not-allowed bg-[#E8EBF2] text-muted; }
   button, .button { @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] bg-navy px-4.5 text-base/normal font-[650] text-white no-underline; }
   button:disabled { @apply cursor-progress opacity-60; }
@@ -51,7 +52,7 @@
   @media (min-width: 801px) { .side + .page { @apply px-8 pt-7 pb-12; } }
   .page form > button { @apply sm:min-w-40 sm:justify-self-start; } /* full width only on a phone */
   .card { @apply grid w-full gap-4 rounded-[14px] border border-[#DDE1EA] bg-white px-6 py-6.5; }
-  .fields { @apply grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-3.5; }
+  .fields { @apply grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-start gap-3.5; }
   .links { @apply flex flex-wrap gap-x-4.5 gap-y-1 text-sm; }
   .links a { @apply inline-flex min-h-11 items-center; }
 }
