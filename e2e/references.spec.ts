@@ -127,6 +127,15 @@ test('the board picks, asks the applicant for someone else, and steps in itself'
   await expect(row(stale, 'Eski Kefil').getByText('Ben referans oluyorum')).toHaveCount(0);
   expect(states(id)).toBe(`1:confirmed:${people.admin} 2:open:-`);
 
+  // Whoever is not in the register can still be accepted by the board, with a second press, and that can be undone.
+  await second.getByText('Üye kaydı olmadan kabul et').click();
+  await second.getByRole('button', { name: 'Eminim, referansı kabul et' }).click();
+  await expect(second.getByText('Üye kaydına bağlı değil. Kabul eden: Deneme Yönetici')).toBeVisible();
+  expect(states(id)).toBe(`1:confirmed:${people.admin} 2:confirmed:-`);
+  await second.getByRole('button', { name: 'Geri al' }).click();
+  await expect(second.getByText('Üyeliği aktif değil')).toBeVisible();
+  expect(states(id)).toBe(`1:confirmed:${people.admin} 2:open:-`);
+
   // The applicant names someone else and learns nothing about who is a member.
   before = mailCount();
   await second.getByRole('button', { name: 'Başka referans iste' }).click();
@@ -166,7 +175,7 @@ test('the board picks, asks the applicant for someone else, and steps in itself'
   await expect(visitor.getByRole('button', { name: 'Ja, ik ken deze persoon' })).toBeVisible();
 
   const log = database(`SELECT string_agg(action::text, ' ' ORDER BY id) FROM log_entries WHERE collection = 'applications' AND record = '${id}'`);
-  expect(log).toBe('identity-saved reference-linked reference-taken reference-returned reference-taken reference-other reference-asked-again');
+  expect(log).toBe('identity-saved reference-linked reference-taken reference-returned reference-taken reference-confirmed reference-returned reference-other reference-asked-again');
   const list = await (await page.request.get(`${portal}/api/application-references?limit=100`, { headers: { origin: portal } })).text();
   expect(list).not.toMatch(/"(link|before)":/);
 });
@@ -179,6 +188,7 @@ test('the same member cannot be both references, and who may only look gets no b
   await signIn(page);
   await page.goto(`${portal}/basvurular/${id}`);
   await expect(page.getByText('Diğer referansla aynı üye')).toBeVisible();
+  await expect(page.getByText('Üye kaydı olmadan kabul et')).toHaveCount(0);
 
   const levels = database('SELECT coalesce(levels::text, \'\') FROM role_levels');
   try {

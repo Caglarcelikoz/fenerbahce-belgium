@@ -12,7 +12,7 @@ import { dateText, memberNumberText } from '@/shared/members/labels';
 import { placeText } from '@/shared/members/places';
 import { memberStatus } from '@/shared/members/status';
 import { fullName, type Person, REASONS } from '@/shared/references/match';
-import { allPeople, allReferences, matchOf, mayTakeOver } from '@/shared/references/references';
+import { allPeople, allReferences, matchOf, mayAccept, mayTakeOver } from '@/shared/references/references';
 import { askAgainStep, askOtherStep, chooseStep, confirmStep, giveBackStep, takeOverStep } from './actions';
 
 const TONES = { open: 'wait', asked: 'wait', confirmed: 'good', denied: 'stop', 'asked-other': 'wait' } as const;
@@ -44,7 +44,9 @@ export async function References({ application, me, closed }: { application: App
         {current.map((reference) => {
           const { id, state } = reference;
           const member = byId.get(idOf(reference.member));
-          const { candidates, why } = state === 'open' ? matchOf(reference, all, application, people) : { candidates: [], why: 'nobody' as const };
+          const { candidates: found, why } = matchOf(reference, all, application, people);
+          const candidates = state === 'open' ? found : [];
+          const accepted = state === 'confirmed' && !member;
           const late = state.startsWith('asked') && !!reference.linkExpiresAt && new Date(reference.linkExpiresAt) < new Date();
           const message = !late && waiting.find(({ cause }) => cause.startsWith(`referenceRequest:${id}:`));
           const taken = !!reference.takenOverBy;
@@ -58,6 +60,7 @@ export async function References({ application, me, closed }: { application: App
                 {taken ? <Badge tone="good">Yönetici referans oldu</Badge>
                   : late ? <Badge tone="stop">Yanıt gelmedi</Badge>
                   : state === 'open' ? <Badge tone={why === 'choose' ? 'wait' : 'stop'}>{REASONS[why]}</Badge>
+                  : accepted ? <Badge tone="good">Yönetim kabul etti</Badge>
                   : <Badge tone={TONES[state]}>{REFERENCE_STATES[state]}</Badge>}
               </div>
               {member && state !== 'asked-other' && (
@@ -70,7 +73,7 @@ export async function References({ application, me, closed }: { application: App
                 {[
                   taken && `Yerine geçen: ${user(reference.takenOverBy)}, ${dateText(reference.answeredAt!)}`,
                   reference.linkedBy && `Eşleştiren: ${user(reference.linkedBy)}`,
-                  reference.confirmedBy && `Elle doğrulayan: ${user(reference.confirmedBy)}, ${dateText(reference.answeredAt!)}`,
+                  reference.confirmedBy && `${accepted ? 'Üye kaydına bağlı değil. Kabul eden' : 'Elle doğrulayan'}: ${user(reference.confirmedBy)}, ${dateText(reference.answeredAt!)}`,
                   !taken && !reference.confirmedBy && reference.answeredAt && state !== 'asked-other' && `Yanıt: ${dateText(reference.answeredAt)}`,
                   state.startsWith('asked') && reference.linkExpiresAt && `Son yanıt günü: ${dateText(reference.linkExpiresAt)}`,
                 ].filter(Boolean).join(' · ')}
@@ -94,15 +97,21 @@ export async function References({ application, me, closed }: { application: App
                   {state === 'asked' && <Step id={id} action={confirmStep} button="Telefonla doğruladım" />}
                   {(state === 'denied' || late) && state !== 'asked-other' && <Step id={id} action={askAgainStep} button="Yeniden sor" />}
                   <Step id={id} action={askOtherStep} button={state === 'asked-other' ? 'Bağlantıyı yeniden gönder' : 'Başka referans iste'} />
+                  {mayAccept(reference, why) && (
+                    <details className="w-full">
+                      <summary>Üye kaydı olmadan kabul et</summary>
+                      <div className="pt-1"><Step id={id} action={confirmStep} button="Eminim, referansı kabul et"><p className="text-sm text-muted">Bu kişi bir üye kaydına bağlanmaz ve ona soru gitmez. Kabul edenin adı burada görünür.</p></Step></div>
+                    </details>
+                  )}
                   {mayTakeOver(reference, all, application, own) && (
                     <details className="w-full">
                       <summary>Ben referans oluyorum</summary>
-                      <div className="pt-1"><Step id={id} action={takeOverStep} button="Eminim, bu kişiyi tanıyorum"><p className="text-sm text-muted">Bu referansın yerine geçersin. Başvuruyu o zaman başka bir yönetici onaylamalı.</p></Step></div>
+                      <div className="pt-1"><Step id={id} action={takeOverStep} button="Eminim, bu kişiyi tanıyorum"><p className="text-sm text-muted">Bu referansın yerine geçersin. Adayın yazdığı kişi görünmeye devam eder.</p></Step></div>
                     </details>
                   )}
                 </div>
               )}
-              {mayEdit && taken && <Step id={id} action={giveBackStep} button="Geri al" />}
+              {mayEdit && (taken || accepted) && <Step id={id} action={giveBackStep} button="Geri al" />}
             </li>
           );
         })}

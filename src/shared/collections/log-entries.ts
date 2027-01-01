@@ -38,7 +38,7 @@ export const LOG_ACTIONS = {
   'reference-confirmed': 'Referansı elle doğruladı',
   'reference-other': 'Adaydan başka referans istedi',
   'reference-taken': 'Kendisi referans oldu',
-  'reference-returned': 'Referanslığı geri aldı',
+  'reference-returned': 'Referans onayını geri aldı',
   'identity-deleted': 'Kimlik fotokopisi süresi dolunca silindi',
 } as const;
 export type LogAction = keyof typeof LOG_ACTIONS;

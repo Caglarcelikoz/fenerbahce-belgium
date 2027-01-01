@@ -184,10 +184,14 @@ export const askAgain = (payload: Payload, id: number, by: TypedUser) =>
     await ask(payload, current, reference, member, idOf(reference.linkedBy));
   });
 
-/** After a call, or for a member without email (R5). */
+/** Whether the board can accept this person although the register does not know them (R9). Not the applicant, and not one person twice. */
+export const mayAccept = (reference: ApplicationReference, why: ReturnType<typeof match>['why']) =>
+  (reference.state === 'open' || (reference.state === 'asked-other' && !reference.member)) && why !== 'same' && why !== 'self';
+
+/** After a call, or for a member without email (R5). Also for someone who could not be found in the register (R9): then no member is linked. */
 export const confirmByHand = (payload: Payload, id: number, by: TypedUser) =>
-  boardChange(payload, id, by, 'reference-confirmed', async ({ req }, reference) => {
-    if (reference.state !== 'asked') return GONE;
+  boardChange(payload, id, by, 'reference-confirmed', async ({ req, all, application }, reference) => {
+    if (reference.state !== 'asked' && !mayAccept(reference, matchOf(reference, all, application, await allPeople(payload, req)).why)) return 'Bu referans kabul edilemez.';
     await withdraw(payload, req, id);
     await save(payload, req, id, { state: 'confirmed', confirmedBy: by.id as number, answeredAt: new Date().toISOString(), ...NO_LINK });
   });
@@ -220,11 +224,12 @@ export const takeOver = (payload: Payload, id: number, by: TypedUser) =>
     await save(payload, req, id, { state: 'confirmed', member: me.id, takenOverBy: by.id as number, linkedBy: null, answeredAt: new Date().toISOString(), before, ...NO_LINK });
   });
 
-/** FB-14 refuses this once the application has an approval. A question that was withdrawn is asked again. */
+/** Undoes `takeOver`, or the acceptance of someone without a member record. FB-14 refuses this once the application has an approval. A question that was withdrawn is asked again. */
 export const giveBack = (payload: Payload, id: number, by: TypedUser) =>
   boardChange(payload, id, by, 'reference-returned', async (current, reference) => {
-    if (!reference.takenOverBy) return GONE;
     const { req, all } = current;
+    if (!reference.takenOverBy && !reference.member) return void (await save(payload, req, id, { state: 'open', confirmedBy: null, answeredAt: null }));
+    if (!reference.takenOverBy) return GONE;
     const before = reference.before as Before;
     const free = before.member !== idOf(all.find((other) => !other.replacedAt && other.id !== id)?.member);
     const member = free ? await person(payload, req, before.member) : null;
