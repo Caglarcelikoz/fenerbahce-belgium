@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { pick } from './portal';
+import { database, pick } from './portal';
 
 const photo = () => sharp({ create: { width: 3000, height: 4000, channels: 3, background: '#17603A' } }).jpeg().toBuffer();
 const files = (page: Page) => ({ portrait: page.locator('#portrait'), copy: page.locator('#copy') });
@@ -22,4 +22,15 @@ export async function addFiles(page: Page) {
   await copy.setInputFiles({ name: 'kimlik.jpg', mimeType: 'image/jpeg', buffer: await photo() });
   await expect(page.getByText('kimlik.jpg')).toBeVisible();
   for (const tick of ['bylaws', 'privacy']) await page.locator(`#${tick}`).check();
+}
+
+/** Sends a whole application and gives its number. */
+export async function apply(page: Page, email: string, references: Record<string, string>) {
+  await page.goto('/tr/uye-ol');
+  await pick(page, 'province', 'BE10');
+  await fillIn(page, email, { phone: '0470 99 99 99', ...references });
+  await addFiles(page);
+  await page.getByRole('button', { name: 'Başvuruyu gönder' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Başvurunu aldık');
+  return Number(database(`SELECT max(id) FROM applications WHERE email = '${email}'`));
 }

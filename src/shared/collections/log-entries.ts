@@ -39,6 +39,13 @@ export const LOG_ACTIONS = {
   'reference-other': 'Adaydan başka referans istedi',
   'reference-taken': 'Kendisi referans oldu',
   'reference-returned': 'Referans onayını geri aldı',
+  'application-checked': 'Başvuruda kontrol etti',
+  'application-unchecked': 'Başvuruda kontrolü geri aldı',
+  'application-matched': 'Başvurunun kime ait olduğunu seçti',
+  'application-asked': 'Adaydan eksik bilgi istedi',
+  'application-completed': 'Aday eksik bilgiyi tamamladı',
+  'application-approved': 'Başvuruyu onayladı',
+  'application-rejected': 'Başvuruyu reddetti',
   'identity-deleted': 'Kimlik fotokopisi süresi dolunca silindi',
 } as const;
 export type LogAction = keyof typeof LOG_ACTIONS;

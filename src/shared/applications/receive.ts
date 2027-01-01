@@ -3,15 +3,15 @@ import { createLocalReq, type Payload } from 'payload';
 import { giveFile, storeFile } from '@/shared/files/private-files';
 import { saveNumber } from '@/shared/identity/records';
 import type { Language } from '@/shared/languages/languages';
-import { storedDay, today } from '@/shared/members/periods';
+import { storedDay } from '@/shared/members/periods';
 import type { Province } from '@/shared/members/places';
 import { together } from '@/shared/members/register';
 import { queueMessage } from '@/shared/messages/send';
 import { addReferences } from '@/shared/references/references';
 import { fingerprint } from '@/shared/secrets';
+import { addTask } from './change';
 import type { Problems, readApplication } from './read';
 
-const ANSWER_WITHIN_DAYS = 7;
 /** Per hour. High, because at a meeting many people share one connection. */
 const PER_SOURCE = 25;
 /** Per day. The confirmation goes to an address that nobody checked, so it must not become a way to bother someone. */
@@ -53,15 +53,14 @@ export async function receive(payload: Payload, { data: { references, ...data },
     await together(req, async () => {
       const application = await payload.create({
         collection: 'applications', depth: 0, req,
-        data: { ...data, birthDate: storedDay(data.birthDate), province: data.province as Province | null, country: data.country as 'BE', language, answers, bylawsVersion, key, source },
+        data: { ...data, birthDate: storedDay(data.birthDate), province: data.province as Province | null, country: data.country as 'BE', language, answers, bylawsVersion, key, source, state: 'open' },
       });
       const { id } = application;
       const owner = { application: id };
       await giveFile(payload, portrait, owner, req);
       await giveFile(payload, copy, owner, req);
       for (const { kind, number } of numbers) await saveNumber(payload, req, owner, kind, number);
-      const dueOn = storedDay(new Date(Date.parse(today()) + ANSWER_WITHIN_DAYS * 86_400_000).toISOString().slice(0, 10));
-      await payload.create({ collection: 'tasks', data: { title: 'Yeni üyelik başvurusunu incele', link: `/basvurular/${id}`, dueOn, done: false }, req });
+      await addTask(payload, req, id, 'Yeni üyelik başvurusunu incele');
       await queueMessage(payload, { message: 'applicationReceived', cause: String(id), to: { name: `${data.firstName} ${data.lastName}`, email: data.email, phone: data.phone, language }, values: { ad: data.firstName }, req });
       await addReferences(payload, req, application, references);
     });

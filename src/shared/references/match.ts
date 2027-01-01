@@ -13,7 +13,7 @@ type Applicant = { firstName: string; lastName: string; email: string; phone: st
 export const fullName = ({ firstName, lastName }: { firstName: string; lastName: string }) => `${firstName} ${lastName}`;
 const phoneOf = ({ phone, country }: Pick<Person, 'phone' | 'country'>) => (phone ? internationalPhone(phone, country ?? undefined) : null);
 
-const hasContact = (member: Person, { email, phone }: Omit<Typed, 'name'>) => (!!email && member.email?.toLowerCase() === email.toLowerCase()) || (!!phone && phoneOf(member) === phone);
+export const hasContact = (member: Person, { email, phone }: Omit<Typed, 'name'>) => (!!email && member.email?.toLowerCase() === email.toLowerCase()) || (!!phone && phoneOf(member) === phone);
 
 /** Someone who was a member before and applies again. */
 export const isApplicant = (member: Person, applicant: Applicant) =>

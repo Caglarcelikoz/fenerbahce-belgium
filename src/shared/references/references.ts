@@ -1,21 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from '@payloadcms/db-postgres';
-import { createLocalReq, type Payload, type PayloadRequest, type TypedUser } from 'payload';
+import { type Payload, type PayloadRequest, type TypedUser } from 'payload';
 import type { Application, ApplicationReference } from '@/payload-types';
+import { addTask, changeApplication } from '@/shared/applications/change';
 import { type Problem, readReference } from '@/shared/applications/read';
 import { log, type LogAction } from '@/shared/collections/log-entries';
 import { databaseOf } from '@/shared/database';
 import { env } from '@/shared/env';
 import { type Language, MAIN } from '@/shared/languages/languages';
-import { storedDay, today } from '@/shared/members/periods';
-import { together } from '@/shared/members/register';
 import { queueMessage } from '@/shared/messages/send';
 import { fingerprint, newToken } from '@/shared/secrets';
 import { fullName, isApplicant, match, mayVouch, type Person, PERSON_FIELDS } from './match';
 
 /** How long someone has to answer. */
 export const LINK_DAYS = 14;
-const ANSWER_WITHIN_DAYS = 7;
 
 const idOf = (value: number | { id: number } | null | undefined) => (typeof value === 'object' && value ? value.id : value) ?? null;
 
@@ -36,14 +34,8 @@ export function matchOf(reference: ApplicationReference, all: ApplicationReferen
 type Change = { req: PayloadRequest; application: Application; all: ApplicationReference[] };
 
 /** Everything about the references of one application happens one at a time, so the same member can never end up in both places. */
-async function change<Result>(payload: Payload, applicationId: number, by: TypedUser | undefined, work: (change: Change) => Promise<Result>) {
-  const req = await createLocalReq({ user: by, context: { logAs: false } }, payload); // one log entry with a meaning, written below
-  return together(req, async () => {
-    await (await databaseOf(payload, req)).execute(sql`SELECT id FROM applications WHERE id = ${applicationId} FOR UPDATE`);
-    const application = await payload.findByID({ collection: 'applications', id: applicationId, depth: 0, req });
-    return work({ req, application, all: await allReferences(payload, applicationId, req) });
-  });
-}
+const change = <Result>(payload: Payload, applicationId: number, by: TypedUser | undefined, work: (change: Change) => Promise<Result>) =>
+  changeApplication(payload, applicationId, by, async (current) => work({ ...current, all: await allReferences(payload, applicationId, current.req) }));
 
 const save = (payload: Payload, req: PayloadRequest, id: number, data: Partial<ApplicationReference>) => payload.update({ collection: 'application-references', id, data, depth: 0, req });
 
@@ -92,8 +84,14 @@ export async function addReferences(payload: Payload, req: PayloadRequest, appli
   await linkCertain(payload, { req, application, all: [] });
 }
 
-const addTask = (payload: Payload, req: PayloadRequest, application: number, title: string) =>
-  payload.create({ collection: 'tasks', data: { title, link: `/basvurular/${application}`, dueOn: storedDay(new Date(Date.parse(today()) + ANSWER_WITHIN_DAYS * 86_400_000).toISOString().slice(0, 10)), done: false }, req });
+/** After the decision on the application nobody has to answer any more. */
+export async function closeLinks(payload: Payload, req: PayloadRequest, application: number) {
+  for (const { id, link } of await allReferences(payload, application, req)) {
+    if (!link) continue;
+    await withdraw(payload, req, id);
+    await save(payload, req, id, NO_LINK);
+  }
+}
 
 // What someone with a link does.
 
@@ -157,7 +155,7 @@ async function boardChange(payload: Payload, id: number, by: TypedUser, action: 
   if (!found) return GONE;
   return change(payload, idOf(found.application)!, by, async (current) => {
     const reference = current.all.find((one) => one.id === id && !one.replacedAt);
-    if (!reference || (reference.state === 'confirmed') !== confirmed) return GONE;
+    if (!reference || current.application.state !== 'open' || (reference.state === 'confirmed') !== confirmed) return GONE;
     const problem = await work(current, reference);
     if (!problem) await note(current.req, current.application.id, action);
     return problem;
@@ -224,10 +222,11 @@ export const takeOver = (payload: Payload, id: number, by: TypedUser) =>
     await save(payload, req, id, { state: 'confirmed', member: me.id, takenOverBy: by.id as number, linkedBy: null, answeredAt: new Date().toISOString(), before, ...NO_LINK });
   });
 
-/** Undoes `takeOver`, or the acceptance of someone without a member record. FB-14 refuses this once the application has an approval. A question that was withdrawn is asked again. */
+/** Undoes `takeOver`, or the acceptance of someone without a member record. Not once someone approved the application. A question that was withdrawn is asked again. */
 export const giveBack = (payload: Payload, id: number, by: TypedUser) =>
   boardChange(payload, id, by, 'reference-returned', async (current, reference) => {
-    const { req, all } = current;
+    const { req, all, application } = current;
+    if (application.approvals?.length) return 'Başvuruya onay verildi, bu artık geri alınamaz.';
     if (!reference.takenOverBy && !reference.member) return void (await save(payload, req, id, { state: 'open', confirmedBy: null, answeredAt: null }));
     if (!reference.takenOverBy) return GONE;
     const before = reference.before as Before;

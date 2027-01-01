@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { ADULT, ageOn, type ApplicantFees, feeFor, isBirthDate, type Problem as Mistake, type Problems, readApplication } from '@/shared/applications/read';
-import type { FormTextKey, FormTexts } from '@/shared/applications/texts';
+import type { FormTexts } from '@/shared/applications/texts';
 import type { Option } from '@/shared/dropdown';
 import type { Language } from '@/shared/languages/languages';
 import { HOME_COUNTRY, type Province, provinceOf } from '@/shared/members/places';
@@ -14,16 +14,13 @@ import { dropDraft, keepDraft, readDraft, type Values } from './draft';
 import { Field, Input, Select } from './fields';
 import { type Chosen, FileField } from './file';
 import { ProvinceMap } from './map';
+import { MISTAKES } from './mistakes';
 
 type Props = {
   language: Language; texts: FormTexts; today: string; mail: string; warning: string; bylawsPage: string; privacyPage: string;
   questions: AskedQuestion[]; fees: ApplicantFees; countries: Option[]; provinces: Record<Province, string>;
 };
 
-const MISTAKES: Record<Mistake, FormTextKey> = {
-  required: 'joRequired', email: 'joBadEmail', phone: 'joBadPhone', number: 'joBadNumber', 'postal-code': 'joBadPostalCode', date: 'joBadDate', age: 'joYoung', contact: 'joBadContact', same: 'joSameReference',
-  self: 'joOwnReference', 'one-number': 'joNeedNumber', tick: 'joNeedTick', photo: 'joBadPhoto', copy: 'joBadCopy', large: 'joTooLarge',
-};
 const FIELDS = 'grid gap-x-5 gap-y-5 sm:grid-cols-2';
 
 const Part = ({ title, children }: { title: string; children: React.ReactNode }) => (

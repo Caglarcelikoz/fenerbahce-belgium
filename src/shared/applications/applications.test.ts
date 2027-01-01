@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { internationalPhone } from '@/shared/members/phone';
 import { addressText, cityName, countriesIn, postalCode, PROVINCES, PROVINCES_IN, provinceOf } from '@/shared/members/places';
+import { readMissing } from './missing';
 import { ageOn, feeFor, type Question, readApplication } from './read';
 
 const today = '2026-12-31';
@@ -98,4 +99,21 @@ it('knows the province of a Belgian postcode', () => {
   const towns = { 1000: 'BE10', 1210: 'BE10', 1300: 'BE31', 1800: 'BE24', 2000: 'BE21', 3000: 'BE24', 3500: 'BE22', 3960: 'BE22', 4000: 'BE33', 5000: 'BE35', 6000: 'BE32', 6700: 'BE34', 7000: 'BE32', 8000: 'BE25', 9000: 'BE23' };
   for (const [code, province] of Object.entries(towns)) expect(provinceOf(code), code).toBe(province);
   expect(provinceOf('350')).toBeNull();
+});
+
+describe('completing an application', () => {
+  const known = { country: 'BE', firstName: 'Deniz', birthDate: '1990-04-30T22:00:00.000Z', email: 'deniz@example.com' };
+  const fill = (values: Record<string, string>, asked: Parameters<typeof readMissing>[1]) => readMissing((name) => values[name] ?? '', asked, known, today);
+
+  it('checks and gives only what was asked', () => {
+    expect(fill({ phone: '0470 00 00 00', email: 'baska@example.com', firstName: 'Başka' }, ['phone'])).toEqual({ problems: {}, data: { phone: '+32470000000' }, numbers: [] });
+    expect(fill({}, ['phone', 'number']).problems).toEqual({ phone: 'required', 'belgian-number': 'one-number' });
+    expect(fill({ 'tc-number': '10000000146' }, ['number'])).toEqual({ problems: {}, data: {}, numbers: [{ kind: 'tc-number', number: '10000000146' }] });
+  });
+
+  it('keeps the rules of the form', () => {
+    expect(fill({ birthDate: '2015-01-01' }, ['birthDate']).problems).toEqual({ birthDate: 'age' });
+    expect(fill({ country: 'NL', address: 'Straat 1', postalCode: '3011 AA', city: 'Rotterdam' }, ['address'])).toMatchObject({ problems: {}, data: { country: 'NL', province: null, city: 'ROTTERDAM' } });
+    expect(fill({ country: 'BE', address: 'Straat 1', postalCode: '3500', city: 'Hasselt' }, ['address']).problems).toEqual({ province: 'required' });
+  });
 });

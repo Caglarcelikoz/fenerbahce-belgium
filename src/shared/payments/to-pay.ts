@@ -1,4 +1,5 @@
-import type { Payload } from 'payload';
+import type { Payload, PayloadRequest } from 'payload';
+import { readAll } from '@/shared/database';
 import { today } from '@/shared/members/periods';
 import { dayInBelgium, memberStatus } from '@/shared/members/status';
 import type { Transfer } from './bank-qr';
@@ -23,16 +24,17 @@ export type ToPay =
     };
 
 /** Null for someone who does not exist or was removed. */
-export async function toPay(payload: Payload, memberId: number): Promise<ToPay | null> {
-  const member = await payload.findByID({ collection: 'members', id: memberId, depth: 0, disableErrors: true, select: { validUntil: true, deactivatedOn: true, feeType: true } });
+export async function toPay(payload: Payload, memberId: number, req?: PayloadRequest): Promise<ToPay | null> {
+  const member = await payload.findByID({ collection: 'members', id: memberId, depth: 0, disableErrors: true, req, select: { validUntil: true, deactivatedOn: true, feeType: true } });
   if (!member || member.deactivatedOn) return null;
   if (member.feeType === 'child') return { state: 'exempt' };
-  const [{ docs: open }, { totalDocs: periods }, { docs: years }, account] = await Promise.all([
-    payload.find({ collection: 'payments', where: { and: [{ member: { equals: memberId } }, { reversedOn: { exists: false } }, { period: { exists: false } }] }, sort: 'id', pagination: false, depth: 0 }),
-    payload.count({ collection: 'membership-periods', where: { member: { equals: memberId } } }),
-    payload.find({ collection: 'fees', pagination: false, depth: 0 }),
-    payload.findGlobal({ slug: 'payment-details', depth: 0 }),
-  ]);
+  const [{ docs: open }, { totalDocs: periods }, { docs: years }, account] = await readAll(
+    req,
+    () => payload.find({ collection: 'payments', where: { and: [{ member: { equals: memberId } }, { reversedOn: { exists: false } }, { period: { exists: false } }] }, sort: 'id', pagination: false, depth: 0, req }),
+    () => payload.count({ collection: 'membership-periods', where: { member: { equals: memberId } }, req }),
+    () => payload.find({ collection: 'fees', pagination: false, depth: 0, req }),
+    () => payload.findGlobal({ slug: 'payment-details', depth: 0, req }),
+  );
   const validUntil = member.validUntil ? dayInBelgium(member.validUntil) : null;
   const state = memberStatus(member);
   if (!open.length && validUntil && !dueState({ ...member, state })) return { state: 'paid', validUntil };

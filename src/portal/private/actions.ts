@@ -5,6 +5,7 @@ import { createLocalReq } from 'payload';
 import { portalOnly } from '@/portal/portal-only';
 import { payloadClient, requireLevel } from '@/portal/session';
 import type { FormState } from '@/portal/sign-in/actions';
+import { tick } from '@/shared/applications/review';
 import { log } from '@/shared/collections/log-entries';
 import { fileOf, removeFiles, saveFile } from '@/shared/files/private-files';
 import type { FileKind } from '@/shared/files/uploads';
@@ -18,15 +19,16 @@ import { type Owner, recordOf } from '@/shared/owner';
 
 const CLOSED = 'Kimlik bilgileri henüz açık değil.';
 
-async function start(form: FormData, area: 'members' | 'identity') {
+/** After the decision an application can only be looked at. */
+async function start(form: FormData, area: 'members' | 'identity', looking = false) {
   await portalOnly();
   const me = await requireLevel(area, 'edit');
   const payload = await payloadClient();
   const id = Number(text(form, 'id'));
   const owner: Owner = text(form, 'about') === 'applications' ? { application: id } : { member: id };
   const { collection } = recordOf(owner);
-  const found = Number.isSafeInteger(id) && id > 0 && (await payload.count({ collection, where: { id: { equals: id } } })).totalDocs > 0;
-  return { payload, owner: found ? owner : null, req: await createLocalReq({ user: me }, payload) };
+  const found = Number.isSafeInteger(id) && id > 0 && (await payload.count({ collection, where: { and: [{ id: { equals: id } }, ...(collection === 'applications' && !looking ? [{ state: { equals: 'open' } }] : [])] } })).totalDocs > 0;
+  return { me, payload, owner: found ? owner : null, req: await createLocalReq({ user: me }, payload) };
 }
 
 async function save(form: FormData, kind: FileKind): Promise<FormState> {
@@ -55,11 +57,12 @@ export async function removePhotoStep(_: FormState, form: FormData): Promise<For
 
 /** The document was only there for this check (M5). */
 export async function checkedStep(_: FormState, form: FormData): Promise<FormState> {
-  const { payload, owner, req } = await start(form, 'identity');
+  const { payload, owner, req, me } = await start(form, 'identity');
   if (!owner) return { error: 'Kayıt bulunamadı.' };
   if (await fileOf(payload, owner, 'identity')) {
     await removeFiles(payload, owner, 'identity');
     await log(req, { action: 'identity-checked', ...recordOf(owner) });
+    if ('application' in owner) await tick(payload, owner.application, 'identity', true, me);
   }
   refresh();
   return { done: 'Kontrol kaydedildi, fotokopi silindi.' };
@@ -78,7 +81,7 @@ export async function saveNumberStep(_: FormState, form: FormData): Promise<Form
 }
 
 export async function showNumberStep(_: FormState, form: FormData): Promise<FormState> {
-  const { payload, owner, req } = await start(form, 'identity');
+  const { payload, owner, req } = await start(form, 'identity', true);
   const kind = text(form, 'kind');
   if (!owner || !isNumberKind(kind)) return { error: 'Kayıt bulunamadı.' };
   const number = await openNumber(payload, req, owner, kind);

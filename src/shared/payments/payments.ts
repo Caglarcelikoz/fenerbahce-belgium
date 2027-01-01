@@ -1,5 +1,6 @@
 import { createLocalReq, type Payload, type PayloadRequest, type TypedUser, type Where } from 'payload';
 import type { Payment } from '@/payload-types';
+import { welcome } from '@/shared/applications/welcome';
 import { log } from '@/shared/collections/log-entries';
 import { storedDay, today } from '@/shared/members/periods';
 import { addPeriod, alone, lastPeriod, removeLastPeriod, together } from '@/shared/members/register';
@@ -81,6 +82,7 @@ export async function recordPayment(payload: Payload, { memberId, amount, paidOn
       req,
     });
     const outcome = await settleOpen(payload, memberId, req);
+    if (outcome.period) await welcome(payload, req, memberId, outcome.period.memberNumber);
     if (by) await log(req, { action: 'payment-confirmed', collection: 'members', record: String(memberId) });
     return { id, ...outcome };
   });

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Decided, Decision } from '@/portal/applications/decision';
 import { References } from '@/portal/applications/references';
 import { Facts } from '@/portal/facts';
 import { Identity } from '@/portal/private/identity';
@@ -26,6 +27,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   const found = await (await payloadClient()).findByID({ collection: 'applications', id: Number(id), depth: 0, disableErrors: true, user: me, overrideAccess: false });
   if (!found) notFound();
   const owner = { application: found.id };
+  const open = found.state === 'open';
 
   return (
     <>
@@ -36,7 +38,8 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           <h1>{found.firstName} {found.lastName}</h1>
           <p className="text-muted">{dateText(found.createdAt)} tarihinde başvurdu</p>
         </div>
-        <Photo owner={owner} person={found} mayEdit={await mayI('members', 'edit')} />
+        {!open && <Decided application={found} />}
+        {found.state !== 'approved' && <Photo owner={owner} person={found} mayEdit={open && (await mayI('members', 'edit'))} />}
         <div className="grid items-start gap-4.5 md:grid-cols-2">
           <section className="card">
             <h2>Kişisel bilgiler</h2>
@@ -54,7 +57,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
             ]} />
           </section>
           <div className="grid gap-4.5">
-            <References application={found} me={me} />
+            <References application={found} me={me} closed={!open} />
             {!!found.answers?.length && (
               <section className="card">
                 <h2>Ek sorular</h2>
@@ -62,13 +65,13 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
               </section>
             )}
             <section className="card">
-              <h2>Onaylar</h2>
+              <h2>Adayın kabul ettikleri</h2>
               <Facts facts={[['Kabul edilen tüzük', found.bylawsVersion], ['Gizlilik metni', 'Kabul etti']]} />
             </section>
           </div>
         </div>
-        {(await mayI('identity', 'view')) && <Identity owner={owner} />}
-        <p className="card text-sm text-muted">Onaylama ve reddetme bu sayfaya sonraki adımda eklenecek.</p>
+        {found.state !== 'approved' && (await mayI('identity', 'view')) && <Identity owner={owner} closed={!open} />}
+        {open && <Decision application={found} me={me} />}
       </main>
     </>
   );

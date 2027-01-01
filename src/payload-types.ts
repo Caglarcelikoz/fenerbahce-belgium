@@ -816,6 +816,40 @@ export interface Application {
     | null;
   bylawsVersion: string;
   member?: (number | null) | Member;
+  state: 'open' | 'approved' | 'rejected';
+  checks?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sameAs?: (number | null) | Member;
+  isNew?: boolean | null;
+  missing?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  missingLink?: string | null;
+  missingUntil?: string | null;
+  feeType?: ('standard' | 'women' | 'youth' | 'board' | 'business' | 'child') | null;
+  approvals?:
+    | {
+        by?: (number | null) | BoardUser;
+        at: string;
+        id?: string | null;
+      }[]
+    | null;
+  decidedBy?: (number | null) | BoardUser;
+  decidedAt?: string | null;
+  rejectionReason?: string | null;
   key: string;
   source?: string | null;
   updatedAt: string;
@@ -902,6 +936,13 @@ export interface LogEntry {
     | 'reference-other'
     | 'reference-taken'
     | 'reference-returned'
+    | 'application-checked'
+    | 'application-unchecked'
+    | 'application-matched'
+    | 'application-asked'
+    | 'application-completed'
+    | 'application-approved'
+    | 'application-rejected'
     | 'identity-deleted';
   by?: (number | null) | BoardUser;
   about?: (number | null) | BoardUser;
@@ -1258,6 +1299,24 @@ export interface ApplicationsSelect<T extends boolean = true> {
       };
   bylawsVersion?: T;
   member?: T;
+  state?: T;
+  checks?: T;
+  sameAs?: T;
+  isNew?: T;
+  missing?: T;
+  missingLink?: T;
+  missingUntil?: T;
+  feeType?: T;
+  approvals?:
+    | T
+    | {
+        by?: T;
+        at?: T;
+        id?: T;
+      };
+  decidedBy?: T;
+  decidedAt?: T;
+  rejectionReason?: T;
   key?: T;
   source?: T;
   updatedAt?: T;
@@ -1908,6 +1967,10 @@ export interface ApplicationForm {
    */
   bylawsVersion?: string | null;
   /**
+   * Aynı kişi iki kez sayılmaz. Yalnızca yöneticiler onaylayabilir, bu yüzden en az bu kadar yönetici olmalı.
+   */
+  approvals: number;
+  /**
    * Sitedeki bir sayfa: /sayfa/tuzuk. Başka bir site: https://…
    */
   bylawsPage: string;
@@ -2033,6 +2096,9 @@ export interface ApplicationText {
   rfExpired?: string | null;
   rfOtherTitle?: string | null;
   rfOtherText?: string | null;
+  miTitle?: string | null;
+  miText?: string | null;
+  miThanks?: string | null;
   rfSend?: string | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
@@ -2299,6 +2365,7 @@ export interface ApplicationFormSelect<T extends boolean = true> {
   open?: T;
   warning?: T;
   bylawsVersion?: T;
+  approvals?: T;
   bylawsPage?: T;
   privacyPage?: T;
   questions?:
@@ -2414,6 +2481,9 @@ export interface ApplicationTextsSelect<T extends boolean = true> {
   rfExpired?: T;
   rfOtherTitle?: T;
   rfOtherText?: T;
+  miTitle?: T;
+  miText?: T;
+  miThanks?: T;
   rfSend?: T;
   reviewed?: T;
   updatedAt?: T;

@@ -1,7 +1,7 @@
 import type { CollectionConfig, Field } from 'payload';
 import { may, nobody } from '@/shared/access';
 import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH, type Language, MAIN } from '@/shared/languages/languages';
-import { GENDERS, optionsOf } from '@/shared/members/labels';
+import { FEE_TYPES, GENDERS, optionsOf } from '@/shared/members/labels';
 import { COUNTRIES, PROVINCES } from '@/shared/members/places';
 import { checkLink } from '@/shared/site-settings/links';
 import { FORM_TEXT_KEYS, FORM_TEXTS } from '@/shared/applications/texts';
@@ -9,7 +9,9 @@ import { reviewed, siteGlobal, translated, wordsField } from './site';
 
 const byOurCode = { create: nobody, update: nobody, delete: nobody };
 
-/** Someone who wants to become a member. Written only by `shared/applications/receive`; the portal shows it on its own pages. */
+export const APPLICATION_STATES = { open: 'Karar bekliyor', approved: 'Onaylandı', rejected: 'Reddedildi' } as const;
+
+/** Someone who wants to become a member. Written only by `receive` and `review` in `shared/applications`; the portal shows it on its own pages. */
 export const Applications: CollectionConfig = {
   slug: 'applications',
   labels: { singular: 'Başvuru', plural: 'Başvurular' },
@@ -35,7 +37,20 @@ export const Applications: CollectionConfig = {
     // The question as it was asked, so a later change in the form does not change what someone answered.
     { name: 'answers', label: 'Ek sorular', type: 'array', fields: [{ name: 'question', label: 'Soru', type: 'text', required: true }, { name: 'answer', label: 'Cevap', type: 'textarea', required: true }] },
     { name: 'bylawsVersion', label: 'Kabul edilen tüzük', type: 'text', required: true },
-    { name: 'member', label: 'Üye', type: 'relationship', relationTo: 'members', index: true }, // who this person became, filled in at the approval (FB-14)
+    { name: 'member', label: 'Üye', type: 'relationship', relationTo: 'members', index: true }, // who this person became, filled in at the approval
+    // The decision. Changed only by `shared/applications/review`.
+    { name: 'state', label: 'Durum', type: 'select', required: true, defaultValue: 'open', index: true, options: optionsOf(APPLICATION_STATES) },
+    { name: 'checks', label: 'Kontroller', type: 'json' }, // per check who did it and when
+    { name: 'sameAs', label: 'Kayıtlı üye', type: 'relationship', relationTo: 'members' }, // who in the register this is, according to the board
+    { name: 'isNew', label: 'Yeni kişi', type: 'checkbox', defaultValue: false }, // the board looked, and it is none of them
+    { name: 'missing', label: 'İstenen bilgiler', type: 'json' },
+    { name: 'missingLink', type: 'text', unique: true, access: { read: nobody } }, // a fingerprint
+    { name: 'missingUntil', label: 'Bağlantının son günü', type: 'date' },
+    { name: 'feeType', label: 'Aidat türü', type: 'select', options: optionsOf(FEE_TYPES) },
+    { name: 'approvals', label: 'Onaylar', type: 'array', fields: [{ name: 'by', label: 'Onaylayan', type: 'relationship', relationTo: 'board-users' }, { name: 'at', label: 'Tarih', type: 'date', required: true }] },
+    { name: 'decidedBy', label: 'Karar veren', type: 'relationship', relationTo: 'board-users' },
+    { name: 'decidedAt', label: 'Karar tarihi', type: 'date' },
+    { name: 'rejectionReason', label: 'Ret nedeni', type: 'textarea' }, // for the board only, never sent
     { name: 'key', type: 'text', required: true, unique: true, access: { read: nobody } }, // made by the browser once per form, so sending twice gives one application
     { name: 'source', type: 'text', index: true, access: { read: nobody } }, // a fingerprint, kept for a day to limit spam
   ],
@@ -120,6 +135,7 @@ export const ApplicationForm = siteGlobal('rules', {
       hooks: { afterRead: [({ value, req }) => value || WARNING[(req.locale ?? MAIN) as Language]] },
     },
     { name: 'bylawsVersion', label: 'Tüzüğün tarihi veya sürümü', type: 'text', maxLength: 60, admin: { description: 'Her başvuruya yazılır, böylece kimin hangi tüzüğü kabul ettiği belli olur. Tüzük değişince burayı da değiştir.' } },
+    { name: 'approvals', label: 'Kaç yönetici onaylamalı', type: 'number', required: true, defaultValue: 1, min: 1, max: 5, admin: { step: 1, description: 'Aynı kişi iki kez sayılmaz. Yalnızca yöneticiler onaylayabilir, bu yüzden en az bu kadar yönetici olmalı.' } },
     { type: 'row', fields: [page('bylawsPage', 'Tüzük sayfası', '/sayfa/tuzuk'), page('privacyPage', 'Gizlilik sayfası', '/sayfa/gizlilik')] },
     {
       name: 'questions', label: 'Ek sorular', type: 'array', labels: { singular: 'Soru', plural: 'Sorular' }, maxRows: 15,

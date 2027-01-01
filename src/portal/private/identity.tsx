@@ -14,8 +14,9 @@ import { OwnerFields, pageOf } from './owner';
 const KINDS = Object.entries(NUMBER_KINDS) as [NumberKind, string][];
 
 /** Whoever may view sees that something exists. Only an administrator opens it, and the log says so. */
-export async function Identity({ owner }: { owner: Owner }) {
+export async function Identity({ owner, closed }: { owner: Owner; /** Nothing can be added any more. */ closed?: boolean }) {
   const [payload, mayOpen] = [await payloadClient(), await mayI('identity', 'edit')];
+  const mayAdd = mayOpen && !closed && identityIsOpen();
   const [{ docs: records }, copy, { copyDays }] = await Promise.all([
     payload.find({ collection: 'identity-records', where: belongsTo(owner), pagination: false, depth: 0, select: { kind: true } }),
     fileOf(payload, owner, 'identity'),
@@ -43,16 +44,16 @@ export async function Identity({ owner }: { owner: Owner }) {
         <div className={row}>
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Kimlik fotokopisi</h3><Badge tone={copy ? 'wait' : 'plain'}>{copy ? 'Kontrol bekliyor' : 'Yok'}</Badge></div>
           <p className="text-sm text-muted">{copy ? `Kontrol edilince silinir. Kontrol edilmezse ${lastDay} tarihinde kendiliğinden silinir.` : 'Yalnızca kontrol içindir, sonra saklanmaz.'}</p>
-          {mayOpen && copy && (
+          {mayOpen && !closed && copy && (
             <div className="flex flex-wrap items-start gap-2">
               <a className="button bg-white text-navy inset-ring-[1.5px] inset-ring-edge" href={`${pageOf(owner)}/kimlik`} target="_blank" rel="noreferrer">Fotokopiyi aç</a>
               <Form action={checkedStep} button="Kontrol ettim, sil">{id}</Form>
             </div>
           )}
-          {mayOpen && !copy && identityIsOpen() && <FileForm action={saveCopyStep} owner={owner} label="Fotoğraf veya PDF ekle" pdf />}
+          {mayAdd && !copy && <FileForm action={saveCopyStep} owner={owner} label="Fotoğraf veya PDF ekle" pdf />}
         </div>
       </div>
-      {mayOpen && identityIsOpen() && (
+      {mayAdd && (
         <details>
           <summary>Numara ekle veya düzelt</summary>
           <div className="pt-2">

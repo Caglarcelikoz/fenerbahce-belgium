@@ -84,10 +84,10 @@ export const MESSAGES = {
   welcome: {
     name: 'Hoş geldin', when: 'İlk ödeme alındığında', uses: ['ad', 'no', 'baglanti'], needs: [],
     words: words(
-      ['Hoş geldin {ad}!', 'Hoş geldin {ad}!\n\nÜye numaran {no}. Kartın hazır:\n{baglanti}'],
-      ['Welkom {ad}!', 'Welkom {ad}!\n\nJe lidnummer is {no}. Je kaart staat klaar:\n{baglanti}'],
-      ['Bienvenue {ad} !', 'Bienvenue {ad} !\n\nVotre numéro de membre est {no}. Votre carte est prête :\n{baglanti}'],
-      ['Welcome {ad}!', 'Welcome {ad}!\n\nYour member number is {no}. Your card is ready:\n{baglanti}'],
+      ['Hoş geldin {ad}!', 'Hoş geldin {ad}!\n\nÖdemeni aldık, artık üyesin. Üye numaran {no}.\n\nÜye sayfana bu e-posta adresiyle girersin, parola gerekmez:\n{baglanti}'],
+      ['Welkom {ad}!', 'Welkom {ad}!\n\nWe hebben je betaling ontvangen, je bent nu lid. Je lidnummer is {no}.\n\nOp je ledenpagina log je in met dit e-mailadres, zonder wachtwoord:\n{baglanti}'],
+      ['Bienvenue {ad} !', 'Bienvenue {ad} !\n\nNous avons reçu votre paiement, vous êtes maintenant membre. Votre numéro de membre est {no}.\n\nConnectez-vous à votre page de membre avec cette adresse e-mail, sans mot de passe :\n{baglanti}'],
+      ['Welcome {ad}!', 'Welcome {ad}!\n\nWe received your payment, so you are now a member. Your member number is {no}.\n\nSign in to your member page with this email address, no password needed:\n{baglanti}'],
     ),
   },
   rejected: {

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { secondBoardUser, seedBoardUser } from '../src/seed/data';
-import { addFiles, fillIn } from './apply';
+import { apply } from './apply';
 import { database, lastMail, mailCount, pick, portal, signIn } from './portal';
 
 // Invented members of our own, so the other tests keep theirs.
@@ -22,15 +22,6 @@ test.afterAll(() => {
   database("DELETE FROM members WHERE last_name = 'Kefil'");
 });
 
-async function apply(page: Page, email: string, references: Record<string, string>) {
-  await page.goto('/tr/uye-ol');
-  await pick(page, 'province', 'BE10');
-  await fillIn(page, email, { phone: '0470 99 99 99', ...references });
-  await addFiles(page);
-  await page.getByRole('button', { name: 'Başvuruyu gönder' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Başvurunu aldık');
-  return Number(database(`SELECT id FROM applications WHERE email = '${email}'`));
-}
 const states = (id: number) => database(`SELECT string_agg(position || ':' || state || ':' || coalesce(member_id::text, '-'), ' ' ORDER BY position, id) FROM application_references WHERE application_id = ${id} AND replaced_at IS NULL`);
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name }).filter({ hasText: 'adayın yazdığı' });
 

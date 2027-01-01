@@ -20,6 +20,16 @@ export async function saveNumber(payload: Payload, req: PayloadRequest, owner: O
   });
 }
 
+/** From someone who applied to the member they become. Nobody sees them on the way. */
+export async function passNumbers(payload: Payload, req: PayloadRequest, from: Owner, to: Owner) {
+  const { docs } = await payload.find({ collection: 'identity-records', where: belongsTo(from), pagination: false, depth: 0, req });
+  for (const { id, kind, sealed } of docs) {
+    const number = unseal(sealed, sealedFor(from, kind));
+    await payload.delete({ collection: 'identity-records', id, req });
+    await saveNumber(payload, req, to, kind, number);
+  }
+}
+
 /** Check first who asks. It is in the log before anyone sees it. */
 export async function openNumber(payload: Payload, req: PayloadRequest, owner: Owner, kind: NumberKind) {
   const { docs: [record] } = await payload.find({ collection: 'identity-records', where: where(owner, kind), limit: 1, depth: 0, req });
