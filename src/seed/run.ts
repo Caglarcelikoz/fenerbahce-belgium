@@ -12,6 +12,7 @@ import { fillForm } from './form';
 import { openStorage, seedNews } from './news';
 import { fillPages, seedPages } from './pages';
 import { fillSite } from './site';
+import { seedSponsors } from './sponsors';
 
 if (!isLocalDatabase(env.databaseUrl)) throw new Error('Seed data only goes into a database on this computer.');
 
@@ -38,6 +39,7 @@ if (users.totalDocs || members.totalDocs) {
   }
   await seedMessages(payload);
   await seedNews(payload);
+  await seedSponsors(payload);
   console.log('Fictional data loaded.');
 }
 if (await fillFees(payload)) console.log('First fee amounts loaded.');

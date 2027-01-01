@@ -34,7 +34,7 @@ export const SECTIONS: Section[] = [
           { href: '/mesajlar', label: 'Mesajlar', areas: ['members'], waiting: 'messages' },
         ],
       },
-      { label: 'Aidat', places: [{ href: '/aidat', label: 'Ödemeler', areas: ['payments'] }, { href: '/aidat/bekleyenler', label: 'Ödeme bekleyenler', areas: ['payments'], also: 'members' }] },
+      { label: 'Aidat', places: [{ href: '/aidat', label: 'Ödemeler', areas: ['payments'] }, { href: '/aidat/bekleyenler', label: 'Ödeme bekleyenler', areas: ['payments'], also: 'members' }, { href: '/aidat/sponsorlar', label: 'Sponsor ödemeleri', areas: ['payments'] }] },
       {
         label: 'Kurallar', places: [
           collection('fees', 'Aidat tutarları', 'rules'), global('payment-details', 'Banka hesabı', 'rules'), global('renewal-rules', 'Yenileme hatırlatmaları', 'rules'),
@@ -45,7 +45,7 @@ export const SECTIONS: Section[] = [
   },
   {
     key: 'content', label: 'İçerik', groups: [
-      { label: 'İçerik', places: [{ href: '/cms', label: 'İçerik özeti', areas: ['content', 'settings'] }, global('home', 'Ana sayfa', 'content'), collection('news', 'Haberler', 'content'), collection('pages', 'Sayfalar', 'content'), global('story', '20 yılın hikâyesi', 'content'), collection('photos', 'Fotoğraflar', 'content'), collection('documents', 'Belgeler', 'content')] },
+      { label: 'İçerik', places: [{ href: '/cms', label: 'İçerik özeti', areas: ['content', 'settings'] }, global('home', 'Ana sayfa', 'content'), collection('news', 'Haberler', 'content'), collection('pages', 'Sayfalar', 'content'), global('story', '20 yılın hikâyesi', 'content'), collection('sponsors', 'Sponsorlar', 'content'), collection('benefits', 'Üye avantajları', 'content'), collection('photos', 'Fotoğraflar', 'content'), collection('documents', 'Belgeler', 'content')] },
       {
         label: 'Site ayarları', places: [
           global('site-settings', 'Dernek ve görünüm', 'settings'), global('menus', 'Menüler', 'settings'), global('site-texts', 'Sabit metinler', 'settings'), global('content-texts', 'Haber ve sayfa metinleri', 'settings'),

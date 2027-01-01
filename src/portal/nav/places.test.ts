@@ -26,7 +26,7 @@ describe('menu of the portal', () => {
     expect(editor.map(({ key }) => key)).toEqual(['board', 'content']);
     expect(editor[1].groups.map(({ label }) => label)).toEqual(['İçerik']);
     const treasurer = openTo((area) => area === 'payments')[0].groups.flatMap(({ places }) => places.map(({ href }) => href));
-    expect(treasurer).toEqual(['/', '/aidat']);
+    expect(treasurer).toEqual(['/', '/aidat', '/aidat/sponsorlar']);
   });
 
   it('knows where a page belongs', () => {

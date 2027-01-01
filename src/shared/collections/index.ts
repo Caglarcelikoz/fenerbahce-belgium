@@ -16,11 +16,12 @@ import { Photos } from './photos';
 import { IdentityRecords, IdentityRules, PrivateFiles } from './private';
 import { RenewalRules } from './renewal-rules';
 import { siteGlobals } from './site';
+import { Benefits, SponsorContributions, Sponsors } from './sponsors';
 import { WaitingMembers } from './waiting';
 import { RememberedBrowsers, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
-export const collections: CollectionConfig[] = [logged(Members), logged(WaitingMembers), logged(MembershipPeriods), logged(Fees), logged(Payments), logged(Applications), logged(ApplicationReferences), logged(Tasks), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, ActivationLinks, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords), logged(News), logged(Pages), logged(Photos), logged(Documents)].map(withLanguages);
+export const collections: CollectionConfig[] = [logged(Members), logged(WaitingMembers), logged(MembershipPeriods), logged(Fees), logged(Payments), logged(Applications), logged(ApplicationReferences), logged(Tasks), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, ActivationLinks, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords), logged(News), logged(Pages), logged(Sponsors), logged(Benefits), logged(SponsorContributions), logged(Photos), logged(Documents)].map(withLanguages);
 
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {

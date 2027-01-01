@@ -23,7 +23,7 @@ export const Photos: CollectionConfig = {
     description: 'Sitede kullanılan fotoğraflar. Telefondan çekilen fotoğrafı olduğu gibi yükleyebilirsin. Kişilerin tanındığı fotoğraflarda önce izin al, çocuklarda velisinden.',
   },
   upload: {
-    disableLocalStorage: true, mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], crop: false, focalPoint: true, bulkUpload: false, pasteURL: false, cacheTags: false, displayPreview: true,
+    disableLocalStorage: true, mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'], crop: false, focalPoint: true, bulkUpload: false, pasteURL: false, cacheTags: false, displayPreview: true,
     adminThumbnail: ({ doc }) => (keyOf(doc) ? photoLink(keyOf(doc)!, 480) : null),
   },
   hooks: {
@@ -41,7 +41,7 @@ export const Photos: CollectionConfig = {
       async ({ data, req }) => {
         if (!req.file) return data;
         const saved = await savePhoto(req.file.data);
-        if (!saved) throw new ValidationError({ errors: [{ path: 'file', message: 'Bu dosya bir fotoğraf değil veya bozuk. JPEG, PNG veya WebP seç.' }] });
+        if (!saved) throw new ValidationError({ errors: [{ path: 'file', message: 'Bu dosya bir fotoğraf değil veya bozuk. JPEG, PNG, WebP veya SVG seç.' }] });
         return { ...data, ...saved };
       },
     ],

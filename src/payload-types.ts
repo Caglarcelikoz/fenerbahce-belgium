@@ -87,6 +87,9 @@ export interface Config {
     'identity-records': IdentityRecord;
     news: News;
     pages: Page;
+    sponsors: Sponsor;
+    benefits: Benefit;
+    'sponsor-contributions': SponsorContribution;
     photos: Photo;
     documents: Document;
     'payload-kv': PayloadKv;
@@ -116,6 +119,9 @@ export interface Config {
     'identity-records': IdentityRecordsSelect<false> | IdentityRecordsSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
+    benefits: BenefitsSelect<false> | BenefitsSelect<true>;
+    'sponsor-contributions': SponsorContributionsSelect<false> | SponsorContributionsSelect<true>;
     photos: PhotosSelect<false> | PhotosSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -1319,6 +1325,80 @@ export interface Document {
   height?: number | null;
 }
 /**
+ * Sitedeki sponsor panosunda görünen firmalar. Tutarlar ve ödemeler Yönetim bölümündedir.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors".
+ */
+export interface Sponsor {
+  id: number;
+  name: string;
+  /**
+   * PNG veya SVG en iyisidir. Logo beyaz zemin üzerinde görünür. Logosu yoksa firmanın adı görünür. Logoyu kullanmak için izin al.
+   */
+  logo?: (number | null) | Photo;
+  /**
+   * Örnek: Restoran
+   */
+  sector?: string | null;
+  city?: string | null;
+  /**
+   * https:// ile başlar. Boş kalabilir.
+   */
+  link?: string | null;
+  /**
+   * Logonun altında görünür. Boş kalabilir.
+   */
+  text?: string | null;
+  /**
+   * Küçük sayı önce gelir: 10, 20, 30…
+   */
+  position: number;
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Üye kartıyla bir sponsorda kazanılan indirim veya avantaj. Sponsoru gizlenen avantaj da görünmez.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "benefits".
+ */
+export interface Benefit {
+  id: number;
+  sponsor: number | Sponsor;
+  /**
+   * Büyük yazılır. Örnek: %10 veya 50 €
+   */
+  big?: string | null;
+  /**
+   * Örnek: Hafta sonu kahvaltısında
+   */
+  text?: string | null;
+  /**
+   * Küçük sayı önce gelir: 10, 20, 30…
+   */
+  position: number;
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsor-contributions".
+ */
+export interface SponsorContribution {
+  id: number;
+  sponsor: number | Sponsor;
+  year: number;
+  amount: number;
+  state: 'pledged' | 'paid' | 'cancelled';
+  paidOn?: string | null;
+  agreed?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1421,6 +1501,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'sponsors';
+        value: number | Sponsor;
+      } | null)
+    | ({
+        relationTo: 'benefits';
+        value: number | Benefit;
+      } | null)
+    | ({
+        relationTo: 'sponsor-contributions';
+        value: number | SponsorContribution;
       } | null)
     | ({
         relationTo: 'photos';
@@ -1848,6 +1940,49 @@ export interface PagesSelect<T extends boolean = true> {
   address?: T;
   oldAddresses?: T;
   menu?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors_select".
+ */
+export interface SponsorsSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  sector?: T;
+  city?: T;
+  link?: T;
+  text?: T;
+  position?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "benefits_select".
+ */
+export interface BenefitsSelect<T extends boolean = true> {
+  sponsor?: T;
+  big?: T;
+  text?: T;
+  position?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsor-contributions_select".
+ */
+export interface SponsorContributionsSelect<T extends boolean = true> {
+  sponsor?: T;
+  year?: T;
+  amount?: T;
+  state?: T;
+  paidOn?: T;
+  agreed?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2380,6 +2515,13 @@ export interface ContentText {
   neVideo?: string | null;
   neVideoText?: string | null;
   pgDocuments?: string | null;
+  bnTitle?: string | null;
+  bnText?: string | null;
+  bnEmpty?: string | null;
+  spTitle?: string | null;
+  spJoin?: string | null;
+  spPause?: string | null;
+  spPlay?: string | null;
   pgStory?: string | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
@@ -2933,6 +3075,13 @@ export interface ContentTextsSelect<T extends boolean = true> {
   neVideo?: T;
   neVideoText?: T;
   pgDocuments?: T;
+  bnTitle?: T;
+  bnText?: T;
+  bnEmpty?: T;
+  spTitle?: T;
+  spJoin?: T;
+  spPause?: T;
+  spPlay?: T;
   pgStory?: T;
   reviewed?: T;
   updatedAt?: T;

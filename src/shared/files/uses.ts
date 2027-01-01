@@ -6,12 +6,12 @@ import { MAIN } from '@/shared/languages/languages';
 /** A screen of the CMS that shows this file. */
 export type Use = { kind: string; title: string; href: string };
 
-const KINDS = { news: 'Haber', pages: 'Sayfa', story: '20 yılın hikâyesi' } as const;
+const KINDS = { news: 'Haber', pages: 'Sayfa', story: '20 yılın hikâyesi', sponsors: 'Sponsor' } as const;
 type Row = { kind: keyof typeof KINDS; id: number; title: string | null };
 
 const named = (rows: unknown): Use[] => (rows as Row[]).map(({ kind, id, title }) => ({ kind: KINDS[kind], title: title || 'Başlıksız', href: kind === 'story' ? '/cms/globals/story' : `/cms/collections/${kind}/${id}` }));
 
-/** Everywhere this photo stands: on top of news or a page, inside their text in any language, and in the story. */
+/** Everywhere this photo stands: on top of news or a page, inside their text in any language, in the story, and as a logo. */
 export async function usesOfPhoto(req: PayloadRequest, id: number): Promise<Use[]> {
   const db = await databaseOf(req.payload, req);
   const inText = sql`jsonb_build_object('id', ${id}::int)`;
@@ -23,6 +23,8 @@ export async function usesOfPhoto(req: PayloadRequest, id: number): Promise<Use[
       WHERE p.photo_id = ${id} OR EXISTS (SELECT 1 FROM pages_locales w WHERE w._parent_id = p.id AND jsonb_path_exists(w.body, '$.** ? (@.type == "upload" && @.value == $id)', ${inText}))
     UNION ALL
     SELECT 'story', m._parent_id, m.year || ' · ' || coalesce(t.title, '') FROM story_moments m LEFT JOIN story_moments_locales t ON t._parent_id = m.id AND t._locale = ${MAIN} WHERE m.photo_id = ${id}
+    UNION ALL
+    SELECT 'sponsors', id, name FROM sponsors WHERE logo_id = ${id}
     ORDER BY 1, 2`);
   return named(rows);
 }

@@ -17,6 +17,8 @@
   --text-lg: 1.125rem;
   --font-weight-semibold: 650;
   --spacing-side: clamp(18px, 4vw, 64px);
+  --animate-board: board linear infinite;
+  @keyframes board { to { transform: translateX(-50%); } }
   --breakpoint-lg: 67.5rem; /* from here the whole menu fits in the header */
 }
 
