@@ -15,5 +15,6 @@ export const readMenu = cache(async () => {
     ]);
     Object.assign(waiting, { applications: applications.totalDocs, messages: messages.totalDocs });
   }
+  if (sees('members') && sees('payments')) waiting.imported = (await payload.count({ collection: 'waiting-members', where: { state: { equals: 'waiting' } }, user, overrideAccess: false })).totalDocs;
   return { user, sections: openTo(sees), waiting };
 });

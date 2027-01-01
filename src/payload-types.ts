@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     members: Member;
+    'waiting-members': WaitingMember;
     'membership-periods': MembershipPeriod;
     fees: Fee;
     payments: Payment;
@@ -95,6 +96,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     members: MembersSelect<false> | MembersSelect<true>;
+    'waiting-members': WaitingMembersSelect<false> | WaitingMembersSelect<true>;
     'membership-periods': MembershipPeriodsSelect<false> | MembershipPeriodsSelect<true>;
     fees: FeesSelect<false> | FeesSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
@@ -474,6 +476,82 @@ export interface Member {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waiting-members".
+ */
+export interface WaitingMember {
+  id: number;
+  memberNumber: number;
+  firstName?: string | null;
+  lastName?: string | null;
+  state: 'waiting' | 'confirmed' | 'skipped';
+  doubts?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  details?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  numberKinds?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sealed?: string | null;
+  reason?: string | null;
+  member?: (number | null) | Member;
+  decidedBy?: (number | null) | BoardUser;
+  decidedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "board-users".
+ */
+export interface BoardUser {
+  id: number;
+  name: string;
+  role: 'administrator' | 'board-member' | 'content-editor';
+  member?: (number | null) | Member;
+  passwordSetAt?: string | null;
+  blockedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'board-users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "membership-periods".
  */
 export interface MembershipPeriod {
@@ -513,7 +591,8 @@ export interface Payment {
   feeType: 'standard' | 'women' | 'youth' | 'board' | 'business';
   support: number;
   paidOn: string;
-  method: 'bank' | 'cash';
+  dayUnknown?: boolean | null;
+  method: 'bank' | 'cash' | 'unknown';
   period?: (number | null) | MembershipPeriod;
   confirmedOn: string;
   confirmedBy?: (number | null) | BoardUser;
@@ -522,37 +601,6 @@ export interface Payment {
   reversalReason?: string | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "board-users".
- */
-export interface BoardUser {
-  id: number;
-  name: string;
-  role: 'administrator' | 'board-member' | 'content-editor';
-  member?: (number | null) | Member;
-  passwordSetAt?: string | null;
-  blockedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'board-users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -962,6 +1010,10 @@ export interface LogEntry {
     | 'application-rejected'
     | 'card-renewed'
     | 'changed-own'
+    | 'members-imported'
+    | 'waiting-confirmed'
+    | 'waiting-skipped'
+    | 'waiting-returned'
     | 'identity-deleted';
   by?: (number | null) | BoardUser;
   about?: (number | null) | BoardUser;
@@ -1076,7 +1128,7 @@ export interface IdentityRecord {
   id: number;
   member?: (number | null) | Member;
   application?: (number | null) | Application;
-  kind: 'belgian-number' | 'tc-number';
+  kind: 'belgian-number' | 'tc-number' | 'document-number' | 'passolig-number';
   sealed: string;
   updatedAt: string;
   createdAt: string;
@@ -1275,6 +1327,10 @@ export interface PayloadLockedDocument {
         value: number | Member;
       } | null)
     | ({
+        relationTo: 'waiting-members';
+        value: number | WaitingMember;
+      } | null)
+    | ({
         relationTo: 'membership-periods';
         value: number | MembershipPeriod;
       } | null)
@@ -1428,6 +1484,26 @@ export interface MembersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waiting-members_select".
+ */
+export interface WaitingMembersSelect<T extends boolean = true> {
+  memberNumber?: T;
+  firstName?: T;
+  lastName?: T;
+  state?: T;
+  doubts?: T;
+  details?: T;
+  numberKinds?: T;
+  sealed?: T;
+  reason?: T;
+  member?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "membership-periods_select".
  */
 export interface MembershipPeriodsSelect<T extends boolean = true> {
@@ -1462,6 +1538,7 @@ export interface PaymentsSelect<T extends boolean = true> {
   feeType?: T;
   support?: T;
   paidOn?: T;
+  dayUnknown?: T;
   method?: T;
   period?: T;
   confirmedOn?: T;

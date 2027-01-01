@@ -43,6 +43,7 @@ test('a board user signs in on the portal and sees members in every status', asy
   await expect(page).toHaveURL(/\/cms\/collections\/members(\?|$)/); // where they wanted to go
   expect(problems).toEqual([]);
 
+  await page.goto(`${portal}/cms/collections/members?limit=100`); // other tests add members as well
   for (const status of ['Aktif', 'Ödeme bekliyor', 'Süresi doldu', 'Üyelikten çıkarıldı']) {
     await expect(page.locator('.cell-status', { hasText: status }).first()).toBeVisible();
   }

@@ -1,7 +1,7 @@
 import type { CollectionConfig, Field } from 'payload';
 import { inArea, may, nobody } from '@/shared/access';
 import { FEE_TYPES, optionsOf } from '@/shared/members/labels';
-import { METHODS } from '@/shared/payments/labels';
+import { SAVED_METHODS } from '@/shared/payments/labels';
 import type { PaidFeeType } from '@/shared/payments/rules';
 
 const paid = Object.fromEntries(Object.entries(FEE_TYPES).filter(([type]) => type !== 'child')) as Record<PaidFeeType, string>;
@@ -48,7 +48,9 @@ export const Payments: CollectionConfig = {
     { name: 'feeType', label: 'Aidat türü', type: 'select', required: true, options: optionsOf(paid) },
     { name: 'support', label: 'Destek', ...euros, defaultValue: 0 },
     { name: 'paidOn', label: 'Ödeme tarihi', required: true, index: true, ...day },
-    { name: 'method', label: 'Yöntem', type: 'select', required: true, options: optionsOf(METHODS) },
+    // Only for a payment from the old workbook. `paidOn` then holds the last day of that year, so the totals per year are right.
+    { name: 'dayUnknown', label: 'Tarih bilinmiyor', type: 'checkbox', defaultValue: false },
+    { name: 'method', label: 'Yöntem', type: 'select', required: true, options: optionsOf(SAVED_METHODS) },
     // Empty as long as less than the fee came in, and after a reversal.
     { name: 'period', label: 'Dönem', type: 'relationship', relationTo: 'membership-periods', index: true },
     // Decides where a first period starts. After a correction this is the day of the first confirmation, see `confirmationDay`.

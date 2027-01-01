@@ -7,7 +7,7 @@ import { dateText, FEE_TYPES } from '@/shared/members/labels';
 import { today } from '@/shared/members/periods';
 import { dayInBelgium, memberStatus } from '@/shared/members/status';
 import { dueState } from '@/shared/payments/due';
-import { euro, METHODS, paymentState } from '@/shared/payments/labels';
+import { euro, SAVED_METHODS, paymentState } from '@/shared/payments/labels';
 import { payLink } from '@/shared/payments/pay-link';
 import { feeReference } from '@/shared/payments/reference';
 import { feeOn, minus } from '@/shared/payments/rules';
@@ -66,7 +66,7 @@ export async function MemberPayments({ member, me }: { member: Member; me: Typed
             return (
               <li key={payment.id} className="grid gap-1 border-t border-line py-3 wrap-anywhere first:border-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="tabular-nums"><b className={state === 'reversed' ? 'line-through' : undefined}>{euro(payment.amount)}</b> · {dateText(payment.paidOn)} · {METHODS[payment.method]}</span>
+                  <span className="tabular-nums"><b className={state === 'reversed' ? 'line-through' : undefined}>{euro(payment.amount)}</b> · {payment.dayUnknown ? `${payment.paidOn.slice(0, 4)}, tarih yok` : dateText(payment.paidOn)} · {SAVED_METHODS[payment.method]}</span>
                   <PaymentBadge state={state} />
                 </div>
                 <span className="text-sm text-muted">

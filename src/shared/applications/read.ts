@@ -1,5 +1,5 @@
 import { looksLikeEmail } from '@/shared/form-data';
-import { NUMBER_KINDS, type NumberKind, readNumber } from '@/shared/identity/numbers';
+import { ASKED_NUMBERS, type NumberKind, readNumber } from '@/shared/identity/numbers';
 import { GENDERS } from '@/shared/members/labels';
 import { internationalPhone } from '@/shared/members/phone';
 import { cityName, HOME_COUNTRY, isFormCountry, isProvince, postalCode } from '@/shared/members/places';
@@ -73,7 +73,7 @@ export function readApplication(typed: (name: string) => string, questions: Ques
   const [first, second] = references.map((reference) => reference.email ?? reference.phone);
   if (first && first === second) wrong('referenceContact1', 'same');
 
-  const numbers = (Object.keys(NUMBER_KINDS) as NumberKind[]).flatMap((kind) => {
+  const numbers = (Object.keys(ASKED_NUMBERS) as NumberKind[]).flatMap((kind) => {
     if (!typed(kind)) return [];
     const number = readNumber(kind, typed(kind));
     if (!number) wrong(kind, 'number');

@@ -74,7 +74,7 @@ export async function saveNumberStep(_: FormState, form: FormData): Promise<Form
   if (!identityIsOpen()) return { error: CLOSED };
   const kind = text(form, 'kind');
   const number = isNumberKind(kind) && readNumber(kind, text(form, 'number'));
-  if (!number || !isNumberKind(kind)) return { error: 'Bu numara doğru değil. 11 haneyi kontrol et.' };
+  if (!number || !isNumberKind(kind)) return { error: 'Bu numara doğru değil. Kimlik numaraları 11 hanedir, pasaport ve Passolig numarasında harf de olabilir.' };
   await saveNumber(payload, req, owner, kind, number);
   refresh();
   return { done: `${NUMBER_KINDS[kind]} kaydedildi.` };

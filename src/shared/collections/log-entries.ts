@@ -48,6 +48,10 @@ export const LOG_ACTIONS = {
   'application-rejected': 'Başvuruyu reddetti',
   'card-renewed': 'Yeni QR kodu verdi',
   'changed-own': 'Üye kendi bilgilerini değiştirdi',
+  'members-imported': 'Excel\'den üye listesini aldı',
+  'waiting-confirmed': 'Listedeki kişiyi üye yaptı',
+  'waiting-skipped': 'Listedeki kişiyi üye yapmadı',
+  'waiting-returned': 'Listedeki kişiyi yeniden sıraya aldı',
   'identity-deleted': 'Kimlik fotokopisi süresi dolunca silindi',
 } as const;
 export type LogAction = keyof typeof LOG_ACTIONS;

@@ -3,7 +3,7 @@ import { type Area } from '@/shared/roles/roles';
 // Every place of the portal, its own pages and the CMS pages together, so both show the same menu.
 
 /** Numbers behind a place: what waits for someone. */
-export type Waiting = Partial<Record<'applications' | 'messages', number>>;
+export type Waiting = Partial<Record<'applications' | 'messages' | 'imported', number>>;
 
 export type Place = {
   href: string;
@@ -30,6 +30,7 @@ export const SECTIONS: Section[] = [
           { href: '/', label: 'Genel bakış' },
           { href: '/basvurular', label: 'Başvurular', areas: ['members'], waiting: 'applications' },
           { href: '/uyeler', label: 'Üyeler', areas: ['members'], owns: '/cms/collections/members' },
+          { href: '/uyeler/aktarim', label: 'Excel listesi', areas: ['members'], also: 'payments', waiting: 'imported' },
           { href: '/mesajlar', label: 'Mesajlar', areas: ['members'], waiting: 'messages' },
         ],
       },

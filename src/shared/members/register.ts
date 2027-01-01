@@ -21,11 +21,11 @@ export async function together<Result>(req: PayloadRequest, work: () => Promise<
 /** One change of the register at a time, until the change is saved. */
 export const alone = async (payload: Payload, req: PayloadRequest) => (await databaseOf(payload, req)).execute(sql`SELECT pg_advisory_xact_lock(hashtext('member-register'))`);
 
-/** The next Member Number. Nobody else gets one until this change is saved. */
+/** The next Member Number. Nobody else gets one until this change is saved. The numbers of the old member list are taken, also while someone still waits for the board. */
 export async function nextNumber(payload: Payload, req: PayloadRequest) {
   await alone(payload, req);
   // Someone with a number cannot be deleted, so the highest one is always still there.
-  const { rows } = await (await databaseOf(payload, req)).execute(sql`SELECT coalesce(max(member_number), 0)::int + 1 AS next FROM members`);
+  const { rows } = await (await databaseOf(payload, req)).execute(sql`SELECT greatest((SELECT max(member_number) FROM members), (SELECT max(member_number) FROM waiting_members), 0)::int + 1 AS next`);
   return Number(rows[0].next);
 }
 

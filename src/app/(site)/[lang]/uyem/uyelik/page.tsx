@@ -25,7 +25,7 @@ export default async function MembershipPage() {
     payload.findByID({ collection: 'members', id, depth: 0, select: STATUS_FIELDS }),
     toPay(payload, id),
     payload.find({ collection: 'membership-periods', sort: '-startsOn', ...own }),
-    payload.find({ collection: 'payments', sort: '-paidOn', ...own, select: { paidOn: true, amount: true, support: true, method: true, period: true, reversedOn: true } }),
+    payload.find({ collection: 'payments', sort: '-paidOn', ...own, select: { paidOn: true, dayUnknown: true, amount: true, support: true, method: true, period: true, reversedOn: true } }),
   ]);
   const note = { booked: '', open: words.msPart, reversed: words.msReversed };
   return (
@@ -48,8 +48,8 @@ export default async function MembershipPage() {
                 return (
                   <li key={payment.id} className="flex items-start justify-between gap-4 border-b border-navy/20 py-3">
                     <div>
-                      <p className="text-lg">{dateText(payment.paidOn)}</p>
-                      <p className="text-sm">{[payment.method === 'cash' ? words.msCash : words.msBank, note[state]].filter(Boolean).join(' · ')}</p>
+                      <p className="text-lg">{payment.dayUnknown ? payment.paidOn.slice(0, 4) : dateText(payment.paidOn)}</p>
+                      <p className="text-sm">{[{ cash: words.msCash, bank: words.msBank, unknown: '' }[payment.method], note[state]].filter(Boolean).join(' · ')}</p>
                       {payment.support > 0 && state !== 'reversed' && <p className="text-sm">{fill(words.msSupport, { tutar: money(payment.support, language) })}</p>}
                     </div>
                     <b className={`text-lg font-semibold ${state === 'reversed' ? 'line-through' : ''}`}>{money(payment.amount, language)}</b>

@@ -1,5 +1,7 @@
 export const METHODS = { bank: 'Banka havalesi', cash: 'Nakit' } as const;
 export type Method = keyof typeof METHODS;
+/** Unknown only for a payment from the old workbook. */
+export const SAVED_METHODS = { ...METHODS, unknown: 'Yöntem bilinmiyor' } as const;
 
 /** Follows from the payment itself, see `paymentState`. */
 export const PAYMENT_STATES = { booked: 'Tamam', open: 'Eksik ödeme', reversed: 'Geri alındı' } as const;

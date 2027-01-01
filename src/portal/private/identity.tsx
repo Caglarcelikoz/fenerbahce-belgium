@@ -3,7 +3,7 @@ import { Form } from '@/portal/form';
 import { Select } from '@/portal/select';
 import { mayI, payloadClient } from '@/portal/session';
 import { fileOf } from '@/shared/files/private-files';
-import { NUMBER_KINDS, type NumberKind } from '@/shared/identity/numbers';
+import { ASKED_NUMBERS, NUMBER_KINDS, type NumberKind } from '@/shared/identity/numbers';
 import { identityIsOpen } from '@/shared/identity/seal';
 import { belongsTo, type Owner } from '@/shared/owner';
 import { dateText } from '@/shared/members/labels';
@@ -11,10 +11,9 @@ import { checkedStep, saveCopyStep, saveNumberStep, showNumberStep } from './act
 import { FileForm } from './file-form';
 import { OwnerFields, pageOf } from './owner';
 
-const KINDS = Object.entries(NUMBER_KINDS) as [NumberKind, string][];
-
 /** Whoever may view sees that something exists. Only an administrator opens it, and the log says so. */
 export async function Identity({ owner, closed }: { owner: Owner; /** Nothing can be added any more. */ closed?: boolean }) {
+  const kinds = Object.entries('member' in owner ? NUMBER_KINDS : ASKED_NUMBERS) as [NumberKind, string][];
   const [payload, mayOpen] = [await payloadClient(), await mayI('identity', 'edit')];
   const mayAdd = mayOpen && !closed && identityIsOpen();
   const [{ docs: records }, copy, { copyDays }] = await Promise.all([
@@ -35,7 +34,7 @@ export async function Identity({ owner, closed }: { owner: Owner; /** Nothing ca
       </div>
       {!identityIsOpen() && <p className="rounded-lg bg-[#FFF3BF] px-3.25 py-2.75 text-sm text-[#5C4700]">Kimlik bilgileri burada henüz kapalı. Gerçek başvurular başlayınca açılır.</p>}
       <div>
-        {KINDS.map(([kind, name]) => (
+        {kinds.map(([kind, name]) => (
           <div key={kind} className={row}>
             <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">{name}</h3><Badge tone={saved(kind) ? 'good' : 'plain'}>{saved(kind) ? 'Kayıtlı' : 'Yok'}</Badge></div>
             {mayOpen && saved(kind) && <Form action={showNumberStep} button="Göster" quiet>{id}<input type="hidden" name="kind" value={kind} /></Form>}
@@ -60,8 +59,8 @@ export async function Identity({ owner, closed }: { owner: Owner; /** Nothing ca
             <Form action={saveNumberStep} button="Kaydet">
               {id}
               <div className="fields">
-                <Select name="kind" label="Tür" options={KINDS} defaultValue={KINDS[0][0]} />
-                <label>Numara<input name="number" inputMode="numeric" autoComplete="off" maxLength={20} required /></label>
+                <Select name="kind" label="Tür" options={kinds} defaultValue={kinds[0][0]} />
+                <label>Numara<input name="number" autoComplete="off" maxLength={20} required /></label>
               </div>
             </Form>
           </div>

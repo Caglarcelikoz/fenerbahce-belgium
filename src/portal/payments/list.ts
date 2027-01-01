@@ -2,12 +2,12 @@ import type { Payment } from '@/payload-types';
 import { type Row, search } from '@/portal/members/list';
 import { dayInBelgium } from '@/shared/members/status';
 import { type DueState, dueState } from '@/shared/payments/due';
-import { METHODS, PAYMENT_STATES, type PaymentState, paymentState } from '@/shared/payments/labels';
+import { SAVED_METHODS, PAYMENT_STATES, type PaymentState, paymentState } from '@/shared/payments/labels';
 import { minus, sum } from '@/shared/payments/rules';
 
 // The list and the totals are made from the same payments, so they always agree.
 
-export const PAYMENT_FIELDS = { member: true, amount: true, expected: true, support: true, paidOn: true, method: true, period: true, reversedOn: true } as const;
+export const PAYMENT_FIELDS = { member: true, amount: true, expected: true, support: true, paidOn: true, dayUnknown: true, method: true, period: true, reversedOn: true } as const;
 type Saved = Pick<Payment, 'id' | keyof typeof PAYMENT_FIELDS>;
 export type PaymentRow = Omit<Saved, 'member' | 'paidOn'> & { member: number; paidOn: string; state: PaymentState };
 
@@ -15,7 +15,7 @@ export const asRow = (payment: Saved): PaymentRow => ({ ...payment, member: paym
 
 const yearOf = ({ paidOn }: { paidOn: string }) => paidOn.slice(0, 4);
 
-export type YearTotal = { year: string; count: number; total: number; fee: number; support: number; bank: number; cash: number };
+export type YearTotal = { year: string; count: number; total: number; fee: number; support: number; bank: number; cash: number; unknown: number };
 
 /** Income per calendar year, by the date of payment. What was reversed never came in; a part of a fee did. */
 export function yearTotals(rows: PaymentRow[]): YearTotal[] {
@@ -23,7 +23,7 @@ export function yearTotals(rows: PaymentRow[]): YearTotal[] {
   return [...years].sort(([a], [b]) => b.localeCompare(a)).map(([year, paid]) => {
     const [total, support] = [sum(paid.map(({ amount }) => amount)), sum(paid.map((row) => row.support))];
     const by = (method: PaymentRow['method']) => sum(paid.filter((row) => row.method === method).map(({ amount }) => amount));
-    return { year, count: paid.length, total, fee: minus(total, support), support, bank: by('bank'), cash: by('cash') };
+    return { year, count: paid.length, total, fee: minus(total, support), support, bank: by('bank'), cash: by('cash'), unknown: by('unknown') };
   });
 }
 
@@ -33,7 +33,7 @@ export type PaymentFilter = { ara: string; yil: string; yontem: string; durum: s
 export function readPaymentFilter(query: Record<string, string | string[] | undefined>): PaymentFilter {
   const get = (name: string) => (typeof query[name] === 'string' ? query[name].trim().slice(0, 100) : '');
   const known = (value: string, options: object) => (Object.hasOwn(options, value) ? value : '');
-  return { ara: get('ara'), yil: /^\d{4}$/.test(get('yil')) ? get('yil') : '', yontem: known(get('yontem'), METHODS), durum: known(get('durum'), PAYMENT_STATES) };
+  return { ara: get('ara'), yil: /^\d{4}$/.test(get('yil')) ? get('yil') : '', yontem: known(get('yontem'), SAVED_METHODS), durum: known(get('durum'), PAYMENT_STATES) };
 }
 
 export function choosePayments(rows: PaymentRow[], filter: PaymentFilter, members: Row[]) {

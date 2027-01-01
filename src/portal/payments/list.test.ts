@@ -10,8 +10,8 @@ describe('totals per year', () => {
   it('go by the date of payment, with parts of a fee and without what was reversed', () => {
     const rows = [payment(80, '2026-12-31'), payment(100.1, '2027-01-01', { support: 20.1 }), payment(30.2, '2027-05-01', { period: null, method: 'cash' }), payment(80, '2027-05-01', { reversedOn: '2027-05-02T12:00:00.000Z', period: null })];
     expect(yearTotals(rows)).toEqual([
-      { year: '2027', count: 2, total: 130.3, fee: 110.2, support: 20.1, bank: 100.1, cash: 30.2 },
-      { year: '2026', count: 1, total: 80, fee: 80, support: 0, bank: 80, cash: 0 },
+      { year: '2027', count: 2, total: 130.3, fee: 110.2, support: 20.1, bank: 100.1, cash: 30.2, unknown: 0 },
+      { year: '2026', count: 1, total: 80, fee: 80, support: 0, bank: 80, cash: 0, unknown: 0 },
     ]);
   });
 });

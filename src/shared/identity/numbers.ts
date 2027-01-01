@@ -1,4 +1,7 @@
-export const NUMBER_KINDS = { 'belgian-number': 'Belçika kimlik no', 'tc-number': 'T.C. kimlik no' } as const;
+/** What the application form asks for. */
+export const ASKED_NUMBERS = { 'belgian-number': 'Belçika kimlik no', 'tc-number': 'T.C. kimlik no' } as const;
+/** The rest came with the old member list, where people also gave a passport or another card. */
+export const NUMBER_KINDS = { ...ASKED_NUMBERS, 'document-number': 'Pasaport veya belge no', 'passolig-number': 'Passolig no' } as const;
 export type NumberKind = keyof typeof NUMBER_KINDS;
 export const isNumberKind = (value: string): value is NumberKind => Object.hasOwn(NUMBER_KINDS, value);
 
@@ -16,9 +19,10 @@ const isTurkish = (number: string) => {
   return d[0] !== 0 && (((odd * 7 - even) % 10) + 10) % 10 === d[9] && d.slice(0, 10).reduce((sum, digit) => sum + digit, 0) % 10 === d[10];
 };
 
-/** The eleven digits, or null when they cannot be right. */
+/** The eleven digits, or null when they cannot be right. Nothing checks a passport: it only has to look like a number. */
 export function readNumber(kind: NumberKind, typed: string) {
   const number = digits(typed);
+  if (kind === 'document-number' || kind === 'passolig-number') return /^(?=.*\d)[A-Z\d]{5,20}$/.test(number.toUpperCase()) ? number.toUpperCase() : null;
   return /^\d{11}$/.test(number) && (kind === 'tc-number' ? isTurkish : isBelgian)(number) ? number : null;
 }
 
