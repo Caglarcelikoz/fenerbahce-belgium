@@ -190,6 +190,13 @@ test('the same member cannot be both references, and who may only look gets no b
   await expect(page.getByText('Diğer referansla aynı üye')).toBeVisible();
   await expect(page.getByText('Üye kaydı olmadan kabul et')).toHaveCount(0);
 
+  // Without a member record nobody can vouch. The page says so, and where to change it.
+  database(`UPDATE board_users SET member_id = NULL WHERE member_id = ${people.admin}`);
+  await page.reload();
+  await expect(page.getByText('Ben referans oluyorum')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Kullanıcılar sayfasında bağla' }).click();
+  await expect(page).toHaveURL(`${portal}/sistem/kullanicilar`);
+
   const levels = database('SELECT coalesce(levels::text, \'\') FROM role_levels');
   try {
     await page.goto(`${portal}/sistem/roller`);

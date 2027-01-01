@@ -11,7 +11,7 @@ import { REFERENCE_STATES } from '@/shared/collections/applications';
 import { dateText, memberNumberText } from '@/shared/members/labels';
 import { placeText } from '@/shared/members/places';
 import { memberStatus } from '@/shared/members/status';
-import { fullName, type Person, REASONS } from '@/shared/references/match';
+import { fullName, mayVouch, type Person, REASONS } from '@/shared/references/match';
 import { allPeople, allReferences, matchOf, mayAccept, mayTakeOver } from '@/shared/references/references';
 import { askAgainStep, askOtherStep, chooseStep, confirmStep, giveBackStep, takeOverStep } from './actions';
 
@@ -116,6 +116,11 @@ export async function References({ application, me, closed }: { application: App
           );
         })}
       </ul>
+      {mayEdit && current.some(({ state }) => state !== 'confirmed') && !(own && mayVouch(own)) && (
+        <p className="border-t border-line pt-3.5 text-sm text-muted">
+          {own ? 'Kendin referans olamazsın, çünkü üyeliğin aktif değil.' : <>Kendin referans olmak ister misin? Önce hesabın üye kaydına bağlanmalı. {(await mayI('system', 'edit')) ? <Link href="/sistem/kullanicilar">Kullanıcılar sayfasında bağla</Link> : 'Bunu bir yönetici yapabilir.'}</>}
+        </p>
+      )}
       {former.length > 0 && (
         <div className="border-t border-line pt-3.5 text-sm text-muted">
           <h3 className="font-semibold">Önceki referanslar</h3>
