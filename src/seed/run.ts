@@ -9,12 +9,14 @@ import { secondBoardUser, seedBoardUser, seedEditor, seedMembers } from './data'
 import { exampleFees, fillFees } from './fees';
 import { seedMessages } from './messages';
 import { fillForm } from './form';
-import { seedNews } from './news';
+import { openStorage, seedNews } from './news';
+import { fillPages, seedPages } from './pages';
 import { fillSite } from './site';
 
 if (!isLocalDatabase(env.databaseUrl)) throw new Error('Seed data only goes into a database on this computer.');
 
 const payload = await getPayload({ config });
+await openStorage();
 const [users, members] = await Promise.all([payload.count({ collection: 'board-users' }), payload.count({ collection: 'members' })]);
 
 // The example that Belgian banks use in their own documents. Never online: a real member could pay to it.
@@ -40,5 +42,9 @@ if (users.totalDocs || members.totalDocs) {
 }
 if (await fillFees(payload)) console.log('First fee amounts loaded.');
 if (await fillSite(payload)) console.log('First menus and texts of the site loaded.');
+if (await fillPages(payload)) {
+  await seedPages(payload);
+  console.log('First pages loaded, with example texts.');
+}
 if (await fillForm(payload, true)) console.log('Application form opened with example questions.');
 process.exit(0);

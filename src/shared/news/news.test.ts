@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 
 vi.mock('@/shared/env', () => ({ env: { payloadSecret: 'test', siteUrl: 'https://example.com' } }));
 const { newsIdOf, newsPath } = await import('./news');
-const { newsOfPreview, previewLink } = await import('./preview');
+const { previewLink, previewOf } = await import('@/shared/preview');
 
 it('makes a readable address in which only the number counts', () => {
   expect(newsPath(7, 'Şampiyonluk gecesi: IĞDIR’dan İzmir’e!')).toBe('/haber/7-sampiyonluk-gecesi-igdir-dan-izmir-e');
@@ -13,9 +13,10 @@ it('makes a readable address in which only the number counts', () => {
 
 it('opens a preview for a day, and only the right one', () => {
   const now = Date.parse('2027-01-01T12:00:00Z');
-  const code = new URL(previewLink(7, 'nl', now)).pathname.split('/').at(-1)!;
-  expect(newsOfPreview(code, now)).toBe(7);
-  expect(newsOfPreview(code, now + 25 * 3_600_000)).toBeNull();
-  expect(newsOfPreview(code.replace(/^7/, '8'), now)).toBeNull();
-  expect(newsOfPreview('7', now)).toBeNull();
+  const code = new URL(previewLink('news', 7, 'nl', now)).pathname.split('/').at(-1)!;
+  expect(previewOf(code, now)).toEqual({ kind: 'news', id: 7 });
+  expect(previewOf(code, now + 25 * 3_600_000)).toBeNull();
+  expect(previewOf(code.replace(/^h7/, 'h8'), now)).toBeNull();
+  expect(previewOf(code.replace(/^h/, 's'), now)).toBeNull(); // a page with the same number
+  expect(previewOf('h7', now)).toBeNull();
 });

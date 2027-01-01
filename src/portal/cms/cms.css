@@ -92,3 +92,8 @@ label.field-label:not(.unstyled) { font-size: 15px; font-weight: 600; }
   :root, html[data-theme=light] { --gutter-h: 16px; }
   .template-default, .template-default--nav-open, .template-default--nav-hydrated.template-default--nav-open { display: block; }
 }
+.uses { margin-bottom: var(--base); padding: 14px 18px; border: 1px solid #DDE1EA; border-radius: 12px; font-size: 15px; line-height: 1.5; }
+.uses h2 { margin: 0 0 4px; font: inherit; font-weight: 650; }
+.uses p { margin: 0; color: #4B556B; }
+.uses ul { margin: 0; padding-left: 20px; }
+.uses a { font-weight: 600; }

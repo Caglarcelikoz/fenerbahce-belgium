@@ -24,7 +24,7 @@ export type NewsItem = {
 };
 export type Article = NewsItem & { body: Node[]; description: string; photos: Record<string, Photo>; /** In which languages it is published. */ languages: Language[] };
 
-const inEach = <Value>(value: unknown) => (value ?? {}) as Partial<Record<Language, Value | null>>;
+export const inEach = <Value>(value: unknown) => (value ?? {}) as Partial<Record<Language, Value | null>>;
 
 function photo(saved: SavedPhoto, language: Language): Photo | null {
   const { key, width, height, focalX, focalY } = saved;
@@ -32,7 +32,7 @@ function photo(saved: SavedPhoto, language: Language): Photo | null {
   return { src: photoLink(key, 960), sources: photoSources(key, width), width, height, alt: pick(saved.alt as unknown as Translated, language).text, focus: `${focalX ?? 50}% ${focalY ?? 50}%` };
 }
 
-async function photosOf(payload: Payload, ids: unknown[], language: Language) {
+export async function photosOf(payload: Payload, ids: unknown[], language: Language) {
   const known = [...new Set(ids.filter((id): id is number => typeof id === 'number'))];
   const { docs } = known.length ? await payload.find({ collection: 'photos', where: { id: { in: known } }, locale: 'all', depth: 0, pagination: false }) : { docs: [] };
   return Object.fromEntries(docs.flatMap((saved) => { const shown = photo(saved, language); return shown ? [[String(saved.id), shown]] : []; }));
@@ -47,7 +47,7 @@ function summary(doc: News, language: Language, photos: Record<string, Photo>): 
 }
 
 /** A translation only counts when it is published itself. */
-const publishedIn = (doc: News) => LANGUAGE_CODES.filter((code) => inEach<string>(doc.state)[code] === 'published');
+export const publishedIn = (doc: { state?: unknown }) => LANGUAGE_CODES.filter((code) => inEach<string>(doc.state)[code] === 'published');
 const online = (): Where => ({ and: [{ [`state.${MAIN}`]: { equals: 'published' } }, { publishOn: { less_than_equal: new Date().toISOString() } }] });
 
 export const newsList = timely('news-list', async (language: Language, page: number) => {

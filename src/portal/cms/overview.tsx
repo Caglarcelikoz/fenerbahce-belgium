@@ -9,12 +9,16 @@ import { LanguageBadges } from './language-badges';
 const LOOK_BACK = 100;
 const SHOWN = 10;
 
+type Unfinished = { kind: 'news' | 'pages'; id: number; publishOn?: string; title?: Translated; state?: Record<string, string> };
+const KINDS = { news: 'Haber', pages: 'Sayfa' };
+
 /** The first screen of the CMS: what people do most, and what is not finished yet. */
 export async function Overview() {
   const [user, payload, sees, mayWrite, maySet] = await Promise.all([requireBoardUser(), payloadClient(), mayI('content', 'view'), mayI('content', 'edit'), mayI('settings', 'view')]);
   if (!sees && !maySet) redirect('/');
-  const news = sees ? (await payload.find({ collection: 'news', locale: 'all', sort: '-publishOn', limit: LOOK_BACK, depth: 0, select: { title: true, state: true, publishOn: true }, user, overrideAccess: false })).docs : [];
-  const unfinished = news.map((doc) => doc as unknown as { id: number; publishOn: string; title?: Translated; state?: Record<string, string> }).filter((doc) => textStates(doc).some(([, state]) => state !== 'published'));
+  const all = { locale: 'all', limit: LOOK_BACK, depth: 0, user, overrideAccess: false } as const;
+  const [news, pages] = sees ? await Promise.all([payload.find({ collection: 'news', sort: '-publishOn', select: { title: true, state: true, publishOn: true }, ...all }), payload.find({ collection: 'pages', sort: '-updatedAt', select: { title: true, state: true }, ...all })]) : [{ docs: [] }, { docs: [] }];
+  const unfinished = [...pages.docs.map((doc) => ({ ...doc, kind: 'pages' })), ...news.docs.map((doc) => ({ ...doc, kind: 'news' }))].map((doc) => doc as unknown as Unfinished).filter((doc) => textStates(doc).some(([, state]) => state !== 'published'));
   const now = new Date().toISOString();
   return (
     <div className="overview">
@@ -23,6 +27,7 @@ export async function Overview() {
       {mayWrite && (
         <p className="overview-buttons">
           <Link href={`/cms/collections/news/create?locale=${MAIN}`} prefetch={false}>Yeni haber</Link>
+          <Link href={`/cms/collections/pages/create?locale=${MAIN}`} prefetch={false}>Yeni sayfa</Link>
           <Link href={`/cms/collections/photos/create?locale=${MAIN}`} prefetch={false}>Fotoğraf yükle</Link>
           <Link href={`/cms/globals/home?locale=${MAIN}`} prefetch={false}>Ana sayfayı düzenle</Link>
         </p>
@@ -35,10 +40,10 @@ export async function Overview() {
               {unfinished.slice(0, SHOWN).map((doc) => {
                 const first = textStates(doc).find(([, state]) => state !== 'published')![0];
                 return (
-                  <li key={doc.id}>
+                  <li key={`${doc.kind}${doc.id}`}>
                     <div>
-                      <Link href={`/cms/collections/news/${doc.id}?locale=${first}`} prefetch={false}>{pick(doc.title, MAIN).text || 'Başlıksız haber'}</Link>
-                      <span>Haber{doc.state?.[MAIN] === 'published' && doc.publishOn > now && ` · ${dateText(doc.publishOn)} tarihinde yayında`}</span>
+                      <Link href={`/cms/collections/${doc.kind}/${doc.id}?locale=${first}`} prefetch={false}>{pick(doc.title, MAIN).text || 'Başlıksız'}</Link>
+                      <span>{KINDS[doc.kind]}{doc.state?.[MAIN] === 'published' && doc.publishOn && doc.publishOn > now && ` · ${dateText(doc.publishOn)} tarihinde yayında`}</span>
                     </div>
                     <LanguageBadges doc={doc} open />
                   </li>
@@ -46,7 +51,7 @@ export async function Overview() {
               })}
             </ul>
           ) : <p>Her şey yayında.</p>}
-          {unfinished.length > SHOWN && <p>{unfinished.length - SHOWN} haber daha var. <Link href="/cms/collections/news" prefetch={false}>Bütün haberler</Link></p>}
+          {unfinished.length > SHOWN && <p>{unfinished.length - SHOWN} metin daha var: <Link href="/cms/collections/news" prefetch={false}>Haberler</Link>, <Link href="/cms/collections/pages" prefetch={false}>Sayfalar</Link></p>}
         </section>
       )}
     </div>

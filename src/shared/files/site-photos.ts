@@ -11,7 +11,7 @@ export const LARGEST_PHOTO = WIDTHS.at(-1)!;
 const nameOf = (key: string, width: number) => `photos/${key}-${width}.webp`;
 
 /** The address visitors load files from: the public bucket, or the stand-in on this computer. */
-const publicAddress = () => (process.env.VERCEL ? process.env.R2_PUBLIC_URL?.trim().replace(/\/$/, '') : storageOf('public').address);
+export const publicAddress = () => (process.env.VERCEL ? process.env.R2_PUBLIC_URL?.trim().replace(/\/$/, '') : storageOf('public').address);
 export const photoLink = (key: string, width: number) => `${publicAddress()}/${nameOf(key, width)}`;
 
 /** Never offers a width the photo does not really have. */

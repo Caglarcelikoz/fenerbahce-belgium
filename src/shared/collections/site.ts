@@ -81,6 +81,25 @@ export const siteGlobals: GlobalConfig[] = [
     admin: { group: 'İçerik' },
     fields: [translated({ name: 'title', label: 'Başlık' }), translated({ name: 'text', label: 'Metin' }, 'textarea'), reviewed],
   }),
+  siteGlobal('content', {
+    slug: 'story',
+    label: '20 yılın hikâyesi',
+    admin: { group: 'İçerik', description: 'Derneğin önemli anları, sırayla. “Hakkımızda” gibi bir sayfanın altında görünür. Sırayı sürükleyerek değiştirirsin.' },
+    fields: [
+      {
+        name: 'moments', label: 'Anlar', type: 'array', labels: { singular: 'An', plural: 'Anlar' }, maxRows: 40,
+        admin: { initCollapsed: true, components: { RowLabel: '/portal/cms/moment-row#MomentRow' } },
+        fields: [
+          { name: 'year', label: 'Yıl', type: 'text', required: true, maxLength: 9, admin: { width: '30%', description: 'Örnek: 2007' } },
+          translated({ name: 'title', label: 'Başlık', maxLength: 80 }),
+          translated({ name: 'text', label: 'Metin', maxLength: 600 }, 'textarea'),
+          { name: 'photo', label: 'Fotoğraf', type: 'upload', relationTo: 'photos' },
+          { name: 'visible', label: 'Sitede görünsün', type: 'checkbox', defaultValue: true },
+        ],
+      },
+      reviewed,
+    ],
+  }),
   siteGlobal('settings', {
     slug: 'site-settings',
     label: 'Dernek ve görünüm',
@@ -140,8 +159,8 @@ export const siteGlobals: GlobalConfig[] = [
   }),
   siteGlobal('settings', {
     slug: 'content-texts',
-    label: 'Haber metinleri',
-    admin: { group: 'Site ayarları', description: 'Haber sayfalarındaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.' },
+    label: 'Haber ve sayfa metinleri',
+    admin: { group: 'Site ayarları', description: 'Haberlerdeki ve sayfalardaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.' },
     fields: [...CONTENT_TEXT_KEYS.map((key) => wordsField(key, CONTENT_TEXTS[key])), reviewed],
   }),
   siteGlobal('settings', {

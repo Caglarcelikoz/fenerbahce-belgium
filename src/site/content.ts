@@ -11,6 +11,7 @@ import { WARNING } from '@/shared/collections/applications';
 import { SITE_TAG } from '@/shared/collections/site';
 import { isLanguage, type Language, MAIN, pick, type Translated } from '@/shared/languages/languages';
 import { today } from '@/shared/members/periods';
+import { type Addressed, pageAt, pageOfLink } from '@/shared/pages/addresses';
 import { feeOn } from '@/shared/payments/rules';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
 import { CONTENT_TEXT_KEYS, type ContentTexts } from '@/shared/site-settings/content-texts';
@@ -30,10 +31,12 @@ export const keep = <Arguments extends unknown[], Result>(name: string, read: (.
 
 type Row = { id?: string | null; label?: unknown; link?: string | null; visible?: boolean | null };
 
-function menu(rows: Row[] | null | undefined, language: Language) {
+/** A link to a page that is a draft or was removed stays away, so the menu never leads nowhere. */
+function menu(rows: Row[] | null | undefined, language: Language, pages: Addressed[]) {
   return (rows ?? []).flatMap(({ id, label, link, visible }) => {
     const shown = pick(label as Translated, language);
-    return visible && shown.text && checkLink(link) === true ? [{ id: String(id), ...shown, link: address(link!, language) }] : [];
+    const page = pageOfLink(link);
+    return visible && shown.text && checkLink(link) === true && (!page || pageAt(pages, page)) ? [{ id: String(id), ...shown, link: address(link!, language) }] : [];
   });
 }
 
@@ -44,10 +47,11 @@ export const address = (link: string, language: Language) => (isOwnPage(link) ? 
 export const shell = keep(`shell:${TEXT_KEYS}`, async (language: Language) => {
   const payload = await getPayload({ config });
   const all = { locale: 'all', depth: 0 } as const;
-  const [settings, menus, texts] = await Promise.all([
+  const [settings, menus, texts, { docs: pages }] = await Promise.all([
     payload.findGlobal({ slug: 'site-settings', ...all }),
     payload.findGlobal({ slug: 'menus', ...all }),
     payload.findGlobal({ slug: 'site-texts', locale: language, depth: 0 }),
+    payload.find({ collection: 'pages', where: { [`state.${MAIN}`]: { equals: 'published' } }, pagination: false, ...all, select: { address: true, oldAddresses: true } }),
   ]);
   const { bar } = settings;
   const barText = pick(bar?.text as Translated, language);
@@ -59,8 +63,8 @@ export const shell = keep(`shell:${TEXT_KEYS}`, async (language: Language) => {
     email: settings.email ?? '',
     socials: (settings.socials ?? []).map(({ id, label, url }) => ({ id: String(id), label, url })),
     bar: bar?.visible && barText.text ? { ...barText, link: bar.link && checkLink(bar.link) === true ? address(bar.link, language) : '' } : null,
-    header: menu(menus.header, language),
-    footer: menu(menus.footer, language),
+    header: menu(menus.header, language, pages),
+    footer: menu(menus.footer, language, pages),
     colours: { yellow: isColour(settings.yellow) ? settings.yellow : COLOURS.yellow, navy: isColour(settings.navy) ? settings.navy : COLOURS.navy },
   };
 });

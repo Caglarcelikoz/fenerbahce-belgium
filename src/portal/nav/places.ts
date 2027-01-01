@@ -44,10 +44,10 @@ export const SECTIONS: Section[] = [
   },
   {
     key: 'content', label: 'İçerik', groups: [
-      { label: 'İçerik', places: [{ href: '/cms', label: 'İçerik özeti', areas: ['content', 'settings'] }, global('home', 'Ana sayfa', 'content'), collection('news', 'Haberler', 'content'), collection('photos', 'Fotoğraflar', 'content')] },
+      { label: 'İçerik', places: [{ href: '/cms', label: 'İçerik özeti', areas: ['content', 'settings'] }, global('home', 'Ana sayfa', 'content'), collection('news', 'Haberler', 'content'), collection('pages', 'Sayfalar', 'content'), global('story', '20 yılın hikâyesi', 'content'), collection('photos', 'Fotoğraflar', 'content'), collection('documents', 'Belgeler', 'content')] },
       {
         label: 'Site ayarları', places: [
-          global('site-settings', 'Dernek ve görünüm', 'settings'), global('menus', 'Menüler', 'settings'), global('site-texts', 'Sabit metinler', 'settings'), global('content-texts', 'Haber metinleri', 'settings'),
+          global('site-settings', 'Dernek ve görünüm', 'settings'), global('menus', 'Menüler', 'settings'), global('site-texts', 'Sabit metinler', 'settings'), global('content-texts', 'Haber ve sayfa metinleri', 'settings'),
           global('member-texts', 'Üye kartı ve üyelik metinleri', 'settings'), global('application-texts', 'Başvuru formu metinleri', 'settings'),
         ],
       },

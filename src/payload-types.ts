@@ -84,7 +84,9 @@ export interface Config {
     'private-files': PrivateFile;
     'identity-records': IdentityRecord;
     news: News;
+    pages: Page;
     photos: Photo;
+    documents: Document;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -109,7 +111,9 @@ export interface Config {
     'private-files': PrivateFilesSelect<false> | PrivateFilesSelect<true>;
     'identity-records': IdentityRecordsSelect<false> | IdentityRecordsSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     photos: PhotosSelect<false> | PhotosSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -122,6 +126,7 @@ export interface Config {
     ('false' | 'none' | 'null') | false | null | ('tr' | 'nl' | 'fr' | 'en') | ('tr' | 'nl' | 'fr' | 'en')[];
   globals: {
     home: Home;
+    story: Story;
     'site-settings': SiteSetting;
     menus: Menu;
     'site-texts': SiteText;
@@ -137,6 +142,7 @@ export interface Config {
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
+    story: StorySelect<false> | StorySelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     menus: MenusSelect<false> | MenusSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
@@ -1131,6 +1137,18 @@ export interface Photo {
    * Göremeyenlere okunur ve Google’a yardım eder. Örnek: “Lokalde maç izleyen taraftarlar”.
    */
   alt?: string | null;
+  /**
+   * Uzaktan çekilmiş bir kalabalık sayılmaz.
+   */
+  people?: ('none' | 'adults' | 'children') | null;
+  /**
+   * Çocuklarda izni velisi verir.
+   */
+  consent?: boolean | null;
+  /**
+   * Yalnızca yönetim görür. Örnek: “Annesi, WhatsApp, 12.01.2027”.
+   */
+  consentNote?: string | null;
   key?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1143,6 +1161,90 @@ export interface Photo {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * Hakkımızda, tüzük ve gizlilik gibi kalıcı sayfalar. Her dilin kendi taslağı ve yayını vardır. Önizleme, son kaydettiğin hâli gösterir.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  title?: string | null;
+  /**
+   * Sayfanın üstünde geniş görünür. Yatay fotoğraflar en iyi durur. Boş bırakabilirsin.
+   */
+  photo?: (number | null) | Photo;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Metnin altında indirilecek belge olarak görünür. Örnek: tüzük.
+   */
+  documents?: (number | Document)[] | null;
+  story?: boolean | null;
+  /**
+   * Google’da ve paylaşılan bağlantıda görünür. Boş bırakırsan metnin başı kullanılır.
+   */
+  description?: string | null;
+  /**
+   * Türkçesi taslaksa sayfa hiçbir dilde görünmez ve menüde de gizlenir.
+   */
+  state?: ('draft' | 'published') | null;
+  /**
+   * Boş bırakırsan başlıktan oluşur. Değiştirirsen eski bağlantılar çalışmaya devam eder.
+   */
+  address?: string | null;
+  oldAddresses?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Menünün sonuna eklenir. Sırayı bir yönetici Menüler sayfasında değiştirir.
+   */
+  menu?: ('none' | 'header' | 'footer') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Sitede herkesin açabildiği PDF belgeleri, örneğin tüzük. Üyelerin bilgilerini içeren bir belgeyi buraya yükleme.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  /**
+   * Sitede bu ad görünür. Örnek: “Tüzük 2026 (PDF)”.
+   */
+  name?: string | null;
+  key?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1237,8 +1339,16 @@ export interface PayloadLockedDocument {
         value: number | News;
       } | null)
     | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
         relationTo: 'photos';
         value: number | Photo;
+      } | null)
+    | ({
+        relationTo: 'documents';
+        value: number | Document;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1610,10 +1720,31 @@ export interface NewsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  photo?: T;
+  body?: T;
+  documents?: T;
+  story?: T;
+  description?: T;
+  state?: T;
+  address?: T;
+  oldAddresses?: T;
+  menu?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "photos_select".
  */
 export interface PhotosSelect<T extends boolean = true> {
   alt?: T;
+  people?: T;
+  consent?: T;
+  consentNote?: T;
   key?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1626,6 +1757,23 @@ export interface PhotosSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  name?: T;
+  key?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1675,6 +1823,34 @@ export interface Home {
   id: number;
   title?: string | null;
   text?: string | null;
+  /**
+   * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
+   */
+  reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Derneğin önemli anları, sırayla. “Hakkımızda” gibi bir sayfanın altında görünür. Sırayı sürükleyerek değiştirirsin.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "story".
+ */
+export interface Story {
+  id: number;
+  moments?:
+    | {
+        /**
+         * Örnek: 2007
+         */
+        year: string;
+        title?: string | null;
+        text?: string | null;
+        photo?: (number | null) | Photo;
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
@@ -2068,7 +2244,7 @@ export interface SiteText {
   createdAt?: string | null;
 }
 /**
- * Haber sayfalarındaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.
+ * Haberlerdeki ve sayfalardaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "content-texts".
@@ -2088,6 +2264,8 @@ export interface ContentText {
   neOlder?: string | null;
   neVideo?: string | null;
   neVideoText?: string | null;
+  pgDocuments?: string | null;
+  pgStory?: string | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
@@ -2450,6 +2628,26 @@ export interface HomeSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "story_select".
+ */
+export interface StorySelect<T extends boolean = true> {
+  moments?:
+    | T
+    | {
+        year?: T;
+        title?: T;
+        text?: T;
+        photo?: T;
+        visible?: T;
+        id?: T;
+      };
+  reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -2608,6 +2806,8 @@ export interface ContentTextsSelect<T extends boolean = true> {
   neOlder?: T;
   neVideo?: T;
   neVideoText?: T;
+  pgDocuments?: T;
+  pgStory?: T;
   reviewed?: T;
   updatedAt?: T;
   createdAt?: T;

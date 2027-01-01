@@ -19,6 +19,7 @@ import * as migration_20270101_123618_decisions from './20270101_123618_decision
 import * as migration_20270101_133401_member_cards from './20270101_133401_member_cards';
 import * as migration_20270101_140227_renewal_rules from './20270101_140227_renewal_rules';
 import * as migration_20270101_142533_news from './20270101_142533_news';
+import * as migration_20270101_172004_pages_story_documents from './20270101_172004_pages_story_documents';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20270101_142533_news.up,
     down: migration_20270101_142533_news.down,
-    name: '20270101_142533_news'
+    name: '20270101_142533_news',
+  },
+  {
+    up: migration_20270101_172004_pages_story_documents.up,
+    down: migration_20270101_172004_pages_story_documents.down,
+    name: '20270101_172004_pages_story_documents'
   },
 ];

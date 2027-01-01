@@ -6,28 +6,33 @@ import type { Node } from '@/shared/rich-text/nodes';
 
 // Invented news with drawn pictures, for this computer only.
 
-const part = (type: string, more: object = {}, children?: Node[]): Node => ({ type, version: 1, ...(children && { children, direction: 'ltr', format: '', indent: 0 }), ...more });
-const text = (words: string, format = 0) => part('text', { text: words, format, detail: 0, mode: 'normal', style: '' });
-const p = (...children: Node[]) => part('paragraph', { textFormat: 0 }, children);
-const heading = (tag: string, words: string) => part('heading', { tag }, [text(words)]);
+export const part = (type: string, more: object = {}, children?: Node[]): Node => ({ type, version: 1, ...(children && { children, direction: 'ltr', format: '', indent: 0 }), ...more });
+export const text = (words: string, format = 0) => part('text', { text: words, format, detail: 0, mode: 'normal', style: '' });
+export const p = (...children: Node[]) => part('paragraph', { textFormat: 0 }, children);
+export const heading = (tag: string, words: string) => part('heading', { tag }, [text(words)]);
 const list = (listType: 'bullet' | 'number', items: string[]) => part('list', { listType, tag: listType === 'number' ? 'ol' : 'ul', start: 1 }, items.map((words, i) => part('listitem', { value: i + 1 }, [text(words)])));
 const block = (blockType: string, fields: object) => part('block', { format: '', version: 2, fields: { id: blockType.padEnd(24, '0'), blockName: '', blockType, ...fields } });
-const body = (...children: Node[]) => ({ root: part('root', {}, children) }) as never;
+export const body = (...children: Node[]) => ({ root: part('root', {}, children) }) as never;
 
 /** Scarves in the colours of the club, standing upright as a phone photo does. */
-const picture = (stripes: number, turned: number) => {
+const picture = (stripes: number, turned: number, [width, height] = [1800, 2400]) => {
   const bands = Array.from({ length: stripes }, (_, i) => `<rect x="${-800 + i * (3600 / stripes)}" y="-800" width="${1800 / stripes}" height="4000" fill="#FFD400"/>`).join('');
-  return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2400"><rect width="1800" height="2400" fill="#07132F"/><g transform="rotate(${turned} 900 1200)">${bands}</g><circle cx="900" cy="800" r="330" fill="#fff"/></svg>`)).jpeg().toBuffer();
+  return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 1800 2400" preserveAspectRatio="xMidYMid slice"><rect x="-4000" y="-4000" width="9800" height="10400" fill="#07132F"/><g transform="rotate(${turned} 900 1200)">${bands}</g><circle cx="900" cy="800" r="330" fill="#fff"/></svg>`)).jpeg().toBuffer();
 };
 
-export async function seedNews(payload: Payload) {
-  startStandIn(); // a running site already has one; then this does nothing
+/** Storage for the files of the seed. A running site already has one; then this does nothing. */
+export async function openStorage() {
+  startStandIn();
   await new Promise((ready) => setTimeout(ready, 200));
-  const photo = async (name: string, alt: string, stripes: number, turned: number) => {
-    const data = await picture(stripes, turned);
-    return (await payload.create({ collection: 'photos', locale: MAIN, data: { alt }, file: { data, name, mimetype: 'image/jpeg', size: data.length } })).id;
-  };
-  const [scarves, flags] = [await photo('atkilar.jpg', 'Sarı lacivert atkılar', 9, 20), await photo('bayraklar.jpg', 'Sarı lacivert bayraklar', 5, -35)];
+}
+
+export async function seedPhoto(payload: Payload, name: string, alt: string, stripes: number, turned: number, size?: [number, number]) {
+  const data = await picture(stripes, turned, size);
+  return (await payload.create({ collection: 'photos', locale: MAIN, data: { alt, people: 'none' }, file: { data, name, mimetype: 'image/jpeg', size: data.length } })).id;
+}
+
+export async function seedNews(payload: Payload) {
+  const [scarves, flags] = [await seedPhoto(payload, 'atkilar.jpg', 'Sarı lacivert atkılar', 9, 20), await seedPhoto(payload, 'bayraklar.jpg', 'Sarı lacivert bayraklar', 5, -35)];
   const day = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 
   const { id } = await payload.create({

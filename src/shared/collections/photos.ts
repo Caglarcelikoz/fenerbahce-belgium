@@ -2,6 +2,7 @@ import { type CollectionConfig, ValidationError } from 'payload';
 import { inArea } from '@/shared/access';
 import { MAIN } from '@/shared/languages/languages';
 import { LARGEST_PHOTO, photoLink, removePhoto, savePhoto } from '@/shared/files/site-photos';
+import { refuseWhenUsed, usesOfPhoto } from '@/shared/files/uses';
 import { refreshSite } from './site';
 
 const keyOf = (doc: unknown) => (doc as { key?: string | null } | undefined)?.key;
@@ -18,7 +19,7 @@ export const Photos: CollectionConfig = {
   defaultSort: '-createdAt',
   ...inArea('content'),
   admin: {
-    group: 'İçerik', hideAPIURL: true, useAsTitle: 'alt', defaultColumns: ['filename', 'alt', 'createdAt'], listSearchableFields: ['alt', 'filename'],
+    group: 'İçerik', hideAPIURL: true, useAsTitle: 'alt', defaultColumns: ['filename', 'alt', 'people', 'createdAt'], listSearchableFields: ['alt', 'filename'],
     description: 'Sitede kullanılan fotoğraflar. Telefondan çekilen fotoğrafı olduğu gibi yükleyebilirsin. Kişilerin tanındığı fotoğraflarda önce izin al, çocuklarda velisinden.',
   },
   upload: {
@@ -45,6 +46,7 @@ export const Photos: CollectionConfig = {
       },
     ],
     afterChange: [refreshSite, async ({ doc, previousDoc }) => { if (keyOf(previousDoc) !== keyOf(doc)) await forget(keyOf(previousDoc)); }],
+    beforeDelete: [async ({ id, req }) => refuseWhenUsed(await usesOfPhoto(req, Number(id)), 'Bu fotoğraf')],
     afterDelete: [refreshSite, async ({ doc }) => forget(keyOf(doc))],
   },
   fields: [
@@ -54,6 +56,18 @@ export const Photos: CollectionConfig = {
       validate: (value: unknown, { operation, req }: { operation?: string; req: { locale?: string | null } }) => !!value || (operation !== 'create' && (req.locale ?? MAIN) !== MAIN) || 'Fotoğrafta ne göründüğünü kısaca yaz.',
       admin: { description: 'Göremeyenlere okunur ve Google’a yardım eder. Örnek: “Lokalde maç izleyen taraftarlar”.' },
     },
+    {
+      name: 'people', label: 'Tanınan kişi var mı?', type: 'select', options: [{ value: 'none', label: 'Hayır' }, { value: 'adults', label: 'Evet, yetişkinler' }, { value: 'children', label: 'Evet, çocuk da var' }],
+      admin: { description: 'Uzaktan çekilmiş bir kalabalık sayılmaz.' },
+    },
+    {
+      name: 'consent', label: 'Görünen kişilerden izin alındı', type: 'checkbox', defaultValue: false,
+      // Without this a photo of a child cannot be saved, so it can never reach the site by accident.
+      validate: (value: unknown, { data }: { data: { people?: string | null } }) => data.people !== 'children' || value === true || 'Çocuğun göründüğü fotoğraf için velisinin izni gerekir. İzin yoksa fotoğrafı yükleme.',
+      admin: { condition: (data) => data.people === 'adults' || data.people === 'children', description: 'Çocuklarda izni velisi verir.' },
+    },
+    { name: 'consentNote', label: 'İzni kim, ne zaman verdi?', type: 'text', maxLength: 200, admin: { condition: (data) => data.people === 'adults' || data.people === 'children', description: 'Yalnızca yönetim görür. Örnek: “Annesi, WhatsApp, 12.01.2027”.' } },
+    { name: 'uses', type: 'ui', admin: { disableListColumn: true, components: { Field: '/portal/cms/uses#Uses' } } },
     { name: 'smaller', type: 'ui', admin: { components: { Field: '/portal/cms/smaller-photo#SmallerPhoto' } } },
     { name: 'key', type: 'text', admin: { hidden: true } },
     { name: 'url', type: 'text', hooks: { afterRead: [({ data }) => (keyOf(data) ? photoLink(keyOf(data)!, LARGEST_PHOTO) : null)] } },

@@ -154,11 +154,11 @@ test('an article shows its parts, and asks nothing from YouTube before a click',
 
 test('without rights on content nothing of news can be read or changed', async ({ page, browser }) => {
   const reader = await visitor(browser);
-  for (const path of ['news', 'photos']) expect((await api(reader, path)).status()).toBe(403);
+  for (const path of ['news', 'photos', 'pages', 'documents']) expect((await api(reader, path)).status()).toBe(403);
   await signIn(page, seedEditor);
   database(`DELETE FROM role_levels; INSERT INTO role_levels (levels) VALUES ('{"content-editor":{"members":"edit","content":"none"}}')`);
   try {
-    for (const path of ['news', 'photos']) expect([(await api(page, path)).status(), (await api(page, path, 'POST', { title: 'x' })).status()]).toEqual([403, 403]);
+    for (const path of ['news', 'photos', 'pages', 'documents']) expect([(await api(page, path)).status(), (await api(page, path, 'POST', { title: 'x' })).status()]).toEqual([403, 403]);
   } finally {
     database('DELETE FROM role_levels');
   }
