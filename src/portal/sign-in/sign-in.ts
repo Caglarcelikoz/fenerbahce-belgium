@@ -1,6 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { AuthenticationError, getFieldsToSign, jwtSign, LockedAuth, type Payload } from 'payload';
-import { SecondStepRequired, SESSION_SECONDS } from '@/shared/collections/board-users';
+import { isSecondStep, SESSION_SECONDS } from '@/shared/collections/board-users';
 import { MailError } from '@/shared/mail';
 import { sendToBoardUser } from '@/shared/messages/send';
 import { fingerprint, newCode, newToken, tidy } from '@/shared/secrets';
@@ -12,7 +12,7 @@ export async function checkPassword(payload: Payload, email: string, password: s
   try {
     await payload.login({ collection: 'board-users', data: { email, password } });
   } catch (error) {
-    if (error instanceof SecondStepRequired) {
+    if (isSecondStep(error)) {
       const known = remembered && (await isRemembered(payload, error.userId, fingerprint('remembered', remembered)));
       const token = known && (await openSession(payload, error.userId));
       return token ? ({ ok: true, token } as const) : sendCode(payload, error.userId);

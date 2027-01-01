@@ -7,10 +7,14 @@ export const SESSION_SECONDS = 12 * 60 * 60;
 
 /** The password is right, but there is no session yet: the code from the email comes first. */
 export class SecondStepRequired extends Error {
+  override name = 'SecondStepRequired';
   constructor(readonly userId: number) {
     super('A code is needed to sign in.');
   }
 }
+
+/** By name: after a change in the code, `pnpm dev` can hold two versions of the class, and `instanceof` then misses one. */
+export const isSecondStep = (error: unknown): error is SecondStepRequired => error instanceof Error && error.name === 'SecondStepRequired';
 
 declare module 'payload' {
   interface RequestContext {
