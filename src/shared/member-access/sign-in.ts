@@ -7,8 +7,8 @@ import { queueMessage, sendToMember } from '@/shared/messages/send';
 import { fingerprint, newCode, newToken, tidy } from '@/shared/secrets';
 import { accountOf, addSession, linkWorks, saveCode, spendCode, spendLink, takeAttempt } from './store';
 
-const codePrint = (owner: string, code: string) => fingerprint('member-code', `${owner}:${code}`);
-const addressPrint = (email: string) => fingerprint('address', email.toLowerCase());
+export const codePrint = (owner: string, code: string) => fingerprint('member-code', `${owner}:${code}`);
+export const addressPrint = (email: string) => fingerprint('address', email.toLowerCase());
 const pageLink = (language: Language, path: string) => new URL(`/${language}${path}`, env.siteUrl).href;
 
 type Asked = { email: string; language: Language; source: string };
@@ -33,7 +33,7 @@ export async function askToSignIn(payload: Payload, { email, language, source }:
   return { ok: true, browser, send } as const;
 }
 
-async function open(payload: Payload, member: number, device: string) {
+export async function open(payload: Payload, member: number, device: string) {
   const token = newToken();
   return (await addSession(payload, member, fingerprint('member-session', token), device)) ? token : undefined;
 }

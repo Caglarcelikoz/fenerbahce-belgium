@@ -5,7 +5,7 @@ import type { MemberStatus } from './status';
 export const STATUS_LABELS: Record<MemberStatus, string> = { 'awaiting-payment': 'Ödeme bekliyor', active: 'Aktif', lapsed: 'Süresi doldu', deactivated: 'Üyelikten çıkarıldı' };
 
 /** Whether a Member can sign in. Says nothing about paying. */
-export const ACCOUNT_LABELS = { none: 'Hesap yok', 'code-issued': 'Kod verildi', waiting: 'Kontrol bekliyor', active: 'Hesap açık' } as const;
+export const ACCOUNT_LABELS = { none: 'Hesap yok', 'code-issued': 'Bağlantı hazır', waiting: 'Kontrol bekliyor', active: 'Hesap açık' } as const;
 export type AccountStatus = keyof typeof ACCOUNT_LABELS;
 
 export const FEE_TYPES = { standard: 'Standart', women: 'Kadın', youth: 'Genç (18-25)', board: 'Yönetim', business: 'Kurumsal', child: 'Çocuk (muaf)' } as const;

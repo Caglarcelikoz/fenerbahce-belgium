@@ -6,7 +6,7 @@ import { MAX_BYTES } from '@/shared/files/uploads';
 import { text } from '@/shared/form-data';
 import { payloadClient, siteOnly } from '@/site/member/session';
 
-export type Completed = { done: true } | { problems: Problems } | { expired: true };
+export type Completed = { done: true } | { problems: Problems } | { expired: true } | { taken: true };
 
 const KINDS = ['portrait', 'copy'] as const;
 

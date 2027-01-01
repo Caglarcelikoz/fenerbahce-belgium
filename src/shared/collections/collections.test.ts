@@ -5,7 +5,7 @@ import { AREA_NAMES } from '@/shared/roles/roles';
 vi.stubEnv('PORTAL_URL', 'http://portal.localhost');
 const { collections, globals } = await import('.');
 
-const closed = ['sign-in-codes', 'remembered-browsers', 'member-codes', 'member-sessions', 'private-files']; // nobody reads these, through no role
+const closed = ['sign-in-codes', 'remembered-browsers', 'activation-links', 'member-codes', 'member-sessions', 'private-files']; // nobody reads these, through no role
 
 it.each([...collections, ...globals].filter(({ slug }) => !closed.includes(slug)))('$slug belongs to an area', ({ custom, access }) => {
   expect(AREA_NAMES).toContain(custom?.area);

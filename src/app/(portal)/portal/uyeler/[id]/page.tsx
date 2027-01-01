@@ -6,6 +6,7 @@ import { Facts } from '@/portal/facts';
 import { Area } from '@/portal/field';
 import { Form } from '@/portal/form';
 import { deactivateStep, reactivateStep, renewCardStep } from '@/portal/members/actions';
+import { AccountLink } from '@/portal/members/account-link';
 import { AccountBadge, StatusBadge } from '@/portal/members/badges';
 import { MemberPayments } from '@/portal/payments/member-payments';
 import { Identity } from '@/portal/private/identity';
@@ -98,6 +99,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                 ['Son giriş', member.lastSignInAt ? time.format(new Date(member.lastSignInAt)) : 'Henüz giriş yapmadı'],
               ]} />
               <p className="text-sm text-muted">Hesabın üyelikle ilgisi yoktur: hesabı olmayan da tam üyedir.</p>
+              {mayEdit && <AccountLink member={member} />}
             </section>
           </div>
         </div>

@@ -118,12 +118,21 @@ export const MESSAGES = {
     ),
   },
   activation: {
-    name: 'Üye hesabını aç', when: 'Mevcut bir üye hesabını açacağında', uses: ['ad', 'baglanti'], needs: ['baglanti'],
+    name: 'Üye hesabını aç', when: 'Yönetim mevcut bir üyeye hesabını açması için WhatsApp ile yazdığında', uses: ['ad', 'baglanti'], needs: ['baglanti'],
     words: words(
-      ['Üye hesabını aç', 'Merhaba {ad},\n\nBilgilerini kontrol ettik. Bağlantıyı aç ve hesabını tamamla:\n{baglanti}'],
-      ['Open je ledenaccount', 'Dag {ad},\n\nWe hebben je gegevens nagekeken. Open de link en maak je account af:\n{baglanti}'],
-      ['Ouvrez votre compte de membre', 'Bonjour {ad},\n\nNous avons vérifié vos données. Ouvrez le lien et complétez votre compte :\n{baglanti}'],
-      ['Open your member account', 'Hello {ad},\n\nWe checked your details. Open the link and complete your account:\n{baglanti}'],
+      ['Üye hesabını aç', 'Merhaba {ad},\n\nBelçika Fenerbahçeliler Derneği üye hesabın hazır. Bağlantıyı aç, e-posta adresini onayla ve eksik bilgilerini tamamla:\n{baglanti}\n\nBağlantı sana özeldir, başkasına gönderme. 60 gün geçerlidir.'],
+      ['Open je ledenaccount', 'Dag {ad},\n\nJe ledenaccount bij Belçika Fenerbahçeliler Derneği staat klaar. Open de link, bevestig je e-mailadres en vul aan wat nog ontbreekt:\n{baglanti}\n\nDeze link is persoonlijk, stuur hem niet door. Hij werkt 60 dagen.'],
+      ['Ouvrez votre compte de membre', 'Bonjour {ad},\n\nVotre compte de membre chez Belçika Fenerbahçeliler Derneği est prêt. Ouvrez le lien, confirmez votre adresse e-mail et complétez vos données :\n{baglanti}\n\nCe lien est personnel, ne le transférez pas. Il est valable 60 jours.'],
+      ['Open your member account', 'Hello {ad},\n\nYour member account at Belçika Fenerbahçeliler Derneği is ready. Open the link, confirm your email address and fill in what is missing:\n{baglanti}\n\nThis link is personal, do not pass it on. It works for 60 days.'],
+    ),
+  },
+  activationCode: {
+    name: 'Hesap açma kodu', when: 'Mevcut bir üye hesabını açarken e-posta adresini yazdığında', uses: ['ad', 'kod'], needs: ['kod'],
+    words: words(
+      ['Hesabını açma kodun: {kod}', 'Merhaba {ad},\n\nE-posta adresini onaylamak için bu kodu yaz: {kod}\n\nKod 15 dakika geçerlidir.\n\nBunu sen istemediysen bu mesajı yok say.'],
+      ['Je code om je account te openen: {kod}', 'Dag {ad},\n\nTyp deze code om je e-mailadres te bevestigen: {kod}\n\nDe code werkt 15 minuten.\n\nHeb je dit niet zelf gevraagd, negeer dit bericht dan.'],
+      ['Votre code pour ouvrir votre compte : {kod}', 'Bonjour {ad},\n\nSaisissez ce code pour confirmer votre adresse e-mail : {kod}\n\nLe code est valable 15 minutes.\n\nSi vous n’avez rien demandé, ignorez ce message.'],
+      ['Your code to open your account: {kod}', 'Hello {ad},\n\nType this code to confirm your email address: {kod}\n\nThe code works for 15 minutes.\n\nIf you did not ask for this, ignore this message.'],
     ),
   },
   signIn: {
@@ -217,7 +226,7 @@ export type MemberMessage = Exclude<Message, BoardMessage>;
 /** Goes through the line of messages, so it is tried again when the mail service is down. A code or link to sign in never does. */
 export type QueuedMessage = MemberMessage | 'accountChanged';
 /** Holds a code or link someone waits for: sent at once and never kept. */
-export type DirectMessage = 'signIn' | 'emailConfirm';
+export type DirectMessage = 'signIn' | 'emailConfirm' | 'activationCode';
 export const MEMBER_MESSAGES = MESSAGE_KEYS.filter((key): key is MemberMessage => !('board' in MESSAGES[key]));
 
 export type Values<M extends Message> = Record<(typeof MESSAGES)[M]['uses'][number], string>;

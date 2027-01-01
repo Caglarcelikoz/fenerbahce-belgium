@@ -33,3 +33,19 @@ export const MemberSessions: CollectionConfig = {
     { name: 'expiresAt', type: 'date', required: true },
   ],
 };
+
+/**
+ * The personal link with which an existing member opens the account. One per member.
+ * The link itself is not stored: it follows from `nonce` and the key of the server, so the board can show the same one again.
+ */
+export const ActivationLinks: CollectionConfig = {
+  slug: 'activation-links',
+  ...secret,
+  fields: [
+    { name: 'member', type: 'relationship', relationTo: 'members', required: true, unique: true },
+    { name: 'nonce', type: 'text', required: true },
+    { name: 'link', type: 'text', required: true, unique: true },
+    { name: 'expiresAt', type: 'date', required: true },
+    { name: 'sentAt', type: 'date' }, // the board opened WhatsApp with it
+  ],
+};

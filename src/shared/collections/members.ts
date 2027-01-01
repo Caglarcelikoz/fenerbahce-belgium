@@ -57,7 +57,10 @@ const endAccess: CollectionAfterChangeHook = async ({ doc, previousDoc, operatio
   if (moved || doc.deactivatedOn || doc.accountStatus !== 'active') await endMemberAccess(req.payload, doc.id, req);
 };
 
-const forgetAccess: CollectionBeforeDeleteHook = ({ id, req }) => endMemberAccess(req.payload, Number(id), req);
+const forgetAccess: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  await req.payload.delete({ collection: 'activation-links', where: { member: { equals: id } }, req });
+  await endMemberAccess(req.payload, Number(id), req);
+};
 
 const forgetPrivate: CollectionBeforeDeleteHook = async ({ id, req }) => {
   await req.payload.delete({ collection: 'identity-records', where: { member: { equals: id } }, req });
@@ -110,6 +113,7 @@ export const Members: CollectionConfig = {
     { name: 'deactivationReason', label: 'Çıkarılma nedeni', type: 'textarea', admin: { ...shown, condition: (data) => !!data.deactivatedOn }, ...fixed },
     { name: 'accountStatus', label: 'Hesap durumu', type: 'select', required: true, defaultValue: 'none', options: optionsOf(ACCOUNT_LABELS), admin: shown, ...fixed },
     { name: 'accountActivatedAt', label: 'Hesap açılışı', type: 'date', admin: { ...day, ...shown }, ...fixed },
+    { name: 'privacyAcceptedAt', label: 'Gizlilik metnini kabul etti', type: 'date', admin: { ...day, ...shown }, ...fixed },
     // What the QR code of the card holds (ADR 0006). Whoever knows it can copy the card, so nobody reads it: see `cardCodeOf`.
     { name: 'cardCode', type: 'text', unique: true, hidden: true, access: { create: nobody, read: nobody, update: nobody } },
     { name: 'lastSignInAt', label: 'Son giriş', type: 'date', admin: { ...day, ...shown }, ...fixed },

@@ -37,6 +37,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           <p className="links">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
             {mayEdit && <a href="/cms/collections/members/create">Üye ekle</a>}
+            {mayEdit && <Link href="/uyeler/hesaplar">Hesap bağlantıları</Link>}
             <a href={addressOf('/uyeler/csv', filter)} download>CSV indir</a>
           </p>
         </div>

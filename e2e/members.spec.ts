@@ -157,7 +157,7 @@ test('without access there is no member page, and viewing changes nothing', asyn
   const cookie = (await page.context().cookies(portal)).find(({ name }) => name === 'payload-token')!.value;
   const manifest: { node: Record<string, { filename: string }> } = JSON.parse(readFileSync('.next/server/server-reference-manifest.json', 'utf8'));
   const own = Object.entries(manifest.node).filter(([, { filename }]) => filename === 'src/portal/members/actions.ts');
-  expect(own).toHaveLength(3);
+  expect(own).toHaveLength(7);
   for (const [action] of own) {
     const answer = await page.request.post(`${portal}/uyeler/${id}`, {
       headers: { cookie: `payload-token=${cookie}`, origin: portal, 'next-action': action },

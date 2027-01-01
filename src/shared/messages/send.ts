@@ -11,7 +11,8 @@ import { type BoardMessage, type DirectMessage, fill, type Message, type QueuedM
 
 const ATTEMPTS = 8; // about one an hour, so all within the 24 hours in which Resend recognises a repeated message
 
-async function write<M extends Message>(payload: Payload, message: M, language: Language, values: Values<M>) {
+/** The words of a message, filled in. */
+export async function write<M extends Message>(payload: Payload, message: M, language: Language, values: Values<M>) {
   const saved = (await payload.findGlobal({ slug: 'messages', locale: language, depth: 0 })) as unknown as Record<string, string>;
   return { subject: fill(saved[`${message}Subject`], values).replace(/\s+/g, ' ').trim(), text: fill(saved[`${message}Text`], values) };
 }

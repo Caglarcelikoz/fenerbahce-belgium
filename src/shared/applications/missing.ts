@@ -13,16 +13,19 @@ export const isMissing = (name: string): name is Missing => Object.hasOwn(MISSIN
 /** The application holds what was asked as a list that only our own code writes. */
 export const askedOf = ({ missing }: Pick<Application, 'missing'>) => (Array.isArray(missing) ? missing.filter((name): name is Missing => typeof name === 'string' && isMissing(name)) : []);
 
-const FIELDS: Record<Missing, string[]> = {
+/** An existing member who opens an account also gives these. */
+export type Asked = Missing | 'gender' | 'privacy';
+
+const FIELDS: Record<Asked, string[]> = {
   portrait: ['portrait'], copy: ['copy'], number: ['belgian-number', 'tc-number'], name: ['firstName', 'lastName'], birthDate: ['birthDate'], phone: ['phone'], email: ['email'],
-  address: ['country', 'address', 'postalCode', 'city', 'province'], occupation: ['occupation'],
+  address: ['country', 'address', 'postalCode', 'city', 'province'], occupation: ['occupation'], gender: ['gender'], privacy: ['privacy'],
 };
-export const fieldsOf = (asked: Missing[]) => asked.flatMap((name) => FIELDS[name]);
+export const fieldsOf = (asked: Asked[]) => asked.flatMap((name) => FIELDS[name]);
 
 type Known = { country: string } & Partial<Pick<Application, 'firstName' | 'lastName' | 'birthDate' | 'gender' | 'phone' | 'email' | 'province' | 'address' | 'postalCode' | 'city' | 'occupation'>>;
 
 /** Checks only what was asked, with the rules of the form itself. The rest comes from what we already have. */
-export function readMissing(typed: (name: string) => string, asked: Missing[], known: Known, today: string) {
+export function readMissing(typed: (name: string) => string, asked: Asked[], known: Known, today: string) {
   const fields = fieldsOf(asked);
   const old = { ...known, birthDate: known.birthDate && dayInBelgium(known.birthDate) } as Record<string, string | null | undefined>;
   const { problems: all, data, numbers } = readApplication((name) => (fields.includes(name) ? typed(name) : (old[name] ?? '')), [], today);

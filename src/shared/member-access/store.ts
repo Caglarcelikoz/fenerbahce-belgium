@@ -49,6 +49,22 @@ export async function takeAttempt(payload: Payload, browser: string) {
   return row && { id: row.id, member: row.member_id, code: row.code };
 }
 
+/** The same for a code that proves a new address on the way to an account. It never signs anyone in. */
+export async function takeAddressAttempt(payload: Payload, browser: string, member: number) {
+  return (await run<{ id: number; code: string }>(payload, sql`
+    UPDATE member_codes SET attempts = attempts + 1
+    WHERE browser = ${browser} AND member_id = ${member} AND new_email IS NOT NULL AND ${USABLE} AND attempts < ${CODE_ATTEMPTS}
+    RETURNING id, code`))[0];
+}
+
+/** How far this browser is with the address of this member. A proven address counts until the row goes, after a day. */
+export async function addressStep(payload: Payload, browser: string, member: number, req?: PayloadRequest) {
+  const [row] = await run<{ new_email: string; proven: boolean }>(payload, sql`
+    SELECT new_email, used_at IS NOT NULL AS proven FROM member_codes
+    WHERE browser = ${browser} AND member_id = ${member} AND new_email IS NOT NULL AND created_at > now() - interval '1 day' AND (used_at IS NOT NULL OR (expires_at > now() AND attempts < ${CODE_ATTEMPTS}))`, req);
+  return row && { email: row.new_email, proven: row.proven };
+}
+
 export async function spendCode(payload: Payload, id: number) {
   return (await run(payload, sql`UPDATE member_codes SET used_at = now() WHERE id = ${id} AND ${USABLE} RETURNING id`)).length === 1;
 }

@@ -6,6 +6,7 @@ import { portalOnly } from '@/portal/portal-only';
 import { payloadClient, requireLevel } from '@/portal/session';
 import type { FormState } from '@/portal/sign-in/actions';
 import { renewCard } from '@/shared/card/code';
+import { linkSent, makeLinks, withdrawLink } from '@/shared/member-access/activation';
 import { deactivate, reactivate } from '@/shared/members/register';
 
 // Every function here can be called by anyone who knows its address, so each one checks for itself.
@@ -42,4 +43,40 @@ export async function reactivateStep(_: FormState, form: FormData): Promise<Form
   if (member.deactivatedOn) await reactivate(payload, member.id, me);
   refresh();
   return { done: 'Üyeliğe geri alındı.' };
+}
+
+/** Without `anew` a link that still works stays as it is. */
+export async function makeLinkStep(_: FormState, form: FormData): Promise<FormState> {
+  const { me, payload, member } = await find(form);
+  if (!member) return { error: 'Üye bulunamadı.' };
+  const made = await makeLinks(payload, [member.id], me, text(form, 'anew') === 'yes');
+  refresh();
+  return made ? { done: 'Bağlantı hazır.' } : { error: 'Bu üye için bağlantı hazırlanamadı. Sayfayı yenile.' };
+}
+
+export async function withdrawLinkStep(_: FormState, form: FormData): Promise<FormState> {
+  const { me, payload, member } = await find(form);
+  if (!member) return { error: 'Üye bulunamadı.' };
+  await withdrawLink(payload, member.id, me);
+  refresh();
+  return { done: 'Bağlantı geri alındı.' };
+}
+
+export async function linkSentStep(_: FormState, form: FormData): Promise<FormState> {
+  const { payload, member } = await find(form);
+  if (!member) return { error: 'Üye bulunamadı.' };
+  await linkSent(payload, member.id);
+  refresh();
+  return { done: 'Not edildi.' };
+}
+
+/** For everyone who has no account and no link that works. */
+export async function makeAllLinksStep(): Promise<FormState> {
+  await portalOnly();
+  const me = await requireLevel('members', 'edit');
+  const payload = await payloadClient();
+  const { docs } = await payload.find({ collection: 'members', where: { accountStatus: { not_equals: 'active' } }, pagination: false, depth: 0, select: {} });
+  const made = await makeLinks(payload, docs.map(({ id }) => id), me);
+  refresh();
+  return { done: made ? `${made} bağlantı hazırlandı.` : 'Herkesin bağlantısı zaten hazır.' };
 }

@@ -80,6 +80,7 @@ export interface Config {
     'sent-messages': SentMessage;
     'sign-in-codes': SignInCode;
     'remembered-browsers': RememberedBrowser;
+    'activation-links': ActivationLink;
     'member-codes': MemberCode;
     'member-sessions': MemberSession;
     'private-files': PrivateFile;
@@ -108,6 +109,7 @@ export interface Config {
     'sent-messages': SentMessagesSelect<false> | SentMessagesSelect<true>;
     'sign-in-codes': SignInCodesSelect<false> | SignInCodesSelect<true>;
     'remembered-browsers': RememberedBrowsersSelect<false> | RememberedBrowsersSelect<true>;
+    'activation-links': ActivationLinksSelect<false> | ActivationLinksSelect<true>;
     'member-codes': MemberCodesSelect<false> | MemberCodesSelect<true>;
     'member-sessions': MemberSessionsSelect<false> | MemberSessionsSelect<true>;
     'private-files': PrivateFilesSelect<false> | PrivateFilesSelect<true>;
@@ -469,6 +471,7 @@ export interface Member {
   deactivationReason?: string | null;
   accountStatus: 'none' | 'code-issued' | 'waiting' | 'active';
   accountActivatedAt?: string | null;
+  privacyAcceptedAt?: string | null;
   cardCode?: string | null;
   lastSignInAt?: string | null;
   updatedAt: string;
@@ -1011,6 +1014,9 @@ export interface LogEntry {
     | 'card-renewed'
     | 'changed-own'
     | 'members-imported'
+    | 'account-link-made'
+    | 'account-link-withdrawn'
+    | 'account-opened'
     | 'waiting-confirmed'
     | 'waiting-skipped'
     | 'waiting-returned'
@@ -1070,6 +1076,20 @@ export interface RememberedBrowser {
   user: number | BoardUser;
   browser: string;
   expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activation-links".
+ */
+export interface ActivationLink {
+  id: number;
+  member: number | Member;
+  nonce: string;
+  link: string;
+  expiresAt: string;
+  sentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1375,6 +1395,10 @@ export interface PayloadLockedDocument {
         value: number | RememberedBrowser;
       } | null)
     | ({
+        relationTo: 'activation-links';
+        value: number | ActivationLink;
+      } | null)
+    | ({
         relationTo: 'member-codes';
         value: number | MemberCode;
       } | null)
@@ -1477,6 +1501,7 @@ export interface MembersSelect<T extends boolean = true> {
   deactivationReason?: T;
   accountStatus?: T;
   accountActivatedAt?: T;
+  privacyAcceptedAt?: T;
   cardCode?: T;
   lastSignInAt?: T;
   updatedAt?: T;
@@ -1721,6 +1746,19 @@ export interface RememberedBrowsersSelect<T extends boolean = true> {
   user?: T;
   browser?: T;
   expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activation-links_select".
+ */
+export interface ActivationLinksSelect<T extends boolean = true> {
+  member?: T;
+  nonce?: T;
+  link?: T;
+  expiresAt?: T;
+  sentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2399,6 +2437,15 @@ export interface MemberText {
   owContact?: string | null;
   owLanguage?: string | null;
   owSave?: string | null;
+  acTitle?: string | null;
+  acStep?: string | null;
+  acEmailText?: string | null;
+  acCodeText?: string | null;
+  acConfirm?: string | null;
+  acOther?: string | null;
+  acDataText?: string | null;
+  acOpen?: string | null;
+  acExpired?: string | null;
   owSaved?: string | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
@@ -2644,6 +2691,8 @@ export interface Message {
   renewedText?: string | null;
   activationSubject?: string | null;
   activationText?: string | null;
+  activationCodeSubject?: string | null;
+  activationCodeText?: string | null;
   signInSubject?: string | null;
   signInText?: string | null;
   emailConfirmSubject?: string | null;
@@ -2936,6 +2985,15 @@ export interface MemberTextsSelect<T extends boolean = true> {
   owContact?: T;
   owLanguage?: T;
   owSave?: T;
+  acTitle?: T;
+  acStep?: T;
+  acEmailText?: T;
+  acCodeText?: T;
+  acConfirm?: T;
+  acOther?: T;
+  acDataText?: T;
+  acOpen?: T;
+  acExpired?: T;
   owSaved?: T;
   reviewed?: T;
   updatedAt?: T;
@@ -3132,6 +3190,8 @@ export interface MessagesSelect<T extends boolean = true> {
   renewedText?: T;
   activationSubject?: T;
   activationText?: T;
+  activationCodeSubject?: T;
+  activationCodeText?: T;
   signInSubject?: T;
   signInText?: T;
   emailConfirmSubject?: T;
