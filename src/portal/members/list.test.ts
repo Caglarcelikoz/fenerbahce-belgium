@@ -34,11 +34,11 @@ describe('the list of members', () => {
     [{ durum: 'hepsi' }, ['Işıl', 'İsmail', 'Ömer', 'Ümit']],
     [{ hesap: 'active' }, ['İsmail']],
     [{ ulke: 'NL' }, ['İsmail']],
-    [{ il: 'BE22' }, ['Işıl']],
+    [{ bolge: 'BE22' }, ['Işıl']],
     [{ aidat: 'women' }, ['Işıl']],
     [{ kart: 'yok' }, ['İsmail', 'Ömer']],
     [{ kart: 'yok', hesap: 'none' }, ['Ömer']],
-    [{ durum: 'onzin', il: 'toString', sayfa: '3' }, ['Işıl', 'İsmail', 'Ömer']],
+    [{ durum: 'onzin', bolge: 'toString', sayfa: '3' }, ['Işıl', 'İsmail', 'Ömer']],
   ])('%j shows %j', (query, expected) => expect(names(query as Record<string, string>)).toEqual(expected));
 
   it('counts accounts of current members only', () => expect(accountTotals(rows)).toEqual({ none: 2, 'code-issued': 0, waiting: 0, active: 1 }));

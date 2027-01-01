@@ -2,7 +2,7 @@ import { looksLikeEmail } from '@/shared/form-data';
 import { NUMBER_KINDS, type NumberKind, readNumber } from '@/shared/identity/numbers';
 import { GENDERS } from '@/shared/members/labels';
 import { internationalPhone } from '@/shared/members/phone';
-import { HOME_COUNTRY, isFormCountry, isProvince } from '@/shared/members/places';
+import { cityName, HOME_COUNTRY, isFormCountry, isProvince, postalCode } from '@/shared/members/places';
 
 // What an application has to look like. The form uses it to point out mistakes at once, the server to decide. Days are written as 2026-03-15.
 
@@ -10,11 +10,11 @@ export const ADULT = 18;
 
 export type Question = { id: string; kind: 'text' | 'long' | 'yes-no' | 'choice'; required: boolean; choices: string[] };
 
-export type Problem = 'required' | 'email' | 'phone' | 'number' | 'date' | 'age' | 'contact' | 'same' | 'self' | 'one-number' | 'tick' | 'photo' | 'copy' | 'large';
+export type Problem = 'required' | 'email' | 'phone' | 'number' | 'date' | 'age' | 'postal-code' | 'contact' | 'same' | 'self' | 'one-number' | 'tick' | 'photo' | 'copy' | 'large';
 export type Problems = Partial<Record<string, Problem>>;
 
 const LONGEST: Record<string, number> = { firstName: 80, lastName: 80, address: 200, city: 100, occupation: 100, congressNumber: 40 };
-const REQUIRED = ['firstName', 'lastName', 'birthDate', 'phone', 'email', 'address', 'occupation'];
+const REQUIRED = ['firstName', 'lastName', 'birthDate', 'phone', 'email', 'address', 'postalCode', 'city', 'occupation'];
 
 /** In whole years, on the birthday itself already one more. */
 export const ageOn = (birthDate: string, day: string) => Number(day.slice(0, 4)) - Number(birthDate.slice(0, 4)) - (day.slice(5) < birthDate.slice(5) ? 1 : 0);
@@ -40,7 +40,9 @@ export function readApplication(typed: (name: string) => string, questions: Ques
   const country = typed('country');
   const home = country === HOME_COUNTRY;
   if (!isFormCountry(country)) wrong('country', 'required');
-  if (home ? !isProvince(typed('province')) : !typed('city')) wrong(home ? 'province' : 'city', 'required');
+  if (home && !isProvince(typed('province'))) wrong('province', 'required');
+  const code = postalCode(typed('postalCode'), country);
+  if (typed('postalCode') && !code) wrong('postalCode', 'postal-code');
 
   const gender = typed('gender') as keyof typeof GENDERS;
   if (!Object.hasOwn(GENDERS, gender)) wrong('gender', 'required');
@@ -88,8 +90,8 @@ export function readApplication(typed: (name: string) => string, questions: Ques
     problems,
     data: {
       firstName: short('firstName'), lastName: short('lastName'), birthDate, gender,
-      email, phone: phone ?? '', country, province: home ? typed('province') : null, city: home ? null : short('city'),
-      address: short('address'), occupation: short('occupation'), congressNumber: short('congressNumber') || null, references,
+      email, phone: phone ?? '', country, province: home ? typed('province') : null, address: short('address'), postalCode: code ?? '', city: cityName(short('city'), country),
+      occupation: short('occupation'), congressNumber: short('congressNumber') || null, references,
     },
     numbers,
     answers,

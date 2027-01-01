@@ -6,7 +6,7 @@ import { storedDay } from '@/shared/members/periods';
 import { removeFiles } from '@/shared/files/private-files';
 import { accountOf, endMemberAccess } from '@/shared/member-access/store';
 import { nextNumber } from '@/shared/members/register';
-import { COUNTRIES, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
+import { cityName, COUNTRIES, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
 import { dayInBelgium, memberStatus } from '@/shared/members/status';
 
 declare module 'payload' {
@@ -23,11 +23,10 @@ const shown = { readOnly: true, position: 'sidebar' } as const;
 const row = (...fields: Field[]): Field => ({ type: 'row', fields });
 const inBelgium = (data: { country?: string | null }) => data.country === HOME_COUNTRY;
 
-/** A province belongs to Belgium, a city to another country. The one that does not fit goes, so an old value cannot stay behind unseen. */
+/** Only Belgium has a province, so an old one cannot stay behind unseen. The city is always written in the same way. */
 const onePlace: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
   const country = data.country === undefined ? originalDoc?.country : data.country;
-  if (!country) return { ...data, province: null };
-  return country === HOME_COUNTRY ? { ...data, city: null } : { ...data, province: null };
+  return { ...data, ...(data.city && { city: cityName(data.city, country) }), ...(country !== HOME_COUNTRY && { province: null }) };
 };
 
 /** An exempt child never pays, so it gets its number at once. */
@@ -87,10 +86,10 @@ export const Members: CollectionConfig = {
     row({ name: 'phone', label: 'Telefon', type: 'text', maxLength: 40 }, { name: 'email', label: 'E-posta', type: 'email' }),
     row(
       { name: 'country', label: 'Ülke', type: 'select', options: COUNTRIES },
-      { name: 'province', label: 'İl', type: 'select', options: optionsOf(PROVINCES), admin: { condition: inBelgium } },
-      { name: 'city', label: 'Şehir', type: 'text', maxLength: 100, admin: { condition: (data) => !!data.country && !inBelgium(data) } },
+      { name: 'province', label: 'Bölge', type: 'select', options: optionsOf(PROVINCES), admin: { condition: inBelgium } },
     ),
-    { name: 'address', label: 'Adres', type: 'text', maxLength: 200 },
+    { name: 'address', label: 'Sokak ve numara', type: 'text', maxLength: 200 },
+    row({ name: 'postalCode', label: 'Posta kodu', type: 'text', maxLength: 12 }, { name: 'city', label: 'Şehir', type: 'text', maxLength: 100 }),
     row(
       { name: 'language', label: 'Dil', type: 'select', options: LANGUAGE_CODES.map((value) => ({ value, label: LANGUAGES_IN_TURKISH[value] })) },
       { name: 'occupation', label: 'Meslek', type: 'text', maxLength: 100 },

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { internationalPhone } from '@/shared/members/phone';
-import { countriesIn, PROVINCES, PROVINCES_IN } from '@/shared/members/places';
+import { addressText, cityName, countriesIn, postalCode, PROVINCES, PROVINCES_IN, provinceOf } from '@/shared/members/places';
 import { ageOn, feeFor, type Question, readApplication } from './read';
 
 const today = '2026-12-31';
 const complete = {
-  firstName: 'Deniz', lastName: 'Örnek', birthDate: '1990-05-01', gender: 'male', phone: '0470 00 00 00', email: 'Deniz@Example.com', country: 'BE', province: 'BE22', address: 'Örnek Sokak 1', occupation: 'öğrenci',
+  firstName: 'Deniz', lastName: 'Örnek', birthDate: '1990-05-01', gender: 'male', phone: '0470 00 00 00', email: 'Deniz@Example.com', country: 'BE', province: 'BE22', address: 'Örnek Sokak 1', postalCode: '3500', city: 'Hasselt', occupation: 'öğrenci',
   referenceName0: 'Işıl Deneme', referenceContact0: 'isil@example.com', referenceName1: 'Tolga Eski', referenceContact1: '+90 500 000 00 00', 'tc-number': '10000000146', bylaws: 'on', privacy: 'on',
 };
 const read = (changes: Record<string, string> = {}, questions: Question[] = []) => {
@@ -18,20 +18,20 @@ describe('an application', () => {
   it('is accepted when it is complete, and tidied up', () => {
     const { problems: none, data, numbers } = read();
     expect(none).toEqual({});
-    expect(data).toMatchObject({ email: 'deniz@example.com', phone: '+32470000000', gender: 'male', province: 'BE22', city: null, references: [{ email: 'isil@example.com', phone: null }, { email: null, phone: '+905000000000' }] });
+    expect(data).toMatchObject({ email: 'deniz@example.com', phone: '+32470000000', gender: 'male', province: 'BE22', postalCode: '3500', city: 'HASSELT', references: [{ email: 'isil@example.com', phone: null }, { email: null, phone: '+905000000000' }] });
     expect(numbers).toEqual([{ kind: 'tc-number', number: '10000000146' }]);
   });
 
   it('needs every fixed field', () => {
-    for (const name of ['firstName', 'lastName', 'birthDate', 'gender', 'phone', 'email', 'address', 'occupation', 'province', 'referenceName0', 'referenceContact1']) expect(problems({ [name]: '' }), name).toEqual({ [name]: 'required' });
+    for (const name of ['firstName', 'lastName', 'birthDate', 'gender', 'phone', 'email', 'address', 'postalCode', 'city', 'occupation', 'province', 'referenceName0', 'referenceContact1']) expect(problems({ [name]: '' }), name).toEqual({ [name]: 'required' });
     expect(problems({ gender: 'other' })).toEqual({ gender: 'required' });
     expect(problems({ bylaws: '', privacy: '' })).toEqual({ bylaws: 'tick', privacy: 'tick' });
   });
 
-  it('asks a province in Belgium and a city elsewhere, and never keeps the other one', () => {
-    expect(problems({ country: 'NL', province: 'BE22' })).toMatchObject({ city: 'required' });
-    expect(read({ country: 'DE', city: 'Köln', phone: '0170 0000000' })).toMatchObject({ problems: {}, data: { province: null, city: 'Köln', phone: '+491700000000' } });
-    expect(read({ city: 'Köln' }).data.city).toBeNull();
+  it('asks a province in Belgium only, and a postcode that fits the country', () => {
+    expect(read({ country: 'DE', postalCode: '50667', city: 'Köln', phone: '0170 0000000' })).toMatchObject({ problems: {}, data: { province: null, postalCode: '50667', city: 'KÖLN', phone: '+491700000000' } });
+    expect(problems({ postalCode: '50667' })).toEqual({ postalCode: 'postal-code' });
+    expect(problems({ country: 'NL' })).toMatchObject({ postalCode: 'postal-code' });
     expect(problems({ province: 'BE99' })).toEqual({ province: 'required' });
     for (const country of ['XX', 'JP']) expect(problems({ country, city: 'x' })).toMatchObject({ country: 'required' });
   });
@@ -84,4 +84,18 @@ it('gives the lowest fee that fits', () => {
 it('names countries and provinces in every language', () => {
   expect(countriesIn('nl').map(([, label]) => label)).toEqual(['België', 'Nederland', 'Duitsland', 'Luxemburg', 'Frankrijk', 'Verenigd Koninkrijk', 'Turkije', 'Oostenrijk', 'Zwitserland', 'Denemarken', 'Noorwegen', 'Zweden']);
   for (const names of Object.values(PROVINCES_IN)) expect(Object.keys(names)).toEqual(Object.keys(PROVINCES));
+});
+
+it('writes postcodes and cities in one way', () => {
+  expect([postalCode(' b-3500 ', 'BE'), postalCode('3011ab', 'NL'), postalCode('sw1a 1aa', 'GB'), postalCode('34000', 'TR')]).toEqual(['3500', '3011 AB', 'SW1A 1AA', '34000']);
+  for (const [typed, country] of [['0999', 'BE'], ['35000', 'BE'], ['yok', 'BE'], ['3011', 'NL'], ['yok', 'DE'], ['', 'DE']]) expect(postalCode(typed, country), typed).toBeNull();
+  expect([cityName('  sint-truiden ', 'BE'), cityName('Liège', 'BE'), cityName('GENT', 'BE'), cityName('DİEST', 'BE'), cityName('izmir', 'TR'), cityName('Diyarbakır', 'TR')]).toEqual(['SINT-TRUIDEN', 'LIÈGE', 'GENT', 'DIEST', 'İZMİR', 'DİYARBAKIR']);
+  expect(addressText({ address: 'Örnek Sokak 1', postalCode: '3500', city: 'HASSELT' })).toBe('Örnek Sokak 1, 3500 HASSELT');
+  expect(addressText({ city: 'GENT' })).toBe('GENT');
+});
+
+it('knows the province of a Belgian postcode', () => {
+  const towns = { 1000: 'BE10', 1210: 'BE10', 1300: 'BE31', 1800: 'BE24', 2000: 'BE21', 3000: 'BE24', 3500: 'BE22', 3960: 'BE22', 4000: 'BE33', 5000: 'BE35', 6000: 'BE32', 6700: 'BE34', 7000: 'BE32', 8000: 'BE25', 9000: 'BE23' };
+  for (const [code, province] of Object.entries(towns)) expect(provinceOf(code), code).toBe(province);
+  expect(provinceOf('350')).toBeNull();
 });

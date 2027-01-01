@@ -10,7 +10,7 @@ const field = (page: Page, name: string) => page.locator(`[name="${name}"]`);
 
 async function fillIn(page: Page, email: string, changes: Record<string, string> = {}) {
   const values = {
-    firstName: 'Deniz', lastName: 'Başvuran', birthDate: '1990-05-01', email, phone: '0470 00 00 00', address: 'Örnek Sokak 1, 1000 Brüksel', occupation: 'öğrenci', 'tc-number': '10000000146',
+    firstName: 'Deniz', lastName: 'Başvuran', birthDate: '1990-05-01', email, phone: '0470 00 00 00', address: 'Örnek Sokak 1', postalCode: '2000', city: 'Antwerpen', occupation: 'öğrenci', 'tc-number': '10000000146',
     referenceName0: 'Işıl Deneme', referenceContact0: 'isil@example.com', referenceName1: 'Tolga Eski', referenceContact1: '0470 11 11 11', ...changes,
   };
   for (const [name, value] of Object.entries(values)) await field(page, name).fill(value);
@@ -38,6 +38,9 @@ test('someone applies on a phone, and the board sees it', async ({ browser }) =>
   await expect(field(page, 'province')).toHaveValue('BE22');
   await page.getByRole('button', { name: 'Brussel' }).press('Enter');
   await expect(field(page, 'province')).toHaveValue('BE10');
+  // The postcode chooses for you, and you can still correct it.
+  await field(page, 'postalCode').fill('3500');
+  await expect(field(page, 'province')).toHaveValue('BE22');
   await pick(page, 'province', 'BE21');
   await expect(page.getByRole('button', { name: 'Antwerpen' })).toHaveAttribute('aria-pressed', 'true');
 
@@ -100,7 +103,7 @@ test('someone applies on a phone, and the board sees it', async ({ browser }) =>
   await page.goto(`${portal}/basvurular`);
   await page.getByRole('link', { name: 'Deniz Başvuran' }).first().click();
   await expect(page).toHaveURL(`${portal}/basvurular/${id}`);
-  for (const text of ['Antwerpen', 'öğrenci', 'Bachelor', 'Eğitim durumun', 'Örnek tüzük, 2007', 'isil@example.com', '+32470111111', '36 yaşında']) await expect(page.getByText(text).first(), text).toBeVisible();
+  for (const text of ['Antwerpen', 'Örnek Sokak 1, 2000 ANTWERPEN', 'öğrenci', 'Bachelor', 'Eğitim durumun', 'Örnek tüzük, 2007', 'isil@example.com', '+32470111111', '36 yaşında']) await expect(page.getByText(text).first(), text).toBeVisible();
   await expect.poll(() => page.getByRole('img', { name: 'Deniz Başvuran' }).evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Göster' }).click();
   await expect(page.getByText('10000000146')).toBeVisible();
@@ -117,16 +120,18 @@ test('another country asks a city, and only what belongs there is sent', async (
   await pick(page, 'country', 'DE');
   await expect(field(page, 'province')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Belçika haritası' })).toHaveCount(0);
-  await fillIn(page, 'yurtdisi@example.com', { phone: '0170 0000000', 'tc-number': '', referenceContact1: '+32 470 11 11 11' });
+  await fillIn(page, 'yurtdisi@example.com', { postalCode: 'yok', phone: '0170 0000000', 'tc-number': '', referenceContact1: '+32 470 11 11 11' });
   await addFiles(page);
   await page.getByRole('button', { name: 'Başvuruyu gönder' }).click();
-  await expect(field(page, 'city')).toBeFocused();
+  await expect(field(page, 'postalCode')).toBeFocused();
+  await expect(page.getByText('Bu posta kodu seçtiğin ülkeye uymuyor.')).toBeVisible();
   await expect(page.getByText('İki numaradan birini yaz.')).toBeVisible();
+  await field(page, 'postalCode').fill('50667');
   await field(page, 'city').fill('Köln');
   await field(page, 'tc-number').fill('10000000146');
   await page.getByRole('button', { name: 'Başvuruyu gönder' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Başvurunu aldık');
-  expect(database("SELECT country, city, province IS NULL, phone FROM applications WHERE email = 'yurtdisi@example.com'")).toBe('DE|Köln|t|+491700000000');
+  expect(database("SELECT country, city, province IS NULL, phone FROM applications WHERE email = 'yurtdisi@example.com'")).toBe('DE|KÖLN|t|+491700000000');
 });
 
 test('someone under 18 is refused, also by the server, and so are programs', async ({ page }) => {
@@ -242,8 +247,13 @@ test('the list works with the keyboard, and stays on a small screen', async ({ p
   await country.press('Enter');
   await expect(field(page, 'country')).toHaveValue('CH');
   await expect(country).toBeFocused();
-  // The city takes the place of the province, with a label that can be read.
-  await expect(page.getByText('Şehir', { exact: true })).toHaveCSS('color', 'rgb(255, 255, 255)');
+  // Without the province and the map, the other fields stay where they were.
+  const places = () => page.evaluate(() => ['address', 'postalCode', 'city'].map((id) => document.getElementById(id)!.getBoundingClientRect().top + scrollY));
+  const abroad = await places();
+  await expect(field(page, 'province')).toHaveCount(0);
+  await pick(page, 'country', 'BE');
+  await expect(field(page, 'province')).toHaveCount(1);
+  expect(await places()).toEqual(abroad);
   await country.click();
   await page.getByRole('heading', { level: 1 }).click();
   await expect(page.getByRole('listbox')).toHaveCount(0);

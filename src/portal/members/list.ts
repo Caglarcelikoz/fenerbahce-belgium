@@ -16,7 +16,7 @@ export type Row = Pick<Member, 'id' | keyof typeof LIST_FIELDS> & { state: Membe
 export const withState = (member: Omit<Row, 'state'>, now = new Date()): Row => ({ ...member, state: memberStatus(member, now) });
 
 /** Names as in the address of the page. An empty value filters nothing. */
-const FILTERS = { ara: null, durum: { hepsi: '', ...STATUS_LABELS }, hesap: ACCOUNT_LABELS, ulke: null, il: PROVINCES, aidat: FEE_TYPES, kart: { yok: '' } } as const;
+const FILTERS = { ara: null, durum: { hepsi: '', ...STATUS_LABELS }, hesap: ACCOUNT_LABELS, ulke: null, bolge: PROVINCES, aidat: FEE_TYPES, kart: { yok: '' } } as const;
 export type Filter = Record<keyof typeof FILTERS, string>;
 
 export function readFilter(query: Record<string, string | string[] | undefined>): Filter {
@@ -53,7 +53,7 @@ export function choose(rows: Row[], filter: Filter) {
     (filter.durum === 'hepsi' || (filter.durum ? row.state === filter.durum : isCurrent(row))) &&
     (!filter.hesap || row.accountStatus === filter.hesap) &&
     (!filter.ulke || row.country === filter.ulke) &&
-    (!filter.il || row.province === filter.il) &&
+    (!filter.bolge || row.province === filter.bolge) &&
     (!filter.aidat || row.feeType === filter.aidat) &&
     (!filter.kart || !row.cardPrinted));
 }
@@ -76,7 +76,7 @@ const cell = (value: string | number | null | undefined) => {
 
 /** Opens in Excel with the right letters and columns: a mark at the start, and semicolons as Belgium and Turkey use. */
 export function toCsv(rows: Row[]) {
-  const head = ['Üye no', 'Ad', 'Soyad', 'Durum', 'Geçerlilik sonu', 'Aidat türü', 'Ülke', 'İl', 'Şehir', 'Telefon', 'E-posta', 'Hesap', 'Kart basıldı'];
+  const head = ['Üye no', 'Ad', 'Soyad', 'Durum', 'Geçerlilik sonu', 'Aidat türü', 'Ülke', 'Bölge', 'Şehir', 'Telefon', 'E-posta', 'Hesap', 'Kart basıldı'];
   const lines = rows.map((row) => [
     row.memberNumber && memberNumberText(row.memberNumber), row.firstName, row.lastName, STATUS_LABELS[row.state], row.validUntil && dateText(row.validUntil), FEE_TYPES[row.feeType],
     row.country && countryName(row.country), row.province && PROVINCES[row.province], row.city, row.phone, row.email, ACCOUNT_LABELS[row.accountStatus], row.cardPrinted ? 'Evet' : 'Hayır',

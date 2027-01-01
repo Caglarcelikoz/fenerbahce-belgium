@@ -44,8 +44,35 @@ export const PROVINCES_IN: Record<Language, Record<Province, string>> = {
   en: { BE10: 'Brussels', BE21: 'Antwerp', BE22: 'Limburg', BE23: 'East Flanders', BE24: 'Flemish Brabant', BE25: 'West Flanders', BE31: 'Walloon Brabant', BE32: 'Hainaut', BE33: 'Liège', BE34: 'Luxembourg', BE35: 'Namur' },
 };
 
-/** A province in Belgium, a city elsewhere. Empty while nobody filled it in. */
+const clean = (typed: string) => typed.trim().replace(/\s+/g, ' ');
+
+/** In capitals, so the register holds one spelling of Gent, gent and GENT. Turkish has its own capital of i, which only belongs in Turkey. */
+export const cityName = (typed: string, country?: string | null) =>
+  country === 'TR' ? clean(typed).toLocaleUpperCase('tr') : clean(typed).toUpperCase().normalize('NFC').replaceAll('İ', 'I');
+
+/** As the post writes it, or null when it cannot be one. Exact for Belgium, loose for other countries. */
+export function postalCode(typed: string, country?: string | null) {
+  const code = clean(typed).toUpperCase();
+  if (country === HOME_COUNTRY) return /^(?:B ?-? ?)?([1-9]\d{3})$/.exec(code)?.[1] ?? null;
+  if (country === 'NL') return /^\d{4} ?[A-Z]{2}$/.test(code) ? `${code.slice(0, 4)} ${code.slice(-2)}` : null;
+  return /^(?=.*\d)[A-Z\d][A-Z\d -]{1,10}$/.test(code) ? code : null;
+}
+
+/** The first code of every stretch, in order. The post gave each province its own stretches. */
+const STRETCHES: [number, Province][] = [
+  [1000, 'BE10'], [1300, 'BE31'], [1500, 'BE24'], [2000, 'BE21'], [3000, 'BE24'], [3500, 'BE22'], [4000, 'BE33'], [5000, 'BE35'], [6000, 'BE32'], [6600, 'BE34'], [7000, 'BE32'], [8000, 'BE25'], [9000, 'BE23'],
+];
+export function provinceOf(typed: string): Province | null {
+  const code = postalCode(typed, HOME_COUNTRY);
+  return code ? STRETCHES.findLast(([first]) => first <= Number(code))![1] : null;
+}
+
+/** For a list: a province in Belgium, a city elsewhere. Empty while nobody filled it in. */
 export function placeText({ country, province, city }: { country?: string | null; province?: string | null; city?: string | null }) {
   const place = province ? PROVINCES[province as Province] : city;
   return [place, country && country !== HOME_COUNTRY && countryName(country)].filter(Boolean).join(', ') || (country ? countryName(country) : '');
 }
+
+/** On one line, as on an envelope. */
+export const addressText = ({ address, postalCode: code, city }: { address?: string | null; postalCode?: string | null; city?: string | null }) =>
+  [address, [code, city].filter(Boolean).join(' ')].filter(Boolean).join(', ');

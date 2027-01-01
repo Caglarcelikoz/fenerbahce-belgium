@@ -433,8 +433,9 @@ export interface Member {
       )
     | null;
   province?: ('BE10' | 'BE21' | 'BE22' | 'BE23' | 'BE24' | 'BE25' | 'BE31' | 'BE32' | 'BE33' | 'BE34' | 'BE35') | null;
-  city?: string | null;
   address?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
   language?: ('tr' | 'nl' | 'fr' | 'en') | null;
   occupation?: string | null;
   feeType: 'standard' | 'women' | 'youth' | 'board' | 'business' | 'child';
@@ -798,8 +799,9 @@ export interface Application {
     | 'ZM'
     | 'ZW';
   province?: ('BE10' | 'BE21' | 'BE22' | 'BE23' | 'BE24' | 'BE25' | 'BE31' | 'BE32' | 'BE33' | 'BE34' | 'BE35') | null;
-  city?: string | null;
   address: string;
+  postalCode?: string | null;
+  city?: string | null;
   language: 'tr' | 'nl' | 'fr' | 'en';
   occupation: string;
   congressNumber?: string | null;
@@ -1123,8 +1125,9 @@ export interface MembersSelect<T extends boolean = true> {
   email?: T;
   country?: T;
   province?: T;
-  city?: T;
   address?: T;
+  postalCode?: T;
+  city?: T;
   language?: T;
   occupation?: T;
   feeType?: T;
@@ -1201,8 +1204,9 @@ export interface ApplicationsSelect<T extends boolean = true> {
   email?: T;
   country?: T;
   province?: T;
-  city?: T;
   address?: T;
+  postalCode?: T;
+  city?: T;
   language?: T;
   occupation?: T;
   congressNumber?: T;
@@ -1897,7 +1901,8 @@ export interface ApplicationText {
   joChoose?: string | null;
   joCity?: string | null;
   joAddress?: string | null;
-  joAddressHint?: string | null;
+  joPostalCode?: string | null;
+  joBadPostalCode?: string | null;
   joYou?: string | null;
   joFirstName?: string | null;
   joLastName?: string | null;
@@ -2268,7 +2273,8 @@ export interface ApplicationTextsSelect<T extends boolean = true> {
   joChoose?: T;
   joCity?: T;
   joAddress?: T;
-  joAddressHint?: T;
+  joPostalCode?: T;
+  joBadPostalCode?: T;
   joYou?: T;
   joFirstName?: T;
   joLastName?: T;

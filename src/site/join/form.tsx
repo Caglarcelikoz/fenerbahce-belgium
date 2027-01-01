@@ -5,7 +5,7 @@ import { ADULT, ageOn, type ApplicantFees, feeFor, isBirthDate, type Problem as 
 import type { FormTextKey, FormTexts } from '@/shared/applications/texts';
 import type { Option } from '@/shared/dropdown';
 import type { Language } from '@/shared/languages/languages';
-import { HOME_COUNTRY, type Province } from '@/shared/members/places';
+import { HOME_COUNTRY, type Province, provinceOf } from '@/shared/members/places';
 import { money } from '@/shared/payments/money';
 import type { AskedQuestion } from '@/site/content';
 import { sendApplication } from './actions';
@@ -20,7 +20,7 @@ type Props = {
 };
 
 const MISTAKES: Record<Mistake, FormTextKey> = {
-  required: 'joRequired', email: 'joBadEmail', phone: 'joBadPhone', number: 'joBadNumber', date: 'joBadDate', age: 'joYoung', contact: 'joBadContact', same: 'joSameReference',
+  required: 'joRequired', email: 'joBadEmail', phone: 'joBadPhone', number: 'joBadNumber', 'postal-code': 'joBadPostalCode', date: 'joBadDate', age: 'joYoung', contact: 'joBadContact', same: 'joSameReference',
   self: 'joOwnReference', 'one-number': 'joNeedNumber', tick: 'joNeedTick', photo: 'joBadPhoto', copy: 'joBadCopy', large: 'joTooLarge',
 };
 const FIELDS = 'grid gap-x-5 gap-y-5 sm:grid-cols-2';
@@ -52,11 +52,13 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
   const value = (name: string) => values[name] ?? '';
   const clear = (...names: string[]) => setProblems((present) => Object.fromEntries(Object.entries(present).filter(([name]) => !names.includes(name))));
   function change(name: string, typed: string) {
-    const next = { ...values, [name]: typed };
+    // The postcode tells the province. Whoever lives at an exception can still choose another one.
+    const province = name === 'postalCode' && value('country') === HOME_COUNTRY ? provinceOf(typed) : null;
+    const next = { ...values, [name]: typed, ...(province && { province }) };
     setValues(next);
     keepDraft(next);
     // Either number will do, so typing in one takes the remark at the other away.
-    clear(...(name === 'tc-number' ? [name, 'belgian-number'] : [name]));
+    clear(name, ...(name === 'tc-number' ? ['belgian-number'] : []), ...(name === 'country' ? ['postalCode'] : []), ...(province ? ['province'] : []));
   }
   const mistake = (name: string) => problems[name] && texts[MISTAKES[problems[name]]];
   const field = (name: string, label: string) => ({ name, label, value: value(name), change, problem: mistake(name) });
@@ -87,7 +89,7 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
 
     const form = new FormData();
     const home = value('country') === HOME_COUNTRY;
-    for (const [name, typed] of Object.entries(values)) if (name !== (home ? 'city' : 'province')) form.set(name, typed);
+    for (const [name, typed] of Object.entries(values)) if (home || name !== 'province') form.set(name, typed);
     form.set('lang', language);
     form.set('website', new FormData(event.currentTarget).get('website') ?? '');
     form.set('portrait', files.portrait!.content, 'portrait');
@@ -127,24 +129,14 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
   return (
     <form id="application" onSubmit={submit} noValidate>
       <div className="border-b-8 border-yellow bg-navy px-side py-[clamp(24px,4vw,48px)] text-white [--focus:var(--yellow)]">
-        <div className="mx-auto grid max-w-270 items-center gap-x-12 gap-y-7 md:grid-cols-2">
-          <div className="grid gap-5">
+        <div className="mx-auto grid max-w-270 items-center gap-x-12 gap-y-6 md:grid-cols-2">
+          <div className="grid gap-4">
             <h1 className="text-[clamp(42px,6vw,72px)]">{texts.joTitle}</h1>
             <p className="max-w-[56ch] text-lg">{texts.joIntro}</p>
-            <div role="note" className="rounded-xl bg-yellow px-5 py-4 text-navy">
-              <p className="font-semibold">{texts.joWarning}</p>
-              <p className="text-sm whitespace-pre-line">{warning}</p>
-            </div>
           </div>
-          <div className="grid gap-4">
-            <h2 className="font-display text-[34px]/none font-extrabold">{texts.joWhere}</h2>
-            {home && <ProvinceMap label={texts.joMap} names={provinces} chosen={value('province')} choose={(province) => change('province', province)} />}
-            {home && <p className="-mt-3 text-xs text-soft">© EuroGeographics</p>}
-            <div className={FIELDS}>
-              <Select {...field('country', texts.joCountry)} options={countries} />
-              {home ? <Select {...field('province', texts.joProvince)} placeholder={texts.joChoose} options={Object.entries(provinces).sort(([, a], [, b]) => a.localeCompare(b, language))} />
-                : <Input {...field('city', texts.joCity)} autoComplete="address-level2" maxLength={100} />}
-            </div>
+          <div role="note" className="rounded-xl bg-yellow px-5 py-4 text-navy">
+            <p className="font-semibold">{texts.joWarning}</p>
+            <p className="text-sm whitespace-pre-line">{warning}</p>
           </div>
         </div>
       </div>
@@ -160,10 +152,21 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
                 <Select {...field('gender', texts.joGender)} placeholder={texts.joChoose} options={[['female', texts.joFemale], ['male', texts.joMale]]} />
                 <Input {...field('email', texts.joEmail)} type="email" autoComplete="email" maxLength={254} />
                 <Input {...field('phone', texts.joPhone)} type="tel" autoComplete="tel" maxLength={40} hint={texts.joPhoneHint} />
-                <Input {...field('address', texts.joAddress)} autoComplete="street-address" maxLength={200} hint={texts.joAddressHint} wide />
                 <Input {...field('occupation', texts.joOccupation)} autoComplete="organization-title" maxLength={100} hint={texts.joOccupationHint} />
                 <Input {...field('congressNumber', texts.joCongress)} autoComplete="off" maxLength={40} optional={texts.joOptional} hint={texts.joCongressHint} />
               </div>
+            </Part>
+
+            <Part title={texts.joWhere}>
+              <div className={FIELDS}>
+                <Select {...field('country', texts.joCountry)} options={countries} />
+                <Input {...field('address', texts.joAddress)} autoComplete="address-line1" maxLength={200} />
+                <Input {...field('postalCode', texts.joPostalCode)} autoComplete="postal-code" inputMode={home ? 'numeric' : undefined} autoCapitalize="characters" maxLength={12} />
+                <Input {...field('city', texts.joCity)} autoComplete="address-level2" maxLength={100} />
+                {/* Last, so the fields above stay where they are when another country is chosen. */}
+                {home && <Select {...field('province', texts.joProvince)} placeholder={texts.joChoose} options={Object.entries(provinces).sort(([, a], [, b]) => a.localeCompare(b, language))} />}
+              </div>
+              {home && <ProvinceMap label={texts.joMap} names={provinces} chosen={value('province')} choose={(province) => change('province', province)} />}
             </Part>
 
             <Part title={texts.joIdentity}>

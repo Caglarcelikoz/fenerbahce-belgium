@@ -12,7 +12,7 @@ import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
 import { dateText, FEE_TYPES, GENDERS, memberNumberText } from '@/shared/members/labels';
-import { countryName, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
+import { addressText, countryName, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
 import { memberStatus } from '@/shared/members/status';
 
 // No name in the title of the tab: it stays behind in the history of the browser.
@@ -56,8 +56,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
               ['Doğum tarihi', member.birthDate && dateText(member.birthDate)],
               ['Cinsiyet', member.gender && GENDERS[member.gender]],
               ['Ülke', member.country && countryName(member.country)],
-              abroad ? ['Şehir', member.city] : ['İl', member.province && PROVINCES[member.province]],
-              ['Adres', member.address],
+              ...(abroad ? [] : [['Bölge', member.province && PROVINCES[member.province]] as [string, string | null | undefined]]),
+              ['Adres', addressText(member)],
               ['Dil', member.language && LANGUAGES_IN_TURKISH[member.language]],
               ['Meslek', member.occupation],
             ]} />

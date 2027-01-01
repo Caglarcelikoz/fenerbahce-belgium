@@ -9,7 +9,7 @@ import { ageOn } from '@/shared/applications/read';
 import { LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
 import { dateText, GENDERS } from '@/shared/members/labels';
 import { today } from '@/shared/members/periods';
-import { countryName, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
+import { addressText, countryName, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
 import { dayInBelgium } from '@/shared/members/status';
 
 // No name in the title of the tab: it stays behind in the history of the browser.
@@ -45,8 +45,8 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
               ['Doğum tarihi', `${dateText(found.birthDate)} (${ageOn(dayInBelgium(found.birthDate), today())} yaşında)`],
               ['Cinsiyet', GENDERS[found.gender]],
               ['Ülke', countryName(found.country)],
-              found.country === HOME_COUNTRY ? ['İl', found.province && PROVINCES[found.province]] : ['Şehir', found.city],
-              ['Adres', found.address],
+              ...(found.country === HOME_COUNTRY ? [['Bölge', found.province && PROVINCES[found.province]] as [string, string | null | undefined]] : []),
+              ['Adres', addressText(found)],
               ['Dil', LANGUAGES_IN_TURKISH[found.language]],
               ['Meslek', found.occupation],
               ['Kongre üyesi numarası', found.congressNumber || 'Yazmadı'],

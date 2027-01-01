@@ -18,7 +18,7 @@ test('the board finds members with search and filters, and downloads what it see
   await page.getByRole('link', { name: 'Üyeler' }).click();
   await expect(row(page, 'Deniz Örnek')).toContainText('BFBD1');
   await expect(row(page, 'Deniz Örnek')).toContainText('Oost-Vlaanderen');
-  await expect(row(page, 'Çağrı Son Gün')).toContainText('Rotterdam, Hollanda');
+  await expect(row(page, 'Çağrı Son Gün')).toContainText('ROTTERDAM, Hollanda');
   await expect(row(page, 'Ege Örnek')).toContainText(/BFBD7.*Aktif/); // an exempt child has a number without paying
   await expect(row(page, 'Ümit Ayrılan')).toHaveCount(0);
 
@@ -129,10 +129,10 @@ test('numbers, periods, account and removal cannot be changed from outside', asy
   }
   expect(state()).toBe(before);
 
-  // A province belongs to Belgium, a city to another country.
+  // Only Belgium has a province, and a city is always written in capitals.
   const { doc } = await (await call('/members', 'POST', { firstName: 'Yer', lastName: 'Deneme', feeType: 'standard', country: 'BE', province: 'BE33', city: 'Lyon', birthDate: '1990-06-01T22:00:00.000Z' })).json();
-  expect(doc).toMatchObject({ province: 'BE33', city: null, birthDate: '1990-06-02T12:00:00.000Z' });
-  expect((await (await call(`/members/${doc.id}`, 'PATCH', { country: 'FR', city: 'Lyon' })).json()).doc).toMatchObject({ province: null, city: 'Lyon' });
+  expect(doc).toMatchObject({ province: 'BE33', city: 'LYON', birthDate: '1990-06-02T12:00:00.000Z' });
+  expect((await (await call(`/members/${doc.id}`, 'PATCH', { country: 'FR', city: 'Lyon' })).json()).doc).toMatchObject({ province: null, city: 'LYON' });
   expect((await call(`/members/${doc.id}`, 'DELETE')).status()).toBe(200);
 });
 

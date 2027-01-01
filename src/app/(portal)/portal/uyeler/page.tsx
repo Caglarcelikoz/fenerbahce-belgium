@@ -54,7 +54,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
             <Choice {...list} name="durum" label="Durum" options={[['', 'Güncel üyeler'], ...Object.entries(STATUS_LABELS), ['hepsi', 'Hepsi']]} />
             <Choice {...list} name="hesap" label="Hesap" options={[ALL, ...Object.entries(ACCOUNT_LABELS)]} />
             <Choice {...list} name="ulke" label="Ülke" options={[ALL, ...countries.map(({ value, label }): [string, string] => [value, label])]} />
-            <Choice {...list} name="il" label="İl" options={[ALL, ...Object.entries(PROVINCES)]} />
+            <Choice {...list} name="bolge" label="Bölge" options={[ALL, ...Object.entries(PROVINCES)]} />
             <Choice {...list} name="aidat" label="Aidat türü" options={[ALL, ...Object.entries(FEE_TYPES)]} />
             <Choice {...list} name="kart" label="Üye kartı" options={[ALL, ['yok', 'Basılmamış']]} />
           </div>
