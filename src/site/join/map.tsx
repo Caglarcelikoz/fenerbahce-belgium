@@ -9,7 +9,7 @@ export const ProvinceMap = ({ label, names, chosen, choose }: Props) => (
     {MAP.map(([province, shape]) => (
       <path
         key={province} d={shape} role="button" tabIndex={0} aria-label={names[province]} aria-pressed={chosen === province}
-        className="cursor-pointer fill-soft/25 stroke-navy stroke-2 outline-none hover:fill-soft/60 focus-visible:stroke-white focus-visible:stroke-[4] aria-pressed:fill-yellow"
+        className="cursor-pointer fill-navy stroke-white stroke-2 outline-none transition-[fill] hover:fill-navy/75 focus-visible:fill-navy/75 focus-visible:stroke-yellow focus-visible:stroke-[4] aria-pressed:fill-yellow focus-visible:aria-pressed:stroke-navy"
         onClick={() => choose(province)}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' && event.key !== ' ') return;
