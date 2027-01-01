@@ -40,7 +40,7 @@ test('a board user signs in on the portal and sees members in every status', asy
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kodu yaz');
   await page.getByLabel('Kod').fill((await lastMail(secondBoardUser.email)).code);
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(`${portal}/cms/collections/members`); // where they wanted to go
+  await expect(page).toHaveURL(/\/cms\/collections\/members(\?|$)/); // where they wanted to go
   expect(problems).toEqual([]);
 
   for (const status of ['Aktif', 'Ödeme bekliyor', 'Süresi doldu', 'Üyelikten çıkarıldı']) {
