@@ -1,5 +1,5 @@
 import type { CollectionConfig, Field } from 'payload';
-import { may, nobody } from '@/shared/access';
+import { levelFor, may, nobody } from '@/shared/access';
 import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH, type Language, MAIN } from '@/shared/languages/languages';
 import { FEE_TYPES, GENDERS, optionsOf } from '@/shared/members/labels';
 import { COUNTRIES, PROVINCES } from '@/shared/members/places';
@@ -92,8 +92,12 @@ export const Tasks: CollectionConfig = {
   defaultSort: 'dueOn',
   admin: { hidden: true, useAsTitle: 'title' },
   custom: { area: 'members' },
-  access: { ...byOurCode, read: may('members', 'view') },
+  access: { ...byOurCode, read: async ({ req }) => {
+    const sees = (await Promise.all((['members', 'tickets'] as const).map(async (area) => ((await levelFor(req, area)) === 'none' ? [] : [area])))).flat();
+    return sees.length > 0 && { area: { in: sees } };
+  } },
   fields: [
+    { name: 'area', label: 'Bölüm', type: 'text', required: true, defaultValue: 'members' }, // who sees it
     { name: 'title', label: 'Görev', type: 'text', required: true },
     { name: 'link', label: 'Sayfa', type: 'text', required: true },
     { name: 'dueOn', label: 'Son gün', type: 'date', required: true },

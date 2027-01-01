@@ -19,7 +19,7 @@ export async function changeApplication<Result>(payload: Payload, id: number, by
 export const pageOf = (application: number) => `/basvurular/${application}`;
 
 export const addTask = (payload: Payload, req: PayloadRequest, application: number, title: string) =>
-  payload.create({ collection: 'tasks', data: { title, link: pageOf(application), dueOn: storedDay(new Date(Date.parse(today()) + ANSWER_WITHIN_DAYS * 86_400_000).toISOString().slice(0, 10)), done: false }, req });
+  payload.create({ collection: 'tasks', data: { area: 'members', title, link: pageOf(application), dueOn: storedDay(new Date(Date.parse(today()) + ANSWER_WITHIN_DAYS * 86_400_000).toISOString().slice(0, 10)), done: false }, req });
 
 export const closeTasks = (payload: Payload, req: PayloadRequest, application: number) =>
   payload.update({ collection: 'tasks', where: { and: [{ link: { equals: pageOf(application) } }, { done: { equals: false } }] }, data: { done: true }, req });

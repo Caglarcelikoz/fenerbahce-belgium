@@ -87,6 +87,8 @@ export interface Config {
     'identity-records': IdentityRecord;
     news: News;
     'club-news': ClubNew;
+    matches: Match;
+    'match-sources': MatchSource;
     pages: Page;
     sponsors: Sponsor;
     benefits: Benefit;
@@ -120,6 +122,8 @@ export interface Config {
     'identity-records': IdentityRecordsSelect<false> | IdentityRecordsSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
     'club-news': ClubNewsSelect<false> | ClubNewsSelect<true>;
+    matches: MatchesSelect<false> | MatchesSelect<true>;
+    'match-sources': MatchSourcesSelect<false> | MatchSourcesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
     benefits: BenefitsSelect<false> | BenefitsSelect<true>;
@@ -145,6 +149,7 @@ export interface Config {
     'content-texts': ContentText;
     'member-texts': MemberText;
     'club-news-source': ClubNewsSource;
+    'match-source': MatchSource1;
     'payment-details': PaymentDetail;
     'renewal-rules': RenewalRule;
     'application-form': ApplicationForm;
@@ -162,6 +167,7 @@ export interface Config {
     'content-texts': ContentTextsSelect<false> | ContentTextsSelect<true>;
     'member-texts': MemberTextsSelect<false> | MemberTextsSelect<true>;
     'club-news-source': ClubNewsSourceSelect<false> | ClubNewsSourceSelect<true>;
+    'match-source': MatchSourceSelect<false> | MatchSourceSelect<true>;
     'payment-details': PaymentDetailsSelect<false> | PaymentDetailsSelect<true>;
     'renewal-rules': RenewalRulesSelect<false> | RenewalRulesSelect<true>;
     'application-form': ApplicationFormSelect<false> | ApplicationFormSelect<true>;
@@ -971,6 +977,7 @@ export interface ApplicationReference {
  */
 export interface Task {
   id: number;
+  area: string;
   title: string;
   link: string;
   dueOn: string;
@@ -1203,6 +1210,10 @@ export interface News {
    * İleri bir zaman seçersen haber o zaman kendiliğinden görünür.
    */
   publishOn: string;
+  /**
+   * Haber bir maçla ilgiliyse. Maç haberin altında görünür.
+   */
+  match?: (number | null) | Match;
   category: 'association' | 'event' | 'match' | 'away';
   updatedAt: string;
   createdAt: string;
@@ -1245,6 +1256,37 @@ export interface Photo {
   focalY?: number | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "matches".
+ */
+export interface Match {
+  id: number;
+  title: string;
+  sport: 'football' | 'basketball' | 'volleyball' | 'other';
+  kickoff: string;
+  timeKnown: boolean;
+  home: string;
+  away: string;
+  competition: string;
+  venue?: string | null;
+  homeScore?: number | null;
+  awayScore?: number | null;
+  state: 'scheduled' | 'played' | 'postponed' | 'cancelled';
+  corrected?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  hidden: boolean;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * fenerbahce.org’daki haberlerin başlıkları. Her gün otomatik alınır, sen de ekleyebilirsin. Haberin metnini veya fotoğrafını kopyalama. Otomatik gelen başlıklar 60 gün sonra silinir; öne çıkardıkların kalır.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1265,6 +1307,29 @@ export interface ClubNew {
   visible?: boolean | null;
   origin: 'hand' | 'source';
   guid?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-sources".
+ */
+export interface MatchSource {
+  id: number;
+  match?: (number | null) | Match;
+  source: 'espn';
+  externalId: string;
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  seenAt?: string | null;
+  missing?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1531,6 +1596,14 @@ export interface PayloadLockedDocument {
         value: number | ClubNew;
       } | null)
     | ({
+        relationTo: 'matches';
+        value: number | Match;
+      } | null)
+    | ({
+        relationTo: 'match-sources';
+        value: number | MatchSource;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -1777,6 +1850,7 @@ export interface ApplicationReferencesSelect<T extends boolean = true> {
  * via the `definition` "tasks_select".
  */
 export interface TasksSelect<T extends boolean = true> {
+  area?: T;
   title?: T;
   link?: T;
   dueOn?: T;
@@ -1953,6 +2027,7 @@ export interface NewsSelect<T extends boolean = true> {
   description?: T;
   state?: T;
   publishOn?: T;
+  match?: T;
   category?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1969,6 +2044,42 @@ export interface ClubNewsSelect<T extends boolean = true> {
   visible?: T;
   origin?: T;
   guid?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "matches_select".
+ */
+export interface MatchesSelect<T extends boolean = true> {
+  title?: T;
+  sport?: T;
+  kickoff?: T;
+  timeKnown?: T;
+  home?: T;
+  away?: T;
+  competition?: T;
+  venue?: T;
+  homeScore?: T;
+  awayScore?: T;
+  state?: T;
+  corrected?: T;
+  hidden?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-sources_select".
+ */
+export interface MatchSourcesSelect<T extends boolean = true> {
+  match?: T;
+  source?: T;
+  externalId?: T;
+  data?: T;
+  seenAt?: T;
+  missing?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2561,6 +2672,27 @@ export interface ContentText {
   neOlder?: string | null;
   clTitle?: string | null;
   clNote?: string | null;
+  maTitle?: string | null;
+  maText?: string | null;
+  maComing?: string | null;
+  maMore?: string | null;
+  maResults?: string | null;
+  maEmpty?: string | null;
+  maUnknown?: string | null;
+  maPostponed?: string | null;
+  maCancelled?: string | null;
+  maSport?: string | null;
+  maAll?: string | null;
+  maFootball?: string | null;
+  maBasketball?: string | null;
+  maVolleyball?: string | null;
+  maOther?: string | null;
+  maTable?: string | null;
+  maTeam?: string | null;
+  maPlayed?: string | null;
+  maDifference?: string | null;
+  maPoints?: string | null;
+  maUpdated?: string | null;
   neVideo?: string | null;
   neVideoText?: string | null;
   pgDocuments?: string | null;
@@ -2659,6 +2791,33 @@ export interface ClubNewsSource {
   active?: boolean | null;
   checkedAt?: string | null;
   succeededAt?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Futbol maçları ve Süper Lig puan durumu günde birkaç kez ESPN’den alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-source".
+ */
+export interface MatchSource1 {
+  id: number;
+  /**
+   * Kapatınca maçlar artık güncellenmez ve puan durumu siteden kalkar. Maçlar kalır; değişiklikleri elle girersin.
+   */
+  active?: boolean | null;
+  checkedAt?: string | null;
+  succeededAt?: string | null;
+  standings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  standingsAt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3140,6 +3299,27 @@ export interface ContentTextsSelect<T extends boolean = true> {
   neOlder?: T;
   clTitle?: T;
   clNote?: T;
+  maTitle?: T;
+  maText?: T;
+  maComing?: T;
+  maMore?: T;
+  maResults?: T;
+  maEmpty?: T;
+  maUnknown?: T;
+  maPostponed?: T;
+  maCancelled?: T;
+  maSport?: T;
+  maAll?: T;
+  maFootball?: T;
+  maBasketball?: T;
+  maVolleyball?: T;
+  maOther?: T;
+  maTable?: T;
+  maTeam?: T;
+  maPlayed?: T;
+  maDifference?: T;
+  maPoints?: T;
+  maUpdated?: T;
   neVideo?: T;
   neVideoText?: T;
   pgDocuments?: T;
@@ -3225,6 +3405,20 @@ export interface ClubNewsSourceSelect<T extends boolean = true> {
   active?: T;
   checkedAt?: T;
   succeededAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-source_select".
+ */
+export interface MatchSourceSelect<T extends boolean = true> {
+  active?: T;
+  checkedAt?: T;
+  succeededAt?: T;
+  standings?: T;
+  standingsAt?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

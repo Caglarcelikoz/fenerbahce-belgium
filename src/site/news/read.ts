@@ -6,15 +6,10 @@ import { photoLink, photoSources } from '@/shared/files/site-photos';
 import { type Language, LANGUAGE_CODES, MAIN, pick, type Translated } from '@/shared/languages/languages';
 import { CATEGORIES, type Category, newsPath } from '@/shared/news/news';
 import { beginning, everyNode, type Node, nodesOf, wordsOf } from '@/shared/rich-text/nodes';
-import { keep } from '@/site/content';
+import { type ShownMatch, shownMatch } from '@/site/matches/read';
+import { timely } from '@/site/content';
 
 const PER_PAGE = 12;
-
-/** The cache shows its first visitor an old answer after a quiet time. Part of the question, this keeps planned news from being late. */
-function timely<Arguments extends unknown[], Result>(name: string, read: (...given: Arguments) => Promise<Result>) {
-  const kept = keep(name, (...all: [round: number, ...Arguments]) => read(...(all.slice(1) as Arguments)));
-  return (...given: Arguments) => kept(Math.floor(Date.now() / 20_000), ...given);
-}
 
 export type Photo = { src: string; sources: string; width: number; height: number; alt: string; /** The part that has to stay in view. */ focus: string };
 export type NewsItem = {
@@ -22,7 +17,7 @@ export type NewsItem = {
   /** The language of the words: Turkish when there is no translation. */
   language: Language;
 };
-export type Article = NewsItem & { body: Node[]; description: string; photos: Record<string, Photo>; /** In which languages it is published. */ languages: Language[] };
+export type Article = NewsItem & { match: ShownMatch | null; body: Node[]; description: string; photos: Record<string, Photo>; /** In which languages it is published. */ languages: Language[] };
 
 export const inEach = <Value>(value: unknown) => (value ?? {}) as Partial<Record<Language, Value | null>>;
 
@@ -60,10 +55,10 @@ export const newsList = timely('news-list', async (language: Language, page: num
 async function article(payload: Payload, doc: News, language: Language): Promise<Article> {
   const body = nodesOf(inEach(doc.body)[language]);
   const photos = await photosOf(payload, [doc.photo, ...everyNode(body).filter(({ type }) => type === 'upload').map(({ value }) => value)], language);
-  return { ...summary(doc, language, photos), body, photos, languages: publishedIn(doc), description: inEach<string>(doc.description)[language]?.trim() || beginning(wordsOf({ root: { children: body } })) };
+  return { ...summary(doc, language, photos), match: await shownMatch(payload, doc.match), body, photos, languages: publishedIn(doc), description: inEach<string>(doc.description)[language]?.trim() || beginning(wordsOf({ root: { children: body } })) };
 }
 
-export const newsArticle = timely('news-article', async (language: Language, id: number) => {
+export const newsArticle = timely('news-article:match', async (language: Language, id: number) => {
   const payload = await getPayload({ config });
   const { docs: [doc] } = await payload.find({ collection: 'news', where: { and: [{ id: { equals: id } }, online()] }, locale: 'all', depth: 0, limit: 1 });
   return doc ? article(payload, doc, publishedIn(doc).includes(language) ? language : MAIN) : null;

@@ -7,6 +7,7 @@ import { Documents } from './documents';
 import { withLanguages } from './languages';
 import { LogEntries, logged } from './log-entries';
 import { ActivationLinks, MemberCodes, MemberSessions } from './member-access';
+import { Matches, MatchSource, MatchSources } from './matches';
 import { Members, MembershipPeriods } from './members';
 import { Messages, SentMessages } from './messages';
 import { News } from './news';
@@ -22,7 +23,7 @@ import { WaitingMembers } from './waiting';
 import { RememberedBrowsers, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
-export const collections: CollectionConfig[] = [logged(Members), logged(WaitingMembers), logged(MembershipPeriods), logged(Fees), logged(Payments), logged(Applications), logged(ApplicationReferences), logged(Tasks), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, ActivationLinks, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords), logged(News), logged(ClubNews), logged(Pages), logged(Sponsors), logged(Benefits), logged(SponsorContributions), logged(Photos), logged(Documents)].map(withLanguages);
+export const collections: CollectionConfig[] = [logged(Members), logged(WaitingMembers), logged(MembershipPeriods), logged(Fees), logged(Payments), logged(Applications), logged(ApplicationReferences), logged(Tasks), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, ActivationLinks, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords), logged(News), logged(ClubNews), logged(Matches), logged(MatchSources), logged(Pages), logged(Sponsors), logged(Benefits), logged(SponsorContributions), logged(Photos), logged(Documents)].map(withLanguages);
 
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {
@@ -34,4 +35,4 @@ const RoleLevels: GlobalConfig = {
   fields: [{ name: 'levels', type: 'json' }],
 };
 
-export const globals: GlobalConfig[] = [...siteGlobals, ClubNewsSource, PaymentDetails, RenewalRules, ApplicationForm, ApplicationTexts, IdentityRules, Messages, RoleLevels].map(withLanguages);
+export const globals: GlobalConfig[] = [...siteGlobals, ClubNewsSource, MatchSource, PaymentDetails, RenewalRules, ApplicationForm, ApplicationTexts, IdentityRules, Messages, RoleLevels].map(withLanguages);

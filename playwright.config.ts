@@ -25,6 +25,7 @@ export default defineConfig({
       PAYLOAD_SECRET: 'only-for-tests',
       CRON_SECRET: 'only-for-tests',
       CLUB_NEWS_FEED: 'http://localhost:3199/', // only there while club-news.spec.ts runs
+      MATCH_FEED: 'http://localhost:3198', // the same for matches.spec.ts
       LOCAL_MAIL_FILE: 'test.jsonl',
     },
   },

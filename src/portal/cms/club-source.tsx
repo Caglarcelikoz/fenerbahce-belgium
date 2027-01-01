@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { mayI, payloadClient } from '@/portal/session';
-import { isSilent } from '@/shared/club-news/feed';
+import { isSilent } from '@/shared/source-state';
 
 /** Whether the headlines of the club stopped coming in. */
 export const clubNewsSilent = async () => isSilent(await (await payloadClient()).findGlobal({ slug: 'club-news-source', depth: 0 }), new Date());

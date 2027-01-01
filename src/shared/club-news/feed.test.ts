@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isHeadlineLink, isSilent, onlyNew, readFeed } from './feed';
+import { isHeadlineLink, onlyNew, readFeed } from './feed';
 
 const now = new Date('2027-01-05T12:00:00Z');
 const item = ({ title = 'Örnek başlık - Fenerbahce.org', guid = 'a', link = 'https://news.google.com/rss/articles/a?oc=5', day = 'Mon, 04 Jan 2027 10:00:00 GMT', source = 'https://www.fenerbahce.org' } = {}) =>
@@ -26,11 +26,3 @@ describe('headlines of the club', () => {
   });
   it('knows which links are allowed', () => expect(['https://fenerbahce.org/a', 'https://www.fenerbahce.org/a', 'https://news.google.com/a', 'https://nefenerbahce.org/a', 'https://example.com'].map(isHeadlineLink)).toEqual([true, true, true, false, false]));
 });
-
-it.each([
-  ['switched off', { active: false, checkedAt: '2027-01-05T10:00Z', succeededAt: '2027-01-01T10:00Z' }, false],
-  ['last try went well', { active: true, checkedAt: '2027-01-01T10:00:00Z', succeededAt: '2027-01-01T10:00:02Z' }, false],
-  ['failing for a day', { active: true, checkedAt: '2027-01-05T10:00:00Z', succeededAt: '2027-01-04T10:00:00Z' }, false],
-  ['failing for three days', { active: true, checkedAt: '2027-01-05T10:00:00Z', succeededAt: '2027-01-02T10:00:00Z' }, true],
-  ['never worked', { active: true, checkedAt: '2027-01-05T10:00:00Z', createdAt: '2027-01-02T10:00:00Z' }, true],
-])('warns only when needed: %s', (_, source, warns) => expect(isSilent(source, now)).toBe(warns));

@@ -29,6 +29,12 @@ export async function siteLanguage(): Promise<Language> {
 export const keep = <Arguments extends unknown[], Result>(name: string, read: (...given: Arguments) => Promise<Result>) =>
   cache(unstable_cache(read, [name], { tags: [SITE_TAG], revalidate: 60 }));
 
+/** The cache shows its first visitor an old answer after a quiet time. Part of the question, this keeps what depends on the hour from being late. */
+export function timely<Arguments extends unknown[], Result>(name: string, read: (...given: Arguments) => Promise<Result>) {
+  const kept = keep(name, (...all: [round: number, ...Arguments]) => read(...(all.slice(1) as Arguments)));
+  return (...given: Arguments) => kept(Math.floor(Date.now() / 20_000), ...given);
+}
+
 type Row = { id?: string | null; label?: unknown; link?: string | null; visible?: boolean | null };
 
 /** A link to a page that is a draft or was removed stays away, so the menu never leads nowhere. */

@@ -24,6 +24,7 @@ import * as migration_20270101_185850_waiting_members from './20270101_185850_wa
 import * as migration_20270101_194531_activation from './20270101_194531_activation';
 import * as migration_20270101_200408_sponsors from './20270101_200408_sponsors';
 import * as migration_20270101_204537_club_news from './20270101_204537_club_news';
+import * as migration_20270101_210729_matches from './20270101_210729_matches';
 
 export const migrations = [
   {
@@ -154,6 +155,11 @@ export const migrations = [
   {
     up: migration_20270101_204537_club_news.up,
     down: migration_20270101_204537_club_news.down,
-    name: '20270101_204537_club_news'
+    name: '20270101_204537_club_news',
+  },
+  {
+    up: migration_20270101_210729_matches.up,
+    down: migration_20270101_210729_matches.down,
+    name: '20270101_210729_matches'
   },
 ];

@@ -35,6 +35,7 @@ export const SECTIONS: Section[] = [
         ],
       },
       { label: 'Aidat', places: [{ href: '/aidat', label: 'Ödemeler', areas: ['payments'] }, { href: '/aidat/bekleyenler', label: 'Ödeme bekleyenler', areas: ['payments'], also: 'members' }, { href: '/aidat/sponsorlar', label: 'Sponsor ödemeleri', areas: ['payments'] }] },
+      { label: 'Maçlar', places: [{ href: '/maclar', label: 'Maçlar', areas: ['tickets'] }] },
       {
         label: 'Kurallar', places: [
           collection('fees', 'Aidat tutarları', 'rules'), global('payment-details', 'Banka hesabı', 'rules'), global('renewal-rules', 'Yenileme hatırlatmaları', 'rules'),
@@ -49,7 +50,7 @@ export const SECTIONS: Section[] = [
       {
         label: 'Site ayarları', places: [
           global('site-settings', 'Dernek ve görünüm', 'settings'), global('menus', 'Menüler', 'settings'), global('site-texts', 'Sabit metinler', 'settings'), global('content-texts', 'Haber ve sayfa metinleri', 'settings'),
-          global('member-texts', 'Üye kartı ve üyelik metinleri', 'settings'), global('application-texts', 'Başvuru formu metinleri', 'settings'), global('club-news-source', 'Kulüp haber kaynağı', 'settings'),
+          global('member-texts', 'Üye kartı ve üyelik metinleri', 'settings'), global('application-texts', 'Başvuru formu metinleri', 'settings'), global('club-news-source', 'Kulüp haber kaynağı', 'settings'), global('match-source', 'Maç kaynağı', 'settings'),
         ],
       },
     ],

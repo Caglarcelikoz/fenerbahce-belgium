@@ -30,3 +30,6 @@ export function pick(value: Translated, language: Language): { text: string; lan
 
 /** The languages in which all of these texts really exist. */
 export const translatedInto = (...values: Translated[]) => LANGUAGE_CODES.filter((code) => values.every((value) => value?.[code]?.trim()));
+
+/** How each language writes dates and times. */
+export const LOCALES = { tr: 'tr-TR', nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' } as const satisfies Record<Language, string>;
