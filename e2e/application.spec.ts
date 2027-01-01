@@ -190,7 +190,7 @@ test('the board changes the questions and closes the form', async ({ page }) => 
     expect((await api({ questions: [choice, { ...second, visible: false }, first], warning: 'Kısa uyarı' })).status()).toBe(200);
     await page.goto('/tr/uye-ol');
     const part = page.locator('section', { hasText: 'Birkaç soru daha' });
-    await expect(part.locator('label')).toHaveText(['Bizi nereden duydun?', 'Eğitim durumun (isteğe bağlı)']);
+    await expect(part.locator('label')).toHaveText(['Bizi nereden duydun?', 'Eğitim durumun (opsiyonel)']);
     await part.getByRole('combobox').click();
     await expect(part.getByRole('option')).toHaveText(['Arkadaş', 'Instagram']);
     await expect(page.getByRole('note')).toContainText('Kısa uyarı');

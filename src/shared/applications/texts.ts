@@ -33,7 +33,7 @@ export const FORM_TEXTS = {
   joOccupationHint: { tr: 'Öğrenciysen “öğrenci” yaz.', nl: 'Ben je student, vul dan “student” in.', fr: 'Si vous êtes étudiant, écrivez « étudiant ».', en: 'If you are a student, write “student”.' },
   joCongress: { tr: 'Kongre üyesi numaran', nl: 'Nummer als congreslid', fr: 'Numéro de membre du congrès', en: 'Congress member number' },
   joCongressHint: { tr: 'Yalnızca Fenerbahçe SK kongre üyesiysen.', nl: 'Alleen als je congreslid van Fenerbahçe SK bent.', fr: 'Uniquement si vous êtes membre du congrès de Fenerbahçe SK.', en: 'Only if you are a congress member of Fenerbahçe SK.' },
-  joOptional: { tr: 'isteğe bağlı', nl: 'niet verplicht', fr: 'facultatif', en: 'optional' },
+  joOptional: { tr: 'opsiyonel', nl: 'optioneel', fr: 'facultatif', en: 'optional' },
   joIdentity: { tr: 'Kimlik ve fotoğraf', nl: 'Identiteit en foto', fr: 'Identité et photo', en: 'Identity and photo' },
   joBelgian: { tr: 'Belçika kimlik no', nl: 'Rijksregisternummer', fr: 'Numéro de registre national', en: 'Belgian national register number' },
   joBelgianHint: { tr: '11 haneli. Belçika kimlik kartında yazar.', nl: '11 cijfers. Staat op je Belgische identiteitskaart.', fr: '11 chiffres. Il figure sur votre carte d’identité belge.', en: '11 digits. You find it on your Belgian identity card.' },
