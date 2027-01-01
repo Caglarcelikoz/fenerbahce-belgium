@@ -6,7 +6,7 @@ import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { returnStep, skipStep } from '@/portal/waiting/actions';
 import { ConfirmForm } from '@/portal/waiting/confirm-form';
-import { NUMBER_KINDS, type NumberKind } from '@/shared/identity/numbers';
+import type { NumberKind } from '@/shared/identity/numbers';
 import { dateText, memberNumberText } from '@/shared/members/labels';
 import { today } from '@/shared/members/periods';
 import { COUNTRIES } from '@/shared/members/places';
@@ -61,8 +61,7 @@ export default async function WaitingPersonPage({ params, searchParams }: { para
                 </ul>
               </section>
             )}
-            {mayEdit ? <ConfirmForm key={person.id} id={person.id} memberNumber={person.memberNumber} firstName={person.firstName ?? ''} lastName={person.lastName ?? ''} details={details} countries={COUNTRIES.map(({ value, label }) => [value, label])} today={today()} /> : <p className="card">Yalnızca üyeleri ve ödemeleri düzenleyebilen biri onaylayabilir.</p>}
-            <p className="card text-sm text-muted">{kinds.length ? `Excel’de kayıtlı numaralar: ${kinds.map((kind) => NUMBER_KINDS[kind]).join(', ')}. Şifreli saklanır ve onaylayınca üye kaydına geçer; orada açılabilir ve düzeltilebilir.` : 'Excel’de kimlik veya Passolig numarası yok.'}</p>
+            {mayEdit ? <ConfirmForm key={person.id} id={person.id} memberNumber={person.memberNumber} firstName={person.firstName ?? ''} lastName={person.lastName ?? ''} details={details} countries={COUNTRIES.map(({ value, label }) => [value, label])} today={today()} kinds={kinds} mayOpen={await mayI('identity', 'edit')} /> : <p className="card">Yalnızca üyeleri ve ödemeleri düzenleyebilen biri onaylayabilir.</p>}
             {mayEdit && (
               <section className="card">
                 <details>

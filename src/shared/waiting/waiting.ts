@@ -52,6 +52,7 @@ async function find(payload: Payload, id: number, state: WaitingMember['state'],
   if (person?.state !== state) throw new WaitingRefused('Bu kişi için bu arada karar verilmiş. Sayfayı yenile.');
   return person;
 }
+const numbersOf = ({ sealed, memberNumber }: WaitingMember): Person['numbers'] => (sealed ? JSON.parse(unseal(sealed, sealedFor(memberNumber))) : []);
 const decision = (by: TypedUser) => ({ decidedAt: new Date().toISOString(), decidedBy: by.collection === 'board-users' ? by.id : null });
 
 export type Confirmed = {
@@ -59,13 +60,15 @@ export type Confirmed = {
   member: Pick<Member, 'firstName' | 'lastName' | 'feeType'> & Partial<Pick<Member, 'birthDate' | 'gender' | 'phone' | 'email' | 'country' | 'province' | 'address' | 'postalCode' | 'city' | 'congressMember' | 'congressNumber' | 'cardPrinted'>>;
   /** Null when this person did not pay. Says nothing for an exempt child. */
   payment: (Omit<WorkbookPayment, 'amount'> & { amount: number; /** The board accepts less than the fee. */ enough: boolean }) | null;
+  /** What the board made of the identity numbers after opening them. Without this they stay as the workbook has them. */
+  numbers?: Person['numbers'];
 };
 
 /** The period that a payment from before the portal gives: twelve months from that day, or the year of the workbook when nobody knows the day. */
 export const oldPeriod = (paidOn: string | null) => (paidOn ? { startsOn: paidOn, endsOn: endOfPeriod(paidOn) } : { startsOn: `${WORKBOOK_YEAR}-01-01`, endsOn: `${WORKBOOK_YEAR}-12-31` });
 
 /** Makes the member with the own number, the last payment and the identity numbers. Nobody gets a message. */
-export async function confirmPerson(payload: Payload, id: number, { memberNumber, member: data, payment }: Confirmed, by: TypedUser) {
+export async function confirmPerson(payload: Payload, id: number, { memberNumber, member: data, payment, numbers }: Confirmed, by: TypedUser) {
   const req = await changeBy(payload, by);
   return together(req, async () => {
     const person = await find(payload, id, 'waiting', req);
@@ -97,15 +100,23 @@ export async function confirmPerson(payload: Payload, id: number, { memberNumber
         },
       });
     }
-    if (person.sealed) {
-      for (const { kind, number } of JSON.parse(unseal(person.sealed, sealedFor(person.memberNumber))) as Person['numbers']) await saveNumber(payload, req, { member: memberId }, kind, number);
-    }
+    for (const { kind, number } of numbers ?? numbersOf(person)) await saveNumber(payload, req, { member: memberId }, kind, number);
     await payload.update({
       collection: 'waiting-members', id, req,
       data: { memberNumber, firstName: data.firstName, lastName: data.lastName, state: 'confirmed', member: memberId, doubts: null, details: null, numberKinds: null, sealed: null, ...decision(by) },
     });
     await log(req, { action: 'waiting-confirmed', collection: 'members', record: String(memberId) });
     return memberId;
+  });
+}
+
+/** Check first who asks. It is in the log before anyone sees them. */
+export async function openNumbers(payload: Payload, id: number, by: TypedUser) {
+  const req = await changeBy(payload, by);
+  return together(req, async () => {
+    const person = await find(payload, id, 'waiting', req);
+    await log(req, { action: 'identity-opened', collection: 'waiting-members', record: String(id) });
+    return numbersOf(person);
   });
 }
 

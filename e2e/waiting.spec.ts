@@ -62,23 +62,36 @@ test('confirming makes the member with the own number and payment, and goes on t
   expect(payment('Deniz', 'amount, support, method, paid_on::date, m.starts_on::date, m.ends_on::date')).toBe('100|0|bank|2026-04-15|2026-04-15|2027-04-14');
   expect(database(`SELECT details IS NULL AND sealed IS NULL AND state = 'confirmed' FROM waiting_members WHERE member_number = ${FIRST}`)).toBe('t'); // nothing stays behind twice
 
-  // More than the fee is support. The numbers move along and open again.
+  // More than the fee is support. The board sees the numbers, can correct them, and the log says who looked.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Derya Sarı & Lacivert');
+  await expect(page.getByLabel('T.C. kimlik no')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Numaraları göster' }).click();
+  await expect(page.getByLabel('T.C. kimlik no')).toHaveValue(EXAMPLE_NUMBERS.turkish);
+  await expect(page.getByLabel('Passolig no')).toHaveValue(EXAMPLE_NUMBERS.turkish);
+  expect(database(`SELECT count(*) FROM log_entries WHERE action = 'identity-opened' AND collection = 'waiting-members' AND record = '${waiting('Derya')}'`)).toBe('1');
+  await page.getByLabel('T.C. kimlik no').fill('');
+  await page.getByLabel('Belçika kimlik no').fill('12345678901');
+  await confirm(page);
+  await expect(page.getByText('Belçika kimlik no doğru değil.')).toBeVisible();
+  await expect(page.getByLabel('Belçika kimlik no')).toHaveValue('12345678901');
+  await page.getByLabel('Belçika kimlik no').fill(EXAMPLE_NUMBERS.belgian);
   await confirm(page);
   await expect(page.getByText('Derya Sarı & Lacivert üye oldu.')).toBeVisible();
   expect(payment('Derya', 'amount, support, method')).toBe('60|10|unknown');
+  expect(database(`SELECT string_agg(kind::text, ',' ORDER BY kind::text) FROM identity_records WHERE member_id = ${member('Derya', 'id')}`)).toBe('belgian-number,passolig-number');
   await page.goto(`${portal}/uyeler/${member('Derya', 'id')}`);
   await expect(page.locator('#odemeler')).toContainText('Yöntem bilinmiyor');
   const passolig = page.getByRole('heading', { name: 'Passolig no' }).locator('../..');
   await passolig.getByRole('button', { name: 'Göster' }).click();
   await expect(passolig.getByText(EXAMPLE_NUMBERS.turkish)).toBeVisible();
 
-  // Nobody knows the day: until the end of 2026, and it is not shown as if it were a day.
+  // Nobody opened these, so they move along as they are. Nobody knows the day: until the end of 2026, and it is not shown as if it were a day.
   await page.goto(`${list}/${waiting('Umut')}`);
   await expect(page.getByText('Ödeme tarihi yok.')).toBeVisible();
   await confirm(page);
   await expect(page.getByText('Umut Tarihsiz üye oldu.')).toBeVisible();
   expect(member('Umut', 'valid_until::date')).toBe('2026-12-31');
+  expect(database(`SELECT kind FROM identity_records WHERE member_id = ${member('Umut', 'id')}`)).toBe('document-number');
   await page.goto(`${portal}/uyeler/${member('Umut', 'id')}`);
   await expect(page.locator('#odemeler')).toContainText('2026, tarih yok');
 
@@ -158,6 +171,12 @@ test('only who may edit members and payments decides; the API gives nothing away
   const answer = await page.request.get(`${portal}/api/waiting-members/${person}`);
   expect(await answer.text()).not.toContain('sealed');
   for (const [path, method] of [[`/${person}`, 'PATCH'], [`/${person}`, 'DELETE'], ['', 'POST']]) expect((await page.request.fetch(`${portal}/api/waiting-members${path}`, { method, headers: { origin: portal }, data: { state: 'confirmed', memberNumber: 1 } })).status()).toBe(403);
+
+  giveBoard({ members: 'edit', payments: 'edit', identity: 'view' });
+  await page.goto(`${list}/${person}`);
+  await expect(page.getByRole('button', { name: 'Onayla, üye yap' })).toBeVisible();
+  await expect(page.getByText('Yalnızca yöneticiler açabilir.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Numara/ })).toHaveCount(0);
 
   giveBoard({ members: 'edit' });
   expect((await page.goto(list))?.status()).toBe(404);

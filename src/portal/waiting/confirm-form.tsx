@@ -7,18 +7,20 @@ import { HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
 import { SAVED_METHODS } from '@/shared/payments/labels';
 import { WORKBOOK_YEAR } from '@/shared/waiting/labels';
 import type { Details } from '@/shared/waiting/workbook';
-import { confirmStep } from './actions';
+import { NUMBER_KINDS, type NumberKind } from '@/shared/identity/numbers';
+import { confirmStep, showNumbersStep } from './actions';
 
-type Props = { id: number; memberNumber: number; firstName: string; lastName: string; details: Details; countries: [string, string][]; today: string };
+type Props = { id: number; memberNumber: number; firstName: string; lastName: string; details: Details; countries: [string, string][]; today: string; /** Which identity numbers the workbook has. */ kinds: NumberKind[]; mayOpen: boolean };
 
 const NONE = ['', 'Bilinmiyor'] as const;
 const box = 'mt-0.5 size-5 min-h-0 shrink-0';
 const tick = 'flex min-h-11 cursor-pointer items-start gap-2.5 py-2';
 
 /** Everything from the workbook, filled in and open to change. What is typed stays after a mistake. */
-export function ConfirmForm({ id, memberNumber, firstName, lastName, details, countries, today }: Props) {
+export function ConfirmForm({ id, memberNumber, firstName, lastName, details, countries, today, kinds, mayOpen }: Props) {
   const { payment } = details;
   const [state, submit, busy] = useActionState(confirmStep, {});
+  const [{ numbers, error: closed }, open, opening] = useActionState(showNumbersStep, {});
   const [paid, setPaid] = useState(payment ? 'yes' : 'no');
   const [dayUnknown, setDayUnknown] = useState(!!payment && !payment.paidOn);
 
@@ -91,6 +93,23 @@ export function ConfirmForm({ id, memberNumber, firstName, lastName, details, co
           <Select name="country" label="Ülke" options={[NONE, ...countries]} defaultValue={details.postalCode ? HOME_COUNTRY : ''} />
           <Select name="province" label="Bölge (yalnızca Belçika)" options={[NONE, ...Object.entries(PROVINCES)]} defaultValue="" />
         </div>
+      </section>
+      <section className="card">
+        <div>
+          <h2>Kimlik numaraları</h2>
+          <p className="text-sm text-muted">{kinds.length ? `Excel’de var: ${kinds.map((kind) => NUMBER_KINDS[kind]).join(', ')}.` : 'Excel’de numara yok.'} {mayOpen ? 'Her açılış, kim ve ne zaman, kayıtlara yazılır.' : 'Yalnızca yöneticiler açabilir. Onaylayınca üye kaydına geçer.'}</p>
+        </div>
+        {mayOpen && !numbers && <button type="button" className="justify-self-start bg-white text-navy inset-ring-[1.5px] inset-ring-edge" disabled={opening} onClick={() => { const form = new FormData(); form.set('id', String(id)); startTransition(() => open(form)); }}>{opening ? 'Bekle…' : kinds.length ? 'Numaraları göster' : 'Numara ekle'}</button>}
+        {closed && <p role="alert" className="text-sm text-red">{closed}</p>}
+        {numbers && (
+          <>
+            <input type="hidden" name="numbersOpen" value="yes" />
+            <div className="fields">
+              {(Object.entries(NUMBER_KINDS) as [NumberKind, string][]).map(([kind, name]) => <label key={kind}>{name}<input name={kind} autoComplete="off" maxLength={24} defaultValue={numbers[kind]} /></label>)}
+            </div>
+            <p className="text-sm text-muted">Düzeltebilir veya doğru alana taşıyabilirsin. Onaylayınca kaydedilir; boş bıraktığın numara silinir.</p>
+          </>
+        )}
       </section>
       <div role="status" aria-live="polite">{state.error && !busy && <p className="rounded-lg bg-red-pale px-3.25 py-2.75 text-sm text-red">{state.error}</p>}</div>
       <button disabled={busy}>{busy ? 'Bekle…' : 'Onayla, üye yap'}</button>

@@ -5,7 +5,8 @@ export const identityIsOpen = () => !process.env.VERCEL || (process.env.IDENTITY
 
 function key() {
   if (!identityIsOpen()) throw new Error('IDENTITY_KEY is missing or shorter than 32 characters.');
-  const secret = process.env.VERCEL ? process.env.IDENTITY_KEY!.trim() : 'only-invented-people-on-this-computer';
+  // Everyone can read the second one here: with real people on this computer, IDENTITY_KEY belongs in .env.local as well.
+  const secret = process.env.IDENTITY_KEY?.trim() || 'only-invented-people-on-this-computer';
   return Buffer.from(hkdfSync('sha256', secret, '', 'identity-numbers', 32));
 }
 

@@ -3,13 +3,14 @@
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { looksLikeEmail, text } from '@/shared/form-data';
+import { isNumberKind, NUMBER_KINDS, type NumberKind, readNumber, showNumber } from '@/shared/identity/numbers';
 import { identityIsOpen } from '@/shared/identity/seal';
 import { FEE_TYPES, GENDERS } from '@/shared/members/labels';
 import { internationalPhone } from '@/shared/members/phone';
 import { COUNTRIES, HOME_COUNTRY, isProvince } from '@/shared/members/places';
 import { SAVED_METHODS } from '@/shared/payments/labels';
 import { readAmount } from '@/shared/payments/rules';
-import { addPeople, compare, type Confirmed, confirmPerson, returnPerson, skipPerson, WaitingRefused } from '@/shared/waiting/waiting';
+import { addPeople, compare, type Confirmed, confirmPerson, openNumbers, returnPerson, skipPerson, WaitingRefused } from '@/shared/waiting/waiting';
 import { type Person, readPeople } from '@/shared/waiting/workbook';
 import { NotAWorkbook } from '@/shared/waiting/xlsx';
 import { portalOnly } from '@/portal/portal-only';
@@ -90,6 +91,31 @@ function readForm(form: FormData): Confirmed | string {
   return { memberNumber, member, payment: { amount, paidOn: dayUnknown ? null : paidOn, method, enough: typed('enough') === 'yes' } };
 }
 
+/** Only there after the board opened the numbers. An empty field takes that number away. */
+function readNumbers(form: FormData): Person['numbers'] | string {
+  const numbers: Person['numbers'] = [];
+  for (const kind of Object.keys(NUMBER_KINDS).filter(isNumberKind)) {
+    const typed = text(form, kind);
+    const number = typed && readNumber(kind, typed);
+    if (number === null) return `${NUMBER_KINDS[kind]} doğru değil. Başka bir belgenin numarasıysa onu doğru alana yaz.`;
+    if (number) numbers.push({ kind, number });
+  }
+  return numbers;
+}
+
+export type NumbersState = { error?: string; numbers?: Partial<Record<NumberKind, string>> };
+
+export async function showNumbersStep(_: NumbersState, form: FormData): Promise<NumbersState> {
+  const { payload, id } = await start(form);
+  const me = await requireLevel('identity', 'edit');
+  try {
+    return { numbers: Object.fromEntries((await openNumbers(payload, id, me)).map(({ kind, number }) => [kind, showNumber(kind, number)])) };
+  } catch (error) {
+    if (error instanceof WaitingRefused) return { error: error.message };
+    throw error;
+  }
+}
+
 async function answer(work: () => Promise<void>, done: string): Promise<FormState> {
   try {
     await work();
@@ -105,6 +131,12 @@ export async function confirmStep(_: FormState, form: FormData): Promise<FormSta
   const { me, payload, id } = await start(form);
   const filled = readForm(form);
   if (typeof filled === 'string') return { error: filled };
+  if (text(form, 'numbersOpen') === 'yes') {
+    await requireLevel('identity', 'edit');
+    const numbers = readNumbers(form);
+    if (typeof numbers === 'string') return { error: numbers };
+    filled.numbers = numbers;
+  }
   let memberId = 0;
   const { error } = await answer(async () => { memberId = await confirmPerson(payload, id, filled, me); }, '');
   if (error) return { error };
