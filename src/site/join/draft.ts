@@ -1,6 +1,6 @@
 // What someone typed survives a reload, in this tab on this device only. Numbers of identity cards, files and ticks are never kept.
 
-const PLACE = 'uye-ol';
+export const PLACE = 'uye-ol';
 const NEVER = ['belgian-number', 'tc-number', 'bylaws', 'privacy', 'website'];
 
 export type Values = Record<string, string>;

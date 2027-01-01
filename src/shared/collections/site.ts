@@ -113,8 +113,11 @@ export const siteGlobals: GlobalConfig[] = [
             fields: [
               translated({ name: 'name', label: 'Sitedeki kısa ad' }),
               { name: 'legalName', label: 'Resmi ad', type: 'text', required: true },
-              { name: 'address', label: 'Adres', type: 'text' },
+              { name: 'legalForm', label: 'Hukuki şekil', type: 'text', maxLength: 60, admin: { description: 'Örnek: VZW. Belçika yasası resmî adın, hukuki şeklin, merkez adresinin, KBO numarasının ve RPR kaydının sitede görünmesini ister.' } },
+              { name: 'address', label: 'Merkez adresi', type: 'text', maxLength: 200, admin: { description: 'Sokak, numara, posta kodu ve şehir. Her sayfanın altında ve iletişim sayfasında görünür.' } },
+              { name: 'visitors', label: 'Ziyaretçiler bu adrese gelebilir', type: 'checkbox', defaultValue: true, admin: { description: 'Kapatırsan iletişim sayfasında harita ve yol tarifi görünmez.' } },
               { name: 'companyNumber', label: 'KBO numarası', type: 'text' },
+              { name: 'register', label: 'RPR kaydı', type: 'text', maxLength: 80, admin: { description: 'Merkezin bulunduğu yerin mahkemesiyle birlikte. Örnek: RPR Brussel' } },
               { name: 'email', label: 'E-posta', type: 'email' },
               {
                 name: 'socials', label: 'Sosyal medya', type: 'array', labels: { singular: 'Hesap', plural: 'Hesaplar' },

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { type Browser, expect, type Page } from '@playwright/test';
-import { database, lastMail, mailCount } from './portal';
+import { database, lastMail, mailCount, portal } from './portal';
 
 export const site = 'http://localhost:3101';
 
@@ -25,4 +25,28 @@ export async function enter(page: Page, email: string) {
   const before = await ask(page, email);
   await page.getByLabel('6 haneli kod').fill((await lastMail(email, before)).code);
   await expect(page).toHaveURL(`${site}/tr/uyem`);
+}
+
+/** An existing member without an account, as the import of the old list leaves them. */
+export function oldMember(more = '') {
+  const { id, email } = newMember();
+  database(`UPDATE members SET account_status = 'none', email = NULL${more && `, ${more}`} WHERE id = ${id}`);
+  return { id, email };
+}
+
+/** Makes the link in the portal and gives it back from the text for WhatsApp. */
+export async function makeLink(board: Page, id: string) {
+  await board.goto(`${portal}/uyeler/${id}`);
+  await board.getByRole('button', { name: 'Hesap bağlantısı hazırla' }).click();
+  const whatsapp = board.getByRole('link', { name: 'WhatsApp’ta aç' });
+  await expect(whatsapp).toBeVisible();
+  const text = new URL((await whatsapp.getAttribute('href'))!).searchParams.get('text')!;
+  return { text, link: /http\S+/.exec(text)![0] };
+}
+export async function prove(page: Page, email: string) {
+  const before = mailCount();
+  await page.getByLabel('E-posta').fill(email);
+  await page.getByRole('button', { name: 'Kod gönder' }).click();
+  await expect(page.getByText(`${email} adresine bir kod gönderdik.`)).toBeVisible();
+  await page.getByLabel('6 haneli kod').fill((await lastMail(email, before)).code);
 }

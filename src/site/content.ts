@@ -50,7 +50,7 @@ function menu(rows: Row[] | null | undefined, language: Language, pages: Address
 export const address = (link: string, language: Language) => (isOwnPage(link) ? `/${language}${link === '/' ? '' : link}` : link);
 
 /** Header, footer, texts and colours for one language. */
-export const shell = keep(`shell:${TEXT_KEYS}`, async (language: Language) => {
+export const shell = keep(`shell-2:${TEXT_KEYS}`, async (language: Language) => {
   const payload = await getPayload({ config });
   const all = { locale: 'all', depth: 0 } as const;
   const [settings, menus, texts, { docs: pages }] = await Promise.all([
@@ -64,8 +64,10 @@ export const shell = keep(`shell:${TEXT_KEYS}`, async (language: Language) => {
   return {
     texts: Object.fromEntries(TEXT_KEYS.map((key) => [key, texts[key] ?? ''])) as Texts,
     name: pick(settings.name as Translated, language).text || 'BFBD',
-    legalName: settings.legalName ?? '',
-    details: [settings.companyNumber, settings.address].filter((part) => !!part) as string[],
+    legalName: [settings.legalName, settings.legalForm].filter(Boolean).join(' '),
+    address: settings.address ?? '',
+    visitors: settings.visitors !== false,
+    details: [settings.address, settings.companyNumber, settings.register].filter((part) => !!part) as string[],
     email: settings.email ?? '',
     socials: (settings.socials ?? []).map(({ id, label, url }) => ({ id: String(id), label, url })),
     bar: bar?.visible && barText.text ? { ...barText, link: bar.link && checkLink(bar.link) === true ? address(bar.link, language) : '' } : null,

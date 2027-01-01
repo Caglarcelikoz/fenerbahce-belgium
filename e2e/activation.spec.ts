@@ -1,34 +1,12 @@
 import { expect, type Page, test } from '@playwright/test';
-import { newMember, site, visitor } from './member';
+import { makeLink, newMember, oldMember, prove, site, visitor } from './member';
 import { database, lastMail, mailCount, pick, portal, signIn } from './portal';
 
-/** An existing member without an account, as the import of the old list leaves them. */
-function oldMember(more = '') {
-  const { id, email } = newMember();
-  database(`UPDATE members SET account_status = 'none', email = NULL${more && `, ${more}`} WHERE id = ${id}`);
-  return { id, email };
-}
 const COMPLETE = `phone = '+32470000042', country = 'BE', province = 'BE21', address = 'Deneme 1', postal_code = '2000', city = 'ANTWERPEN', birth_date = '1990-05-19T12:00:00Z', gender = 'male'`;
 
 // The lists in the other tests filter on country and account.
 test.afterAll(() => void database(`UPDATE members SET account_status = 'active', country = NULL, province = NULL WHERE first_name = 'Giriş'`));
 
-/** Makes the link in the portal and gives it back from the text for WhatsApp. */
-async function makeLink(board: Page, id: string) {
-  await board.goto(`${portal}/uyeler/${id}`);
-  await board.getByRole('button', { name: 'Hesap bağlantısı hazırla' }).click();
-  const whatsapp = board.getByRole('link', { name: 'WhatsApp’ta aç' });
-  await expect(whatsapp).toBeVisible();
-  const text = new URL((await whatsapp.getAttribute('href'))!).searchParams.get('text')!;
-  return { text, link: /http\S+/.exec(text)![0] };
-}
-async function prove(page: Page, email: string) {
-  const before = mailCount();
-  await page.getByLabel('E-posta').fill(email);
-  await page.getByRole('button', { name: 'Kod gönder' }).click();
-  await expect(page.getByText(`${email} adresine bir kod gönderdik.`)).toBeVisible();
-  await page.getByLabel('6 haneli kod').fill((await lastMail(email, before)).code);
-}
 const photo = async (page: Page) => ({ name: 'foto.png', mimeType: 'image/png', buffer: await page.screenshot() });
 const open = (page: Page) => page.getByRole('button', { name: 'Hesabımı aç' }).click();
 

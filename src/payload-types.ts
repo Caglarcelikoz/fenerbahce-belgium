@@ -2274,8 +2274,23 @@ export interface SiteSetting {
   id: number;
   name?: string | null;
   legalName: string;
+  /**
+   * Örnek: VZW. Belçika yasası resmî adın, hukuki şeklin, merkez adresinin, KBO numarasının ve RPR kaydının sitede görünmesini ister.
+   */
+  legalForm?: string | null;
+  /**
+   * Sokak, numara, posta kodu ve şehir. Her sayfanın altında ve iletişim sayfasında görünür.
+   */
   address?: string | null;
+  /**
+   * Kapatırsan iletişim sayfasında harita ve yol tarifi görünmez.
+   */
+  visitors?: boolean | null;
   companyNumber?: string | null;
+  /**
+   * Merkezin bulunduğu yerin mahkemesiyle birlikte. Örnek: RPR Brussel
+   */
+  register?: string | null;
   email?: string | null;
   socials?:
     | {
@@ -2706,6 +2721,38 @@ export interface ContentText {
   spPause?: string | null;
   spPlay?: string | null;
   pgStory?: string | null;
+  coTitle?: string | null;
+  coText?: string | null;
+  coAddress?: string | null;
+  coEmail?: string | null;
+  coFollow?: string | null;
+  coRoute?: string | null;
+  coRouteNote?: string | null;
+  coMap?: string | null;
+  coOpen?: string | null;
+  coNote?: string | null;
+  ouKeep?: string | null;
+  ckTitle?: string | null;
+  ckText?: string | null;
+  ckChoices?: string | null;
+  ckChoicesText?: string | null;
+  ckYes?: string | null;
+  ckNo?: string | null;
+  ckStop?: string | null;
+  ckList?: string | null;
+  ckName?: string | null;
+  ckWhy?: string | null;
+  ckLong?: string | null;
+  ckAsked?: string | null;
+  ckMember?: string | null;
+  ckStep?: string | null;
+  ckDraft?: string | null;
+  ckCard?: string | null;
+  ckChoice?: string | null;
+  ckGate?: string | null;
+  ckTab?: string | null;
+  ckOut?: string | null;
+  ckLast?: string | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
@@ -3158,8 +3205,11 @@ export interface StorySelect<T extends boolean = true> {
 export interface SiteSettingsSelect<T extends boolean = true> {
   name?: T;
   legalName?: T;
+  legalForm?: T;
   address?: T;
+  visitors?: T;
   companyNumber?: T;
+  register?: T;
   email?: T;
   socials?:
     | T
@@ -3345,6 +3395,38 @@ export interface ContentTextsSelect<T extends boolean = true> {
   spPause?: T;
   spPlay?: T;
   pgStory?: T;
+  coTitle?: T;
+  coText?: T;
+  coAddress?: T;
+  coEmail?: T;
+  coFollow?: T;
+  coRoute?: T;
+  coRouteNote?: T;
+  coMap?: T;
+  coOpen?: T;
+  coNote?: T;
+  ouKeep?: T;
+  ckTitle?: T;
+  ckText?: T;
+  ckChoices?: T;
+  ckChoicesText?: T;
+  ckYes?: T;
+  ckNo?: T;
+  ckStop?: T;
+  ckList?: T;
+  ckName?: T;
+  ckWhy?: T;
+  ckLong?: T;
+  ckAsked?: T;
+  ckMember?: T;
+  ckStep?: T;
+  ckDraft?: T;
+  ckCard?: T;
+  ckChoice?: T;
+  ckGate?: T;
+  ckTab?: T;
+  ckOut?: T;
+  ckLast?: T;
   reviewed?: T;
   updatedAt?: T;
   createdAt?: T;

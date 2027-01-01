@@ -8,6 +8,7 @@ export type Gate = { state: 'open' } | { state: 'locked' } | { state: 'closed'; 
 
 export const GATE_PATH = '/onizleme';
 export const GATE_COOKIE = 'onizleme';
+export const GATE_DAYS = 30;
 export const SHORTEST = 16; // there is no limit on attempts, so a short password could be guessed
 
 export function gateFor({ VERCEL, SITE_OPEN, SITE_PASSWORD, PAYLOAD_SECRET }: Settings): Gate {

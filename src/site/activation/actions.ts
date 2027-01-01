@@ -15,7 +15,7 @@ import { deviceName } from '@/shared/member-access/device';
 import type { Answer } from '@/site/member/actions';
 import { payloadClient, siteOnly, sourceOf } from '@/site/member/session';
 import type { Completed } from '@/site/missing/actions';
-import { STEP_COOKIE } from './cookie';
+import { STEP_COOKIE, STEP_DAYS } from './cookie';
 
 // Every function here can be called by anyone who knows its address. The personal link is what gives access.
 
@@ -40,7 +40,7 @@ export async function addressStep(_: Answer, form: FormData): Promise<Answer> {
       console.error(`A code to open an account could not be sent: ${error.message}`);
     }
   });
-  (await cookies()).set(STEP_COOKIE, result.browser, { httpOnly: true, secure: env.siteUrl.startsWith('https:'), sameSite: 'lax', path: '/', maxAge: 86_400 });
+  (await cookies()).set(STEP_COOKIE, result.browser, { httpOnly: true, secure: env.siteUrl.startsWith('https:'), sameSite: 'lax', path: '/', maxAge: STEP_DAYS * 86_400 });
   refresh();
   return {};
 }

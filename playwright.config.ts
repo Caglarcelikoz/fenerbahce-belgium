@@ -26,6 +26,7 @@ export default defineConfig({
       CRON_SECRET: 'only-for-tests',
       CLUB_NEWS_FEED: 'http://localhost:3199/', // only there while club-news.spec.ts runs
       MATCH_FEED: 'http://localhost:3198', // the same for matches.spec.ts
+      GOOGLE_MAPS_KEY: 'only-for-tests', // contact.spec.ts answers for Google
       LOCAL_MAIL_FILE: 'test.jsonl',
     },
   },

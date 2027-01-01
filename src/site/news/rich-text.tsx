@@ -4,9 +4,9 @@ import { type Node, tableOf, videoOf } from '@/shared/rich-text/nodes';
 import { checkLink } from '@/shared/site-settings/links';
 import type { ContentTexts } from '@/shared/site-settings/content-texts';
 import { address } from '@/site/content';
+import { Outside } from '@/site/outside/outside';
 import { SitePhoto } from './photo';
 import type { Photo } from './read';
-import { Video } from './video';
 
 type Props = { nodes: Node[]; photos: Record<string, Photo>; texts: ContentTexts; /** Of the page, for links to our own pages. */ language: Language };
 
@@ -63,7 +63,10 @@ function Part({ node, ...rest }: Omit<Props, 'nodes'> & { node: Node }) {
 
 function Extra({ fields, texts, language }: { fields: Record<string, unknown>; texts: ContentTexts; language: Language }) {
   const video = fields.blockType === 'video' && videoOf(fields.url);
-  if (video) return <Video id={video} title={String(fields.title ?? '')} play={texts.neVideo} note={texts.neVideoText} />;
+  if (video) {
+    const src = `https://www.youtube-nocookie.com/embed/${video}`;
+    return <Outside company="youtube" src={src} pressedSrc={`${src}?autoplay=1`} title={String(fields.title ?? '')} open={texts.neVideo} note={texts.neVideoText} keep={texts.ouKeep} icon="play" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" className="min-h-70 sm:aspect-video" />;
+  }
   if (fields.blockType === 'button') return <p><To link={fields.url} language={language} className="button text-center">{String(fields.label ?? '')}</To></p>;
   if (fields.blockType !== 'table') return null;
   const rows = tableOf(fields.cells);

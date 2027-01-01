@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { env } from '@/shared/env';
-import { GATE_COOKIE, GATE_PATH, gateFor, gatePage, ownAddress, same } from '@/shared/gate';
+import { GATE_COOKIE, GATE_DAYS, GATE_PATH, gateFor, gatePage, ownAddress, same } from '@/shared/gate';
 import { answerFor, type Host, hostOf } from '@/shared/hosts';
 import { isLanguage, preferredLanguage } from '@/shared/languages/languages';
 import { MEMBER_COOKIE, memberCookie } from '@/shared/member-access/cookie';
@@ -69,7 +69,7 @@ async function gate(request: NextRequest, host: Host) {
     const wanted = ownAddress(String(form.get('next') ?? ''), base);
     if (same(String(form.get('password') ?? ''), settings.password)) {
       const response = NextResponse.redirect(wanted, { status: 303, headers });
-      response.cookies.set(GATE_COOKIE, settings.pass, { httpOnly: true, secure: base.startsWith('https:'), sameSite: 'lax', path: '/', maxAge: 30 * 86_400 });
+      response.cookies.set(GATE_COOKIE, settings.pass, { httpOnly: true, secure: base.startsWith('https:'), sameSite: 'lax', path: '/', maxAge: GATE_DAYS * 86_400 });
       return response;
     }
     next = wanted.pathname + wanted.search;

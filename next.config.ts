@@ -12,7 +12,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       // Photos come from storage: private ones with a signed link, those of the site from the public address. The CMS shows a chosen photo before it is sent (blob).
       `img-src 'self' data: blob: ${process.env.VERCEL ? `https://*.eu.r2.cloudflarestorage.com ${process.env.R2_PUBLIC_URL?.trim() ?? ''}` : 'http://localhost:*'}`,
-      "frame-src 'self' https://www.youtube-nocookie.com", // only after a click
+      "frame-src 'self' https://www.youtube-nocookie.com https://www.google.com/maps/embed/", // only after a click
       "object-src 'none'",
       "base-uri 'none'",
       "form-action 'self'",

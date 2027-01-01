@@ -2,9 +2,7 @@
 
 import { useEffect } from 'react';
 import type { Language } from '@/shared/languages/languages';
-
-// The same names as in public/sw.js.
-const [CACHE, KEY] = ['card', '/card'];
+import { CACHE, KEY } from './kept';
 
 /** Leaves a copy of the card on this phone, without a status, for when there is no connection. */
 export function Keep({ language }: { language: Language }) {

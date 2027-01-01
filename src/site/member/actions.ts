@@ -11,14 +11,13 @@ import { deviceName } from '@/shared/member-access/device';
 import { askNewEmail, askToSignIn, confirmNewEmail, signInWithCode, signInWithLink } from '@/shared/member-access/sign-in';
 import { CODE_MINUTES, endMemberAccess, endSession } from '@/shared/member-access/store';
 import { MailError } from '@/shared/mail';
+import { ASKED_COOKIE } from './asked';
 import { currentMember, payloadClient, requireMember, siteOnly, sourceOf } from './session';
 
 // Every function here can be called by anyone who knows its address, so each one checks for itself.
 
 export type Answer = { error?: 'email' | 'too-many' | 'wrong' | 'expired' | 'taken'; done?: boolean; email?: string };
 
-/** Holds which code this browser asked for. */
-const ASKED_COOKIE = 'giris';
 const asked = { httpOnly: true, secure: env.siteUrl.startsWith('https:'), sameSite: 'lax', path: '/' } as const;
 
 const languageOf = (form: FormData): Language => {

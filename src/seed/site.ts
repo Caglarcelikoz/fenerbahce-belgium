@@ -40,7 +40,7 @@ export async function fillSite(payload: Payload) {
     slug: 'site-settings',
     locale: MAIN,
     data: {
-      name: name.tr, legalName: 'Belçika Fenerbahçeliler Derneği', address: 'Örnek Sokak 1, 1000 Brüksel', companyNumber: 'BE 0000.000.000', email: 'info@example.com',
+      name: name.tr, legalName: 'Belçika Fenerbahçeliler Derneği', legalForm: 'VZW', register: 'RPR Brussel', address: 'Örnek Sokak 1, 1000 Brüksel', companyNumber: 'BE 0000.000.000', email: 'info@example.com',
       socials: [{ label: 'Instagram', url: 'https://www.instagram.com/belcikafenerbahceliler_dernegi/' }],
       yellow: '#FFD400', navy: '#07132F',
       bar: { visible: false, link: '/etkinlikler', text: 'Örnek duyuru: üye kartları lokalde dağıtılıyor' },
