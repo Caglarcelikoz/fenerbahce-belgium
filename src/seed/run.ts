@@ -9,6 +9,7 @@ import { secondBoardUser, seedBoardUser, seedEditor, seedMembers } from './data'
 import { exampleFees, fillFees } from './fees';
 import { seedMessages } from './messages';
 import { fillForm } from './form';
+import { seedNews } from './news';
 import { fillSite } from './site';
 
 if (!isLocalDatabase(env.databaseUrl)) throw new Error('Seed data only goes into a database on this computer.');
@@ -34,6 +35,7 @@ if (users.totalDocs || members.totalDocs) {
     if (deactivatedOn) await payload.update({ collection: 'members', id, data: { deactivatedOn, deactivationReason } });
   }
   await seedMessages(payload);
+  await seedNews(payload);
   console.log('Fictional data loaded.');
 }
 if (await fillFees(payload)) console.log('First fee amounts loaded.');

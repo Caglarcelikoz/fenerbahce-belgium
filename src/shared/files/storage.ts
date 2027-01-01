@@ -31,7 +31,7 @@ async function send(method: string, bucket: Bucket, name: string, init?: Request
   return response;
 }
 
-export const putFile = (bucket: Bucket, name: string, content: Uint8Array<ArrayBuffer>, type: string) => send('PUT', bucket, name, { body: content, headers: { 'content-type': type } });
+export const putFile = (bucket: Bucket, name: string, content: Uint8Array<ArrayBuffer>, type: string) => send('PUT', bucket, name, { body: content, headers: { 'content-type': type, ...(bucket === 'public' && { 'cache-control': 'public, max-age=31536000, immutable' }) } });
 
 /** As text a page can hold, for a picture that has to work without a connection. */
 export async function readAsData(name: string) {

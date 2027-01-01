@@ -1,9 +1,10 @@
-import type { Field, GlobalAfterChangeHook, GlobalConfig, TextField } from 'payload';
+import type { Field, GlobalConfig, TextField } from 'payload';
 import { revalidateTag } from 'next/cache';
 import { may } from '@/shared/access';
 import { type Language, MAIN } from '@/shared/languages/languages';
 import type { Area } from '@/shared/roles/roles';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
+import { CONTENT_TEXT_KEYS, CONTENT_TEXTS } from '@/shared/site-settings/content-texts';
 import { checkLink } from '@/shared/site-settings/links';
 import { MEMBER_TEXT_KEYS, MEMBER_TEXTS } from '@/shared/site-settings/member-texts';
 import { TEXT_GROUPS, TEXT_KEYS, type TextKey, TEXTS } from '@/shared/site-settings/texts';
@@ -12,7 +13,7 @@ import { loggedGlobal } from './log-entries';
 /** What the site keeps ready carries this mark, so a change shows at once. */
 export const SITE_TAG = 'site';
 
-const refreshSite: GlobalAfterChangeHook = () => {
+export const refreshSite = () => {
   try {
     revalidateTag(SITE_TAG, { expire: 0 });
   } catch {
@@ -136,6 +137,12 @@ export const siteGlobals: GlobalConfig[] = [
       })),
       reviewed,
     ],
+  }),
+  siteGlobal('settings', {
+    slug: 'content-texts',
+    label: 'Haber metinleri',
+    admin: { group: 'Site ayarları', description: 'Haber sayfalarındaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.' },
+    fields: [...CONTENT_TEXT_KEYS.map((key) => wordsField(key, CONTENT_TEXTS[key])), reviewed],
   }),
   siteGlobal('settings', {
     slug: 'member-texts',

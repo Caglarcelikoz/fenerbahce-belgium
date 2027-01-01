@@ -33,7 +33,7 @@ export function startStandIn() {
       }
       const content = await readFile(file).catch(() => null);
       if (!content) return answer(404);
-      answer(200, content, { 'content-type': await readFile(`${file}.type`, 'utf8'), 'cache-control': given.get('response-cache-control') ?? 'no-store' });
+      answer(200, content, { 'content-type': await readFile(`${file}.type`, 'utf8'), 'cache-control': given.get('response-cache-control') ?? (open ? 'public, max-age=31536000, immutable' : 'no-store') });
     } catch (error) {
       console.error(error);
       answer(500);

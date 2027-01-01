@@ -6,4 +6,5 @@ allowBuilds:
 # Remove a line once `pnpm audit` stays clean without it.
 overrides:
   dompurify: ^3.5.0
+  happy-dom: ^21.0.4
   '@esbuild-kit/core-utils>esbuild': ^0.25.12

@@ -10,7 +10,9 @@ const securityHeaders = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`, // Next.js puts page data in inline scripts
       "style-src 'self' 'unsafe-inline'",
-      `img-src 'self' data: ${process.env.VERCEL ? 'https://*.eu.r2.cloudflarestorage.com' : 'http://localhost:*'}`, // private photos come from storage
+      // Photos come from storage: private ones with a signed link, those of the site from the public address. The CMS shows a chosen photo before it is sent (blob).
+      `img-src 'self' data: blob: ${process.env.VERCEL ? `https://*.eu.r2.cloudflarestorage.com ${process.env.R2_PUBLIC_URL?.trim() ?? ''}` : 'http://localhost:*'}`,
+      "frame-src 'self' https://www.youtube-nocookie.com", // only after a click
       "object-src 'none'",
       "base-uri 'none'",
       "form-action 'self'",

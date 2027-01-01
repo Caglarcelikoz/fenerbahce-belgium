@@ -83,6 +83,8 @@ export interface Config {
     'member-sessions': MemberSession;
     'private-files': PrivateFile;
     'identity-records': IdentityRecord;
+    news: News;
+    photos: Photo;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -106,6 +108,8 @@ export interface Config {
     'member-sessions': MemberSessionsSelect<false> | MemberSessionsSelect<true>;
     'private-files': PrivateFilesSelect<false> | PrivateFilesSelect<true>;
     'identity-records': IdentityRecordsSelect<false> | IdentityRecordsSelect<true>;
+    news: NewsSelect<false> | NewsSelect<true>;
+    photos: PhotosSelect<false> | PhotosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -121,6 +125,7 @@ export interface Config {
     'site-settings': SiteSetting;
     menus: Menu;
     'site-texts': SiteText;
+    'content-texts': ContentText;
     'member-texts': MemberText;
     'payment-details': PaymentDetail;
     'renewal-rules': RenewalRule;
@@ -135,6 +140,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     menus: MenusSelect<false> | MenusSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
+    'content-texts': ContentTextsSelect<false> | ContentTextsSelect<true>;
     'member-texts': MemberTextsSelect<false> | MemberTextsSelect<true>;
     'payment-details': PaymentDetailsSelect<false> | PaymentDetailsSelect<true>;
     'renewal-rules': RenewalRulesSelect<false> | RenewalRulesSelect<true>;
@@ -1070,6 +1076,75 @@ export interface IdentityRecord {
   createdAt: string;
 }
 /**
+ * Derneğin kendi haberleri. Dili sağ üstten seç; her dilin kendi taslağı ve yayını vardır. Önizleme, son kaydettiğin hâli gösterir.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news".
+ */
+export interface News {
+  id: number;
+  title?: string | null;
+  /**
+   * Haberin başında büyük görünür. Dik fotoğraflar en iyi durur. Önemli yeri, fotoğrafı düzenlerken odak noktasıyla seçersin.
+   */
+  photo?: (number | null) | Photo;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Google’da ve paylaşılan bağlantıda görünür. Boş bırakırsan metnin başı kullanılır.
+   */
+  description?: string | null;
+  /**
+   * Türkçesi taslaksa haber hiçbir dilde görünmez.
+   */
+  state?: ('draft' | 'published') | null;
+  /**
+   * İleri bir zaman seçersen haber o zaman kendiliğinden görünür.
+   */
+  publishOn: string;
+  category: 'association' | 'event' | 'match' | 'away';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Sitede kullanılan fotoğraflar. Telefondan çekilen fotoğrafı olduğu gibi yükleyebilirsin. Kişilerin tanındığı fotoğraflarda önce izin al, çocuklarda velisinden.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos".
+ */
+export interface Photo {
+  id: number;
+  /**
+   * Göremeyenlere okunur ve Google’a yardım eder. Örnek: “Lokalde maç izleyen taraftarlar”.
+   */
+  alt?: string | null;
+  key?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1156,6 +1231,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'identity-records';
         value: number | IdentityRecord;
+      } | null)
+    | ({
+        relationTo: 'news';
+        value: number | News;
+      } | null)
+    | ({
+        relationTo: 'photos';
+        value: number | Photo;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1509,6 +1592,40 @@ export interface IdentityRecordsSelect<T extends boolean = true> {
   sealed?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "news_select".
+ */
+export interface NewsSelect<T extends boolean = true> {
+  title?: T;
+  photo?: T;
+  body?: T;
+  description?: T;
+  state?: T;
+  publishOn?: T;
+  category?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos_select".
+ */
+export interface PhotosSelect<T extends boolean = true> {
+  alt?: T;
+  key?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1943,6 +2060,34 @@ export interface SiteText {
    * Üye sayfaları
    */
   meOutAll?: string | null;
+  /**
+   * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
+   */
+  reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Haber sayfalarındaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-texts".
+ */
+export interface ContentText {
+  id: number;
+  neTitle?: string | null;
+  neText?: string | null;
+  neAssociation?: string | null;
+  neEvent?: string | null;
+  neMatch?: string | null;
+  neAway?: string | null;
+  neEmpty?: string | null;
+  neShare?: string | null;
+  neAll?: string | null;
+  neNewer?: string | null;
+  neOlder?: string | null;
+  neVideo?: string | null;
+  neVideoText?: string | null;
   /**
    * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
    */
@@ -2440,6 +2585,29 @@ export interface SiteTextsSelect<T extends boolean = true> {
   meUnknownDevice?: T;
   meLastSeen?: T;
   meOutAll?: T;
+  reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-texts_select".
+ */
+export interface ContentTextsSelect<T extends boolean = true> {
+  neTitle?: T;
+  neText?: T;
+  neAssociation?: T;
+  neEvent?: T;
+  neMatch?: T;
+  neAway?: T;
+  neEmpty?: T;
+  neShare?: T;
+  neAll?: T;
+  neNewer?: T;
+  neOlder?: T;
+  neVideo?: T;
+  neVideoText?: T;
   reviewed?: T;
   updatedAt?: T;
   createdAt?: T;

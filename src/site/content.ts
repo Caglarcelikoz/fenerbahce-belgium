@@ -13,6 +13,7 @@ import { isLanguage, type Language, MAIN, pick, type Translated } from '@/shared
 import { today } from '@/shared/members/periods';
 import { feeOn } from '@/shared/payments/rules';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
+import { CONTENT_TEXT_KEYS, type ContentTexts } from '@/shared/site-settings/content-texts';
 import { checkLink, isOwnPage } from '@/shared/site-settings/links';
 import { MEMBER_TEXT_KEYS, type MemberTexts } from '@/shared/site-settings/member-texts';
 import { TEXT_KEYS, type Texts } from '@/shared/site-settings/texts';
@@ -24,7 +25,7 @@ export async function siteLanguage(): Promise<Language> {
 }
 
 /** A change in the CMS clears this at once; without that signal it is a minute old at most. It outlives a release, so `name` has to change when the shape does. */
-const keep = <Arguments extends unknown[], Result>(name: string, read: (...given: Arguments) => Promise<Result>) =>
+export const keep = <Arguments extends unknown[], Result>(name: string, read: (...given: Arguments) => Promise<Result>) =>
   cache(unstable_cache(read, [name], { tags: [SITE_TAG], revalidate: 60 }));
 
 type Row = { id?: string | null; label?: unknown; link?: string | null; visible?: boolean | null };
@@ -62,6 +63,12 @@ export const shell = keep(`shell:${TEXT_KEYS}`, async (language: Language) => {
     footer: menu(menus.footer, language),
     colours: { yellow: isColour(settings.yellow) ? settings.yellow : COLOURS.yellow, navy: isColour(settings.navy) ? settings.navy : COLOURS.navy },
   };
+});
+
+/** The words of news and other pages with content. */
+export const contentTexts = keep(`content-texts:${CONTENT_TEXT_KEYS}`, async (language: Language) => {
+  const texts = await (await getPayload({ config })).findGlobal({ slug: 'content-texts', locale: language, depth: 0 });
+  return Object.fromEntries(CONTENT_TEXT_KEYS.map((key) => [key, texts[key] ?? ''])) as ContentTexts;
 });
 
 /** Apart from `shell`, because only members see these. */

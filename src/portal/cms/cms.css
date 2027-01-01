@@ -1,0 +1,4 @@
+/* The editor shows text as it will stand on the site, in a box like the other fields. */
+.rich-text-lexical .editor-container { border: 1px solid var(--theme-elevation-150); border-top: 0; border-radius: 0 0 4px 4px; }
+.rich-text-lexical .ContentEditable__root { min-height: 260px; padding: 16px 20px; font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.rich-text-lexical .LexicalEditorTheme__paragraph, .rich-text-lexical .LexicalEditorTheme__quote, .rich-text-lexical .LexicalEditorTheme__ul, .rich-text-lexical .LexicalEditorTheme__ol1 { font-family: var(--font-body); }

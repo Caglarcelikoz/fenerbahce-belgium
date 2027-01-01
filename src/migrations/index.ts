@@ -18,6 +18,7 @@ import * as migration_20270101_120146_references from './20270101_120146_referen
 import * as migration_20270101_123618_decisions from './20270101_123618_decisions';
 import * as migration_20270101_133401_member_cards from './20270101_133401_member_cards';
 import * as migration_20270101_140227_renewal_rules from './20270101_140227_renewal_rules';
+import * as migration_20270101_142533_news from './20270101_142533_news';
 
 export const migrations = [
   {
@@ -118,6 +119,11 @@ export const migrations = [
   {
     up: migration_20270101_140227_renewal_rules.up,
     down: migration_20270101_140227_renewal_rules.down,
-    name: '20270101_140227_renewal_rules'
+    name: '20270101_140227_renewal_rules',
+  },
+  {
+    up: migration_20270101_142533_news.up,
+    down: migration_20270101_142533_news.down,
+    name: '20270101_142533_news'
   },
 ];
