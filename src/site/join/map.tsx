@@ -5,7 +5,7 @@ type Props = { label: string; names: Record<Province, string>; chosen: string; c
 
 /** The same choice as the list next to it. Every province is a button, so the keyboard works too. */
 export const ProvinceMap = ({ label, names, chosen, choose }: Props) => (
-  <svg viewBox={MAP_SIZE} role="group" aria-label={label} className="w-full max-w-130">
+  <svg viewBox={MAP_SIZE} role="group" aria-label={label} className="w-full max-w-130" strokeLinejoin="round">
     {MAP.map(([province, shape]) => (
       <path
         key={province} d={shape} role="button" tabIndex={0} aria-label={names[province]} aria-pressed={chosen === province}
