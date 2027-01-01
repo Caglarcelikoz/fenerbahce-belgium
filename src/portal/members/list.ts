@@ -1,4 +1,5 @@
 import type { Member } from '@/payload-types';
+import { csv } from '@/portal/csv';
 import { ACCOUNT_LABELS, type AccountStatus, dateText, FEE_TYPES, memberNumberText, STATUS_LABELS } from '@/shared/members/labels';
 import { plain } from '@/shared/members/names';
 import { countryName, PROVINCES } from '@/shared/members/places';
@@ -67,17 +68,11 @@ export function accountTotals(rows: Row[]) {
 }
 
 /** A spreadsheet runs a cell that starts like a formula, and members type these texts themselves. */
-const cell = (value: string | number | null | undefined) => {
-  const text = String(value ?? '');
-  return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
-};
-
-/** Opens in Excel with the right letters and columns: a mark at the start, and semicolons as Belgium and Turkey use. */
 export function toCsv(rows: Row[]) {
   const head = ['Üye no', 'Ad', 'Soyad', 'Durum', 'Geçerlilik sonu', 'Aidat türü', 'Ülke', 'Bölge', 'Şehir', 'Telefon', 'E-posta', 'Hesap', 'Kart basıldı'];
   const lines = rows.map((row) => [
     row.memberNumber && memberNumberText(row.memberNumber), row.firstName, row.lastName, STATUS_LABELS[row.state], row.validUntil && dateText(row.validUntil), FEE_TYPES[row.feeType],
     row.country && countryName(row.country), row.province && PROVINCES[row.province], row.city, row.phone, row.email, ACCOUNT_LABELS[row.accountStatus], row.cardPrinted ? 'Evet' : 'Hayır',
   ]);
-  return `\uFEFF${[head, ...lines].map((line) => line.map(cell).join(';')).join('\r\n')}\r\n`;
+  return csv([head, ...lines]);
 }

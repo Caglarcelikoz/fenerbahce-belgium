@@ -3,18 +3,16 @@ import config from '@payload-config';
 import { notFound } from 'next/navigation';
 import { getPayload } from 'payload';
 import { cache } from 'react';
-import { Copy } from '@/shared/copy';
 import { dateText } from '@/shared/members/labels';
 import type { Language } from '@/shared/languages/languages';
 import { fill } from '@/shared/messages/messages';
-import { transferQr } from '@/shared/payments/bank-qr';
-import { ibanText } from '@/shared/payments/iban';
 import { money } from '@/shared/payments/money';
 import { memberOfPayCode } from '@/shared/payments/pay-link';
 import { type ToPay, toPay } from '@/shared/payments/to-pay';
 import type { Texts } from '@/shared/site-settings/texts';
 import { shell, siteLanguage } from '@/site/content';
 import { payWarning } from '@/site/member/renewal';
+import { TransferDetails } from '@/site/payments/transfer';
 
 export const dynamic = 'force-dynamic'; // someone's own page, never kept
 
@@ -52,14 +50,7 @@ export default async function PaymentPage({ params }: Props) {
 }
 
 function Pay({ due: { transfer, received, validUntil, lapsed, period }, texts, language }: { due: Extract<ToPay, { state: 'pay' }>; texts: Texts; language: Language }) {
-  const { size, path } = transferQr(transfer);
   const buys = period ? fill(texts.payPeriod, { tarih: `${dateText(period.startsOn)} – ${dateText(period.endsOn)}` }) : validUntil ? texts.payPeriodLate : texts.payPeriodFirst;
-  const rows: [label: string, shown: string, copied: string, hint?: string][] = [
-    [texts.payAmount, money(transfer.amount, language), String(transfer.amount.toFixed(Number.isInteger(transfer.amount) ? 0 : 2)).replace('.', ','), buys],
-    [texts.payHolder, transfer.name, transfer.name],
-    [texts.payAccount, ibanText(transfer.iban), transfer.iban],
-    [texts.payReference, transfer.reference, transfer.reference, texts.payReferenceHint],
-  ];
   return (
     <>
       <h1 className="text-[clamp(38px,6vw,68px)]">{texts.payTitle}</h1>
@@ -68,27 +59,7 @@ function Pay({ due: { transfer, received, validUntil, lapsed, period }, texts, l
         <span className="min-w-0">{payWarning(texts, validUntil, lapsed)}</span>
       </p>
       {received > 0 && <p className="text-lg">{fill(texts.payReceived, { tutar: money(received, language) })}</p>}
-      <div className="grid items-start gap-x-10 gap-y-7 md:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="grid gap-3">
-          <p className="md:hidden">{texts.payOnPhone}</p>
-          <dl className="border-t-2 border-navy">
-            {rows.map(([label, shown, copied, hint], i) => (
-              <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-b border-navy/20 py-3">
-                <div className="min-w-0">
-                  <dt className="text-sm">{label}</dt>
-                  <dd className={`font-semibold tabular-nums select-all wrap-anywhere ${i ? 'text-lg' : 'font-display text-[44px]/none font-extrabold'}`}>{shown}</dd>
-                </div>
-                <Copy text={copied} label={texts.payCopy} done={texts.payCopied} about={label} className="min-h-11 min-w-24 cursor-pointer rounded-lg border-2 border-navy px-3 text-sm font-semibold hover:bg-navy hover:text-white" />
-                {hint && <dd className="col-span-2 pt-1 text-sm">{hint}</dd>}
-              </div>
-            ))}
-          </dl>
-        </div>
-        <figure className="grid justify-items-center gap-2 rounded-xl border-2 border-navy p-4">
-          <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-66 bg-white" shapeRendering="crispEdges" role="img" aria-label={texts.payCode}><path d={path} fill="#000" /></svg>
-          <figcaption className="text-center text-sm">{texts.payScan}</figcaption>
-        </figure>
-      </div>
+      <TransferDetails transfer={transfer} buys={buys} texts={texts} language={language} />
       <div className="grid max-w-[65ch] gap-2">
         <p>{texts.payWait}</p>
         <p>{texts.payCash}</p>

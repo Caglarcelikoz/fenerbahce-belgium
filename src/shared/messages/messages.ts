@@ -189,6 +189,33 @@ export const MESSAGES = {
       ['{etkinlik}: your place is reserved', 'Hello {ad},\n\nYour place for {etkinlik} is reserved. Date: {tarih}\n\nShow your QR code at the door:\n{baglanti}'],
     ),
   },
+  eventToPay: {
+    name: 'Etkinlik kaydı, ödeme', when: 'Biri ücretli bir etkinliğe kaydolduğunda', uses: ['ad', 'etkinlik', 'tarih', 'tutar', 'baglanti'], needs: ['etkinlik', 'tutar', 'baglanti'],
+    words: words(
+      ['{etkinlik}: yerin ayrıldı', 'Merhaba {ad},\n\n{etkinlik} için yerin ayrıldı. Tarih: {tarih}\n\nTutar: {tutar}. Ödeme bilgileri ve QR kodun:\n{baglanti}'],
+      ['{etkinlik}: je plaats is gereserveerd', 'Dag {ad},\n\nJe plaats voor {etkinlik} is gereserveerd. Datum: {tarih}\n\nTe betalen: {tutar}. De betaalgegevens en je QR-code:\n{baglanti}'],
+      ['{etkinlik} : votre place est réservée', 'Bonjour {ad},\n\nVotre place pour {etkinlik} est réservée. Date : {tarih}\n\nÀ payer : {tutar}. Les informations de paiement et votre code QR :\n{baglanti}'],
+      ['{etkinlik}: your place is reserved', 'Hello {ad},\n\nYour place for {etkinlik} is reserved. Date: {tarih}\n\nTo pay: {tutar}. Payment details and your QR code:\n{baglanti}'],
+    ),
+  },
+  eventWaiting: {
+    name: 'Etkinlik: yedek liste', when: 'Etkinlik doluyken biri yedek listeye yazıldığında', uses: ['ad', 'etkinlik', 'tarih', 'baglanti'], needs: ['etkinlik'],
+    words: words(
+      ['{etkinlik}: yedek listedesin', 'Merhaba {ad},\n\n{etkinlik} şu an dolu, bu yüzden yedek listedesin. Tarih: {tarih}\n\nYer açılırsa sana e-posta göndeririz. Vazgeçersen buradan haber ver:\n{baglanti}'],
+      ['{etkinlik}: je staat op de wachtlijst', 'Dag {ad},\n\n{etkinlik} is nu volzet, dus je staat op de wachtlijst. Datum: {tarih}\n\nKomt er een plaats vrij, dan krijg je een e-mail. Kom je niet meer? Laat het hier weten:\n{baglanti}'],
+      ['{etkinlik} : vous êtes sur la liste d’attente', 'Bonjour {ad},\n\n{etkinlik} est complet pour le moment, vous êtes donc sur la liste d’attente. Date : {tarih}\n\nSi une place se libère, vous recevrez un e-mail. Vous ne venez plus ? Dites-le ici :\n{baglanti}'],
+      ['{etkinlik}: you are on the waiting list', 'Hello {ad},\n\n{etkinlik} is full right now, so you are on the waiting list. Date: {tarih}\n\nIf a place comes free, you will get an email. Not coming any more? Tell us here:\n{baglanti}'],
+    ),
+  },
+  eventCancelled: {
+    name: 'Etkinlik kaydı iptal', when: 'Bir etkinlik kaydı iptal edildiğinde', uses: ['ad', 'etkinlik', 'tarih'], needs: ['etkinlik'],
+    words: words(
+      ['{etkinlik}: kaydın iptal edildi', 'Merhaba {ad},\n\n{etkinlik} için kaydın iptal edildi. Tarih: {tarih}\n\nBunu sen yapmadıysan yönetime haber ver.'],
+      ['{etkinlik}: je inschrijving is geannuleerd', 'Dag {ad},\n\nJe inschrijving voor {etkinlik} is geannuleerd. Datum: {tarih}\n\nHeb jij dit niet gedaan? Laat het het bestuur weten.'],
+      ['{etkinlik} : votre inscription est annulée', 'Bonjour {ad},\n\nVotre inscription pour {etkinlik} est annulée. Date : {tarih}\n\nCe n’était pas vous ? Prévenez le comité.'],
+      ['{etkinlik}: your registration is cancelled', 'Hello {ad},\n\nYour registration for {etkinlik} is cancelled. Date: {tarih}\n\nWas this not you? Please tell the board.'],
+    ),
+  },
   matchTimeChanged: {
     name: 'Maç saati değişti', when: 'Kayıtlı olunan bir maçın saati değiştiğinde', uses: ['ad', 'mac', 'tarih'], needs: ['mac', 'tarih'],
     words: words(

@@ -5,6 +5,7 @@ import { type Language, MAIN } from '@/shared/languages/languages';
 import type { Area } from '@/shared/roles/roles';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
 import { CONTENT_TEXT_KEYS, CONTENT_TEXTS } from '@/shared/site-settings/content-texts';
+import { EVENT_TEXT_KEYS, EVENT_TEXTS } from '@/shared/site-settings/event-texts';
 import { checkLink } from '@/shared/site-settings/links';
 import { MEMBER_TEXT_KEYS, MEMBER_TEXTS } from '@/shared/site-settings/member-texts';
 import { TEXT_GROUPS, TEXT_KEYS, type TextKey, TEXTS } from '@/shared/site-settings/texts';
@@ -165,6 +166,12 @@ export const siteGlobals: GlobalConfig[] = [
     label: 'Haber ve sayfa metinleri',
     admin: { group: 'Site ayarları', description: 'Haberlerdeki ve sayfalardaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.' },
     fields: [...CONTENT_TEXT_KEYS.map((key) => wordsField(key, CONTENT_TEXTS[key])), reviewed],
+  }),
+  siteGlobal('settings', {
+    slug: 'event-texts',
+    label: 'Etkinlik metinleri',
+    admin: { group: 'Site ayarları', description: 'Etkinliklerdeki ve kayıt sayfasındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {sayi}, {tutar}, {tarih}, {ad} ve {eposta} yerine sayı, tutar, tarih, ad ve e-posta adresi yazılır. Dili aşağıdaki düğmelerle seç.' },
+    fields: [...EVENT_TEXT_KEYS.map((key) => wordsField(key, EVENT_TEXTS[key])), reviewed],
   }),
   siteGlobal('settings', {
     slug: 'member-texts',

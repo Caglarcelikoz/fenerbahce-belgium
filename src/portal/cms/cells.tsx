@@ -5,7 +5,7 @@ import { LanguageBadges } from './language-badges';
 
 /** The list itself is read in one language, so the state of the others comes from here. */
 export async function LanguagesCell({ rowData, collectionSlug }: DefaultServerCellComponentProps) {
-  if (collectionSlug !== 'news' && collectionSlug !== 'pages') return null;
+  if (!rowData?.id || (collectionSlug !== 'news' && collectionSlug !== 'pages' && collectionSlug !== 'events')) return null;
   const [payload, user] = await Promise.all([payloadClient(), requireBoardUser()]);
   const doc = await payload.findByID({ collection: collectionSlug, id: rowData.id, locale: 'all', depth: 0, select: { title: true, state: true }, user, overrideAccess: false, disableErrors: true });
   return doc && <LanguageBadges doc={doc as never} short />;

@@ -7,6 +7,7 @@ import { recordPayment } from '@/shared/payments/payments';
 import { feeOn } from '@/shared/payments/rules';
 import { secondBoardUser, seedBoardUser, seedEditor, seedMembers } from './data';
 import { seedClubNews } from './club-news';
+import { seedEvents } from './events';
 import { exampleFees, fillFees } from './fees';
 import { seedMatches } from './matches';
 import { seedMessages } from './messages';
@@ -44,6 +45,7 @@ if (users.totalDocs || members.totalDocs) {
   await seedSponsors(payload);
   await seedClubNews(payload);
   await seedMatches(payload);
+  await seedEvents(payload);
   console.log('Fictional data loaded.');
 }
 if (await fillFees(payload)) console.log('First fee amounts loaded.');

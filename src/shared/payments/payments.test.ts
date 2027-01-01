@@ -3,12 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { transferQr, transferText } from './bank-qr';
 import { ibanText, isBankName, isIban } from './iban';
 import { memberOfPayCode, payCode, payLink } from './pay-link';
-import { feeReference, readFeeReference } from './reference';
+import { eventReference, feeReference, readFeeReference } from './reference';
 
 vi.stubEnv('PAYLOAD_SECRET', 'only-for-tests');
 vi.stubEnv('SITE_URL', 'http://localhost');
 
 describe('the structured reference', () => {
+  it('keeps events apart from fees', () => {
+    const digits = eventReference(12).replace(/\D/g, '');
+    expect(digits).toMatch(/^2000000012\d\d$/);
+    expect(Number(digits.slice(0, 10)) % 97 || 97).toBe(Number(digits.slice(10)));
+    expect(readFeeReference(eventReference(12))).toBeNull();
+  });
   it('has the check number that Belgian banks expect', () => {
     expect(feeReference(12, 1)).toBe('+++100/0012/00107+++');
     for (let member = 1; member < 400; member++) {

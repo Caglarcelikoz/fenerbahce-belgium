@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { internationalPhone } from '@/shared/members/phone';
 import { addressText, cityName, countriesIn, postalCode, PROVINCES, PROVINCES_IN, provinceOf } from '@/shared/members/places';
 import { readMissing } from './missing';
-import { ageOn, feeFor, type Question, readApplication } from './read';
+import { ageOn, feeFor, readApplication } from './read';
+import type { Question } from '@/shared/questions/questions';
 
 const today = '2026-12-31';
 const complete = {

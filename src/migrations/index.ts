@@ -28,6 +28,7 @@ import * as migration_20270101_210729_matches from './20270101_210729_matches';
 import * as migration_20270101_213009_euroleague from './20270101_213009_euroleague';
 import * as migration_20270101_223442_european_table from './20270101_223442_european_table';
 import * as migration_20270101_224931_contact from './20270101_224931_contact';
+import * as migration_20270101_230909_events from './20270101_230909_events';
 
 export const migrations = [
   {
@@ -178,6 +179,11 @@ export const migrations = [
   {
     up: migration_20270101_224931_contact.up,
     down: migration_20270101_224931_contact.down,
-    name: '20270101_224931_contact'
+    name: '20270101_224931_contact',
+  },
+  {
+    up: migration_20270101_230909_events.up,
+    down: migration_20270101_230909_events.down,
+    name: '20270101_230909_events'
   },
 ];

@@ -35,7 +35,7 @@ export const SECTIONS: Section[] = [
         ],
       },
       { label: 'Aidat', places: [{ href: '/aidat', label: 'Ödemeler', areas: ['payments'] }, { href: '/aidat/bekleyenler', label: 'Ödeme bekleyenler', areas: ['payments'], also: 'members' }, { href: '/aidat/sponsorlar', label: 'Sponsor ödemeleri', areas: ['payments'] }] },
-      { label: 'Maçlar', places: [{ href: '/maclar', label: 'Maçlar', areas: ['tickets'] }] },
+      { label: 'Maç ve etkinlik', places: [{ href: '/maclar', label: 'Maçlar', areas: ['tickets'] }, { href: '/etkinlikler', label: 'Etkinlik kayıtları', areas: ['door'] }] },
       {
         label: 'Kurallar', places: [
           collection('fees', 'Aidat tutarları', 'rules'), global('payment-details', 'Banka hesabı', 'rules'), global('renewal-rules', 'Yenileme hatırlatmaları', 'rules'),
@@ -46,11 +46,11 @@ export const SECTIONS: Section[] = [
   },
   {
     key: 'content', label: 'İçerik', groups: [
-      { label: 'İçerik', places: [{ href: '/cms', label: 'İçerik özeti', areas: ['content', 'settings'] }, global('home', 'Ana sayfa', 'content'), collection('news', 'Haberler', 'content'), collection('club-news', 'Kulüp haberleri', 'content'), collection('pages', 'Sayfalar', 'content'), global('story', '20 yılın hikâyesi', 'content'), collection('sponsors', 'Sponsorlar', 'content'), collection('benefits', 'Üye avantajları', 'content'), collection('photos', 'Fotoğraflar', 'content'), collection('documents', 'Belgeler', 'content')] },
+      { label: 'İçerik', places: [{ href: '/cms', label: 'İçerik özeti', areas: ['content', 'settings'] }, global('home', 'Ana sayfa', 'content'), collection('news', 'Haberler', 'content'), collection('events', 'Etkinlikler', 'content'), collection('club-news', 'Kulüp haberleri', 'content'), collection('pages', 'Sayfalar', 'content'), global('story', '20 yılın hikâyesi', 'content'), collection('sponsors', 'Sponsorlar', 'content'), collection('benefits', 'Üye avantajları', 'content'), collection('photos', 'Fotoğraflar', 'content'), collection('documents', 'Belgeler', 'content')] },
       {
         label: 'Site ayarları', places: [
           global('site-settings', 'Dernek ve görünüm', 'settings'), global('menus', 'Menüler', 'settings'), global('site-texts', 'Sabit metinler', 'settings'), global('content-texts', 'Haber ve sayfa metinleri', 'settings'),
-          global('member-texts', 'Üye kartı ve üyelik metinleri', 'settings'), global('application-texts', 'Başvuru formu metinleri', 'settings'), global('club-news-source', 'Kulüp haber kaynağı', 'settings'), global('match-source', 'Maç kaynağı', 'settings'),
+          global('event-texts', 'Etkinlik metinleri', 'settings'), global('member-texts', 'Üye kartı ve üyelik metinleri', 'settings'), global('application-texts', 'Başvuru formu metinleri', 'settings'), global('club-news-source', 'Kulüp haber kaynağı', 'settings'), global('match-source', 'Maç kaynağı', 'settings'),
         ],
       },
     ],

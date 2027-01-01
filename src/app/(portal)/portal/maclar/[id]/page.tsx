@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Badge } from '@/portal/badge';
+import { tellNewTimeStep } from '@/portal/events/actions';
 import { Facts } from '@/portal/facts';
 import { Form } from '@/portal/form';
 import { backToSourceStep, finishMatchTaskStep } from '@/portal/matches/actions';
@@ -8,6 +9,7 @@ import { MatchForm } from '@/portal/matches/form';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { Copy } from '@/shared/copy';
+import { countForMatch } from '@/shared/events/registrations';
 import { LANGUAGE_CODES, LANGUAGES_IN_TURKISH } from '@/shared/languages/languages';
 import { typedFrom } from '@/shared/matches/correct';
 import { MATCH_STATES, matchName, matchTime, SPORTS, TIME_CHANGED } from '@/shared/matches/labels';
@@ -39,6 +41,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const messages = tasks.some(({ title }) => title.startsWith(TIME_CHANGED))
     ? await Promise.all(LANGUAGE_CODES.map(async (language) => ({ language, text: (await write(payload, 'matchTimeChanged', language, { ad: EVERYONE[language], mac: matchName(facts), tarih: matchTime(facts, language) })).text })))
     : [];
+  const registered = messages.length && mayEdit && (await mayI('door', 'edit')) ? await countForMatch(payload, match.id) : 0;
   return (
     <>
       <Top current="/maclar" />
@@ -60,6 +63,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
             {title.startsWith(TIME_CHANGED) && (
               <>
                 <p className="text-sm text-muted">Yeni zaman: {matchTime(facts)}. Hiçbir mesaj kendiliğinden gitmez. Bu metni kopyalayıp gönderebilirsin.</p>
+                {registered > 0 && (
+                  <div className="grid gap-2">
+                    <p>Bu maçın etkinliklerine {registered} kayıt var. Etkinliğin kendi saati de değiştiyse önce onu düzelt.</p>
+                    <Form action={tellNewTimeStep} button="Kayıtlı olanlara gönder" quiet><input type="hidden" name="id" value={match.id} /></Form>
+                  </div>
+                )}
                 <ul className="grid gap-3">
                   {messages.map(({ language, text }) => (
                     <li key={language} className="grid gap-2 rounded-lg bg-back p-3.5">

@@ -5,16 +5,18 @@ import { lang } from 'next/root-params';
 import { notFound } from 'next/navigation';
 import { getPayload } from 'payload';
 import { cache } from 'react';
-import type { ApplicantFees, Question } from '@/shared/applications/read';
+import type { ApplicantFees } from '@/shared/applications/read';
 import { FORM_TEXT_KEYS, type FormTexts } from '@/shared/applications/texts';
 import { WARNING } from '@/shared/collections/applications';
 import { SITE_TAG } from '@/shared/collections/site';
 import { isLanguage, type Language, MAIN, pick, type Translated } from '@/shared/languages/languages';
 import { today } from '@/shared/members/periods';
 import { type Addressed, pageAt, pageOfLink } from '@/shared/pages/addresses';
+import { questionsIn } from '@/shared/questions/questions';
 import { feeOn } from '@/shared/payments/rules';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
 import { CONTENT_TEXT_KEYS, type ContentTexts } from '@/shared/site-settings/content-texts';
+import { EVENT_TEXT_KEYS, type EventTexts } from '@/shared/site-settings/event-texts';
 import { checkLink, isOwnPage } from '@/shared/site-settings/links';
 import { MEMBER_TEXT_KEYS, type MemberTexts } from '@/shared/site-settings/member-texts';
 import { TEXT_KEYS, type Texts } from '@/shared/site-settings/texts';
@@ -83,6 +85,12 @@ export const contentTexts = keep(`content-texts:${CONTENT_TEXT_KEYS}`, async (la
   return Object.fromEntries(CONTENT_TEXT_KEYS.map((key) => [key, texts[key] ?? ''])) as ContentTexts;
 });
 
+/** The words of events and of registering for one. */
+export const eventTexts = keep(`event-texts:${EVENT_TEXT_KEYS}`, async (language: Language) => {
+  const texts = await (await getPayload({ config })).findGlobal({ slug: 'event-texts', locale: language, depth: 0 });
+  return Object.fromEntries(EVENT_TEXT_KEYS.map((key) => [key, texts[key] ?? ''])) as EventTexts;
+});
+
 /** Apart from `shell`, because only members see these. */
 export const memberTexts = keep(`member-texts:${MEMBER_TEXT_KEYS}`, async (language: Language) => {
   const texts = await (await getPayload({ config })).findGlobal({ slug: 'member-texts', locale: language, depth: 0 });
@@ -94,15 +102,11 @@ export const home = keep('home', async () => {
   return { title: title as Translated, text: text as Translated };
 });
 
-type Labelled = { id?: string | null; label?: unknown };
-export type AskedQuestion = Question & { label: string; names: Record<string, string>; /** For the board, which reads Turkish. */ turkish: Record<string, string> };
-
 /** The application form in one language. Whether identity data may be saved is asked by the page itself, because that is no setting of the CMS. */
 export const applicationForm = keep(`application-form:${FORM_TEXT_KEYS}`, async (language: Language) => {
   const payload = await getPayload({ config });
   const [texts, form, { docs: years }] = await Promise.all([payload.findGlobal({ slug: 'application-texts', locale: language, depth: 0 }), payload.findGlobal({ slug: 'application-form', locale: 'all', depth: 0 }), payload.find({ collection: 'fees', pagination: false, depth: 0 })]);
   const fee = (type: keyof ApplicantFees) => feeOn(years, type, today());
-  const names = (rows: Labelled[], code: Language) => Object.fromEntries(rows.map(({ id, label }) => [String(id), pick(label as Translated, code).text]));
   return {
     texts: Object.fromEntries(FORM_TEXT_KEYS.map((key) => [key, texts[key] ?? ''])) as FormTexts,
     open: !!form.open && !!form.bylawsVersion,
@@ -110,13 +114,7 @@ export const applicationForm = keep(`application-form:${FORM_TEXT_KEYS}`, async 
     bylawsVersion: form.bylawsVersion ?? '',
     bylawsPage: address(form.bylawsPage, language),
     privacyPage: address(form.privacyPage, language),
-    questions: (form.questions ?? []).filter(({ visible }) => visible).map((question): AskedQuestion => {
-      const choices = question.choices ?? [];
-      return {
-        id: String(question.id), kind: question.kind, required: !!question.required, label: pick(question.label as unknown as Translated, language).text,
-        choices: choices.map(({ id }) => String(id)), names: names(choices, language), turkish: { ...names(choices, MAIN), label: pick(question.label as unknown as Translated, MAIN).text },
-      };
-    }),
+    questions: questionsIn(form.questions, language),
     fees: { standard: fee('standard'), women: fee('women'), youth: fee('youth') },
   };
 });

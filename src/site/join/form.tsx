@@ -7,11 +7,12 @@ import type { Option } from '@/shared/dropdown';
 import type { Language } from '@/shared/languages/languages';
 import { HOME_COUNTRY, type Province, provinceOf } from '@/shared/members/places';
 import { money } from '@/shared/payments/money';
-import type { AskedQuestion } from '@/site/content';
+import type { AskedQuestion } from '@/shared/questions/questions';
 import { Failure, Problem } from '@/shared/problem';
 import { sendApplication } from './actions';
 import { dropDraft, keepDraft, readDraft, type Values } from './draft';
-import { Field, Input, Select } from './fields';
+import { Input, Select } from './fields';
+import { Questions } from './questions';
 import { type Chosen, FileField } from './file';
 import { ProvinceMap } from './map';
 import { MISTAKES } from './mistakes';
@@ -198,14 +199,7 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
             {questions.length > 0 && (
               <Part title={texts.joQuestions}>
                 <div className={FIELDS}>
-                  {questions.map(({ id, kind, label, required, choices, names }) => {
-                    const props = { ...field(`question-${id}`, label), optional: required ? undefined : texts.joOptional };
-                    if (kind === 'text') return <Input key={id} {...props} maxLength={200} />;
-                    if (kind === 'long') return <Field key={id} {...props} wide>{(area) => <textarea {...area} className={`${area.className} min-h-28 py-2.5`} maxLength={2000} value={props.value} onChange={({ currentTarget }) => change(props.name, currentTarget.value)} />}</Field>;
-                    const options: Option[] = kind === 'choice' ? choices.map((choice) => [choice, names[choice]]) : [['yes', texts.joYes], ['no', texts.joNo]];
-                    // What may stay empty can be emptied again.
-                    return <Select key={id} {...props} placeholder={texts.joChoose} options={props.optional ? [['', texts.joChoose], ...options] : options} />;
-                  })}
+                  <Questions questions={questions} field={field} texts={texts} />
                 </div>
               </Part>
             )}

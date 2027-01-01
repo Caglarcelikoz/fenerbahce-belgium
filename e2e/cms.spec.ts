@@ -90,7 +90,7 @@ test('a content editor sees only content, also on a phone', async ({ page }) => 
   const open = page.getByRole('button', { name: /Menü/ });
   await expect(menu(page, 'İçerik')).toBeHidden();
   await open.click();
-  await expect(places(page, 'İçerik')).toHaveText(['İçerik özeti', 'Ana sayfa', 'Haberler', 'Kulüp haberleri', 'Sayfalar', '20 yılın hikâyesi', 'Sponsorlar', 'Üye avantajları', 'Fotoğraflar', 'Belgeler']);
+  await expect(places(page, 'İçerik')).toHaveText(['İçerik özeti', 'Ana sayfa', 'Haberler', 'Etkinlikler', 'Kulüp haberleri', 'Sayfalar', '20 yılın hikâyesi', 'Sponsorlar', 'Üye avantajları', 'Fotoğraflar', 'Belgeler']);
   await places(page, 'İçerik').filter({ hasText: 'Fotoğraflar' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Fotoğraflar' })).toBeVisible();
   await expect(menu(page, 'İçerik')).toBeHidden(); // closed again on the next page

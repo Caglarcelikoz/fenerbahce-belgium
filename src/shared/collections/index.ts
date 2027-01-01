@@ -4,6 +4,7 @@ import { ApplicationForm, ApplicationReferences, Applications, ApplicationTexts,
 import { BoardUsers } from './board-users';
 import { ClubNews, ClubNewsSource } from './club-news';
 import { Documents } from './documents';
+import { EventRegistrations, Events } from './events';
 import { withLanguages } from './languages';
 import { LogEntries, logged } from './log-entries';
 import { ActivationLinks, MemberCodes, MemberSessions } from './member-access';
@@ -23,7 +24,7 @@ import { WaitingMembers } from './waiting';
 import { RememberedBrowsers, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
-export const collections: CollectionConfig[] = [logged(Members), logged(WaitingMembers), logged(MembershipPeriods), logged(Fees), logged(Payments), logged(Applications), logged(ApplicationReferences), logged(Tasks), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, ActivationLinks, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords), logged(News), logged(ClubNews), logged(Matches), logged(MatchSources), logged(Pages), logged(Sponsors), logged(Benefits), logged(SponsorContributions), logged(Photos), logged(Documents)].map(withLanguages);
+export const collections: CollectionConfig[] = [logged(Members), logged(WaitingMembers), logged(MembershipPeriods), logged(Fees), logged(Payments), logged(Applications), logged(ApplicationReferences), logged(Tasks), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, ActivationLinks, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords), logged(News), logged(Events), logged(EventRegistrations), logged(ClubNews), logged(Matches), logged(MatchSources), logged(Pages), logged(Sponsors), logged(Benefits), logged(SponsorContributions), logged(Photos), logged(Documents)].map(withLanguages);
 
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {

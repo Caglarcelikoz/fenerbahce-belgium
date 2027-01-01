@@ -8,19 +8,22 @@ import { clubNewsSilent, SILENT } from './club-source';
 import { LanguageBadges } from './language-badges';
 
 const LOOK_BACK = 100;
-const SHOWN = 10;
+const SHOWN = 6; // of each kind, so one never hides another
 
-type Unfinished = { kind: 'news' | 'pages'; id: number; publishOn?: string; title?: Translated; state?: Record<string, string> };
-const KINDS = { news: 'Haber', pages: 'Sayfa' };
+type Unfinished = { kind: 'news' | 'events' | 'pages'; id: number; publishOn?: string; title?: Translated; state?: Record<string, string> };
+const KINDS = { news: 'Haber', events: 'Etkinlik', pages: 'Sayfa' };
 
 /** The first screen of the CMS: what people do most, and what is not finished yet. */
 export async function Overview() {
   const [user, payload, sees, mayWrite, maySet] = await Promise.all([requireBoardUser(), payloadClient(), mayI('content', 'view'), mayI('content', 'edit'), mayI('settings', 'view')]);
   if (!sees && !maySet) redirect('/');
   const all = { locale: 'all', limit: LOOK_BACK, depth: 0, user, overrideAccess: false } as const;
-  const [news, pages] = sees ? await Promise.all([payload.find({ collection: 'news', sort: '-publishOn', select: { title: true, state: true, publishOn: true }, ...all }), payload.find({ collection: 'pages', sort: '-updatedAt', select: { title: true, state: true }, ...all })]) : [{ docs: [] }, { docs: [] }];
-  const unfinished = [...pages.docs.map((doc) => ({ ...doc, kind: 'pages' })), ...news.docs.map((doc) => ({ ...doc, kind: 'news' }))].map((doc) => doc as unknown as Unfinished).filter((doc) => textStates(doc).some(([, state]) => state !== 'published'));
   const now = new Date().toISOString();
+  const [news, events, pages] = sees ? await Promise.all([payload.find({ collection: 'news', sort: '-publishOn', select: { title: true, state: true, publishOn: true }, ...all }), payload.find({ collection: 'events', where: { startsAt: { greater_than: now } }, sort: 'startsAt', select: { title: true, state: true }, ...all }), payload.find({ collection: 'pages', sort: '-updatedAt', select: { title: true, state: true }, ...all })]) : [{ docs: [] }, { docs: [] }, { docs: [] }];
+  const open = (kind: Unfinished['kind'], { docs }: { docs: object[] }) => docs.map((doc) => ({ ...doc, kind }) as Unfinished).filter((doc) => textStates(doc).some(([, state]) => state !== 'published'));
+  const unfinished = [open('pages', pages), open('events', events), open('news', news)];
+  const shown = unfinished.flatMap((docs) => docs.slice(0, SHOWN));
+  const more = unfinished.flat().length - shown.length;
   const silent = await clubNewsSilent();
   return (
     <div className="overview">
@@ -30,6 +33,7 @@ export async function Overview() {
       {mayWrite && (
         <p className="overview-buttons">
           <Link href={`/cms/collections/news/create?locale=${MAIN}`} prefetch={false}>Yeni haber</Link>
+          <Link href={`/cms/collections/events/create?locale=${MAIN}`} prefetch={false}>Yeni etkinlik</Link>
           <Link href={`/cms/collections/pages/create?locale=${MAIN}`} prefetch={false}>Yeni sayfa</Link>
           <Link href={`/cms/collections/photos/create?locale=${MAIN}`} prefetch={false}>Fotoğraf yükle</Link>
           <Link href={`/cms/globals/home?locale=${MAIN}`} prefetch={false}>Ana sayfayı düzenle</Link>
@@ -38,9 +42,9 @@ export async function Overview() {
       {sees && (
         <section>
           <h2>Tamamlanacak içerik ve çeviriler</h2>
-          {unfinished.length ? (
+          {shown.length ? (
             <ul>
-              {unfinished.slice(0, SHOWN).map((doc) => {
+              {shown.map((doc) => {
                 const first = textStates(doc).find(([, state]) => state !== 'published')![0];
                 return (
                   <li key={`${doc.kind}${doc.id}`}>
@@ -54,7 +58,7 @@ export async function Overview() {
               })}
             </ul>
           ) : <p>Her şey yayında.</p>}
-          {unfinished.length > SHOWN && <p>{unfinished.length - SHOWN} metin daha var: <Link href="/cms/collections/news" prefetch={false}>Haberler</Link>, <Link href="/cms/collections/pages" prefetch={false}>Sayfalar</Link></p>}
+          {more > 0 && <p>{more} metin daha var: <Link href="/cms/collections/news" prefetch={false}>Haberler</Link>, <Link href="/cms/collections/events" prefetch={false}>Etkinlikler</Link>, <Link href="/cms/collections/pages" prefetch={false}>Sayfalar</Link></p>}
         </section>
       )}
     </div>

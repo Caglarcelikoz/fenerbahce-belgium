@@ -18,7 +18,7 @@ const PER_SOURCE = 25;
 const PER_ADDRESS = 3;
 const PER_DAY = 300;
 
-type Application = ReturnType<typeof readApplication> & {
+type Application = Omit<ReturnType<typeof readApplication>, 'answers'> & {
   answers: { question: string; answer: string }[];
   key: string;
   source: string;

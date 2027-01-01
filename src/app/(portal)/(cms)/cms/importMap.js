@@ -17,6 +17,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { MenuRow as MenuRow_2dfce3d295ac1576dacc7ca64cf45b17 } from '../../../../portal/cms/menu-row'
 import { ClubSourceState as ClubSourceState_52c5675e9e9746e1081c0907e20bf336 } from '../../../../portal/cms/club-source'
 import { Uses as Uses_5b4855be0f084eec57dcd48ad1ffa6aa } from '../../../../portal/cms/uses'
 import { SmallerPhoto as SmallerPhoto_401cc8c254f4c99fa13a2cbe9b554d89 } from '../../../../portal/cms/smaller-photo'
@@ -24,7 +25,6 @@ import { FileSize as FileSize_eeb28bee53f5b36246f06d530e550c23 } from '../../../
 import { MomentRow as MomentRow_6a37b386699a45023709749d2d1e7b74 } from '../../../../portal/cms/moment-row'
 import { Colour as Colour_c3751950ef935f41caa7d5f7fb6772a2 } from '../../../../portal/cms/colour'
 import { Contrast as Contrast_c3751950ef935f41caa7d5f7fb6772a2 } from '../../../../portal/cms/colour'
-import { MenuRow as MenuRow_2dfce3d295ac1576dacc7ca64cf45b17 } from '../../../../portal/cms/menu-row'
 import { MessagePreview as MessagePreview_2331941bafe29f69680ce9b94db05468 } from '../../../../portal/cms/message-preview'
 import { CmsSide as CmsSide_0c85e1c7d7c2a3a0d01ed45b0ea49e5c } from '../../../../portal/cms/frame'
 import { CmsBar as CmsBar_0c85e1c7d7c2a3a0d01ed45b0ea49e5c } from '../../../../portal/cms/frame'
@@ -53,6 +53,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/portal/cms/menu-row#MenuRow": MenuRow_2dfce3d295ac1576dacc7ca64cf45b17,
   "/portal/cms/club-source#ClubSourceState": ClubSourceState_52c5675e9e9746e1081c0907e20bf336,
   "/portal/cms/uses#Uses": Uses_5b4855be0f084eec57dcd48ad1ffa6aa,
   "/portal/cms/smaller-photo#SmallerPhoto": SmallerPhoto_401cc8c254f4c99fa13a2cbe9b554d89,
@@ -60,7 +61,6 @@ export const importMap = {
   "/portal/cms/moment-row#MomentRow": MomentRow_6a37b386699a45023709749d2d1e7b74,
   "/portal/cms/colour#Colour": Colour_c3751950ef935f41caa7d5f7fb6772a2,
   "/portal/cms/colour#Contrast": Contrast_c3751950ef935f41caa7d5f7fb6772a2,
-  "/portal/cms/menu-row#MenuRow": MenuRow_2dfce3d295ac1576dacc7ca64cf45b17,
   "/portal/cms/message-preview#MessagePreview": MessagePreview_2331941bafe29f69680ce9b94db05468,
   "/portal/cms/frame#CmsSide": CmsSide_0c85e1c7d7c2a3a0d01ed45b0ea49e5c,
   "/portal/cms/frame#CmsBar": CmsBar_0c85e1c7d7c2a3a0d01ed45b0ea49e5c,

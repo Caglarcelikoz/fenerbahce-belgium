@@ -6,6 +6,7 @@ import { photoLink, photoSources } from '@/shared/files/site-photos';
 import { type Language, LANGUAGE_CODES, MAIN, pick, type Translated } from '@/shared/languages/languages';
 import { CATEGORIES, type Category, newsPath } from '@/shared/news/news';
 import { beginning, everyNode, type Node, nodesOf, wordsOf } from '@/shared/rich-text/nodes';
+import { type EventItem, shownEvent } from '@/site/events/read';
 import { type ShownMatch, shownMatch } from '@/site/matches/read';
 import { timely } from '@/site/content';
 
@@ -17,7 +18,7 @@ export type NewsItem = {
   /** The language of the words: Turkish when there is no translation. */
   language: Language;
 };
-export type Article = NewsItem & { match: ShownMatch | null; body: Node[]; description: string; photos: Record<string, Photo>; /** In which languages it is published. */ languages: Language[] };
+export type Article = NewsItem & { match: ShownMatch | null; event: EventItem | null; body: Node[]; description: string; photos: Record<string, Photo>; /** In which languages it is published. */ languages: Language[] };
 
 export const inEach = <Value>(value: unknown) => (value ?? {}) as Partial<Record<Language, Value | null>>;
 
@@ -55,10 +56,10 @@ export const newsList = timely('news-list', async (language: Language, page: num
 async function article(payload: Payload, doc: News, language: Language): Promise<Article> {
   const body = nodesOf(inEach(doc.body)[language]);
   const photos = await photosOf(payload, [doc.photo, ...everyNode(body).filter(({ type }) => type === 'upload').map(({ value }) => value)], language);
-  return { ...summary(doc, language, photos), match: await shownMatch(payload, doc.match), body, photos, languages: publishedIn(doc), description: inEach<string>(doc.description)[language]?.trim() || beginning(wordsOf({ root: { children: body } })) };
+  return { ...summary(doc, language, photos), match: await shownMatch(payload, doc.match), event: await shownEvent(payload, doc.event, language), body, photos, languages: publishedIn(doc), description: inEach<string>(doc.description)[language]?.trim() || beginning(wordsOf({ root: { children: body } })) };
 }
 
-export const newsArticle = timely('news-article:match', async (language: Language, id: number) => {
+export const newsArticle = timely('news-article:match-event', async (language: Language, id: number) => {
   const payload = await getPayload({ config });
   const { docs: [doc] } = await payload.find({ collection: 'news', where: { and: [{ id: { equals: id } }, online()] }, locale: 'all', depth: 0, limit: 1 });
   return doc ? article(payload, doc, publishedIn(doc).includes(language) ? language : MAIN) : null;

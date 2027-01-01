@@ -6,13 +6,12 @@ import { text } from '@/shared/form-data';
 import { MAX_BYTES } from '@/shared/files/uploads';
 import { identityIsOpen } from '@/shared/identity/seal';
 import { isLanguage, MAIN } from '@/shared/languages/languages';
+import { inTurkish } from '@/shared/questions/questions';
 import { today } from '@/shared/members/periods';
 import { applicationForm } from '@/site/content';
 import { payloadClient, siteOnly, sourceOf } from '@/site/member/session';
 
 export type Sent = { done: true } | { problems: Problems } | { error: 'too-many' | 'closed' };
-
-const YES_NO: Record<string, string> = { yes: 'Evet', no: 'Hayır' };
 
 /** Can be called by anyone, so it checks everything the form checked, and more. */
 export async function sendApplication(form: FormData): Promise<Sent> {
@@ -34,13 +33,9 @@ export async function sendApplication(form: FormData): Promise<Sent> {
   if (Object.keys(problems).length || !(portrait instanceof File) || !(copy instanceof File)) return { problems };
   if (!/^[\da-f-]{36}$/.test(key)) throw new Error('An application came in without a key.');
 
-  const asked = new Map(questions.map((question) => [question.id, question]));
   const result = await receive(await payloadClient(), {
     problems, data, numbers, key, language, bylawsVersion,
-    answers: answers.map(({ id, answer }) => {
-      const { kind, turkish } = asked.get(id)!;
-      return { id, question: turkish.label, answer: kind === 'choice' ? turkish[answer] : kind === 'yes-no' ? YES_NO[answer] : answer };
-    }),
+    answers: inTurkish(answers, questions),
     source: await sourceOf(),
     portrait: Buffer.from(await portrait.arrayBuffer()),
     copy: Buffer.from(await copy.arrayBuffer()),

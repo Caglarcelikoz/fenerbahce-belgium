@@ -5,7 +5,8 @@ import { FEE_TYPES, GENDERS, optionsOf } from '@/shared/members/labels';
 import { COUNTRIES, PROVINCES } from '@/shared/members/places';
 import { checkLink } from '@/shared/site-settings/links';
 import { FORM_TEXT_KEYS, FORM_TEXTS } from '@/shared/applications/texts';
-import { reviewed, siteGlobal, translated, wordsField } from './site';
+import { questionsField } from './questions';
+import { reviewed, siteGlobal, wordsField } from './site';
 
 const byOurCode = { create: nobody, update: nobody, delete: nobody };
 
@@ -115,8 +116,6 @@ export const WARNING: Record<Language, string> = {
 
 const page = (name: string, label: string, defaultValue: string): Field => ({ name, label, type: 'text', required: true, defaultValue, validate: checkLink, admin: { description: 'Sitedeki bir sayfa: /sayfa/tuzuk. Başka bir site: https://…' } });
 
-export const QUESTION_KINDS = { text: 'Kısa metin', long: 'Uzun metin', 'yes-no': 'Evet / Hayır', choice: 'Listeden seçim' } as const;
-
 export const ApplicationTexts = siteGlobal('settings', {
   slug: 'application-texts',
   label: 'Başvuru formu metinleri',
@@ -141,21 +140,6 @@ export const ApplicationForm = siteGlobal('rules', {
     { name: 'bylawsVersion', label: 'Tüzüğün tarihi veya sürümü', type: 'text', maxLength: 60, admin: { description: 'Her başvuruya yazılır, böylece kimin hangi tüzüğü kabul ettiği belli olur. Tüzük değişince burayı da değiştir.' } },
     { name: 'approvals', label: 'Kaç yönetici onaylamalı', type: 'number', required: true, defaultValue: 1, min: 1, max: 5, admin: { step: 1, description: 'Aynı kişi iki kez sayılmaz. Yalnızca yöneticiler onaylayabilir, bu yüzden en az bu kadar yönetici olmalı.' } },
     { type: 'row', fields: [page('bylawsPage', 'Tüzük sayfası', '/sayfa/tuzuk'), page('privacyPage', 'Gizlilik sayfası', '/sayfa/gizlilik')] },
-    {
-      name: 'questions', label: 'Ek sorular', type: 'array', labels: { singular: 'Soru', plural: 'Sorular' }, maxRows: 15,
-      admin: { initCollapsed: true, description: 'Sırayı sürükleyerek değiştir. Kapatılan soru formda görünmez, eski cevaplar başvurularda kalır.', components: { RowLabel: { path: '/portal/cms/menu-row#MenuRow', clientProps: { name: 'Soru' } } } },
-      fields: [
-        translated({ name: 'label', label: 'Soru', maxLength: 200 }),
-        { name: 'kind', label: 'Tür', type: 'select', required: true, defaultValue: 'text', options: optionsOf(QUESTION_KINDS) },
-        {
-          name: 'choices', label: 'Seçenekler', type: 'array', labels: { singular: 'Seçenek', plural: 'Seçenekler' }, maxRows: 30,
-          admin: { condition: (_, row) => row?.kind === 'choice' },
-          validate: (value: unknown, { siblingData }: { siblingData: { kind?: string } }) => siblingData.kind !== 'choice' || (Array.isArray(value) && value.length > 1) || 'En az iki seçenek ekle.',
-          fields: [translated({ name: 'label', label: 'Seçenek', maxLength: 100 })],
-        } as Field,
-        { name: 'required', label: 'Zorunlu', type: 'checkbox', defaultValue: false },
-        { name: 'visible', label: 'Formda görünsün', type: 'checkbox', defaultValue: true },
-      ],
-    },
+    questionsField('Sırayı sürükleyerek değiştir. Kapatılan soru formda görünmez, eski cevaplar başvurularda kalır.'),
   ],
 });

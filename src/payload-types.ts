@@ -86,6 +86,8 @@ export interface Config {
     'private-files': PrivateFile;
     'identity-records': IdentityRecord;
     news: News;
+    events: Event;
+    'event-registrations': EventRegistration;
     'club-news': ClubNew;
     matches: Match;
     'match-sources': MatchSource;
@@ -121,6 +123,8 @@ export interface Config {
     'private-files': PrivateFilesSelect<false> | PrivateFilesSelect<true>;
     'identity-records': IdentityRecordsSelect<false> | IdentityRecordsSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    'event-registrations': EventRegistrationsSelect<false> | EventRegistrationsSelect<true>;
     'club-news': ClubNewsSelect<false> | ClubNewsSelect<true>;
     matches: MatchesSelect<false> | MatchesSelect<true>;
     'match-sources': MatchSourcesSelect<false> | MatchSourcesSelect<true>;
@@ -147,6 +151,7 @@ export interface Config {
     menus: Menu;
     'site-texts': SiteText;
     'content-texts': ContentText;
+    'event-texts': EventText;
     'member-texts': MemberText;
     'club-news-source': ClubNewsSource;
     'match-source': MatchSource1;
@@ -165,6 +170,7 @@ export interface Config {
     menus: MenusSelect<false> | MenusSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
     'content-texts': ContentTextsSelect<false> | ContentTextsSelect<true>;
+    'event-texts': EventTextsSelect<false> | EventTextsSelect<true>;
     'member-texts': MemberTextsSelect<false> | MemberTextsSelect<true>;
     'club-news-source': ClubNewsSourceSelect<false> | ClubNewsSourceSelect<true>;
     'match-source': MatchSourceSelect<false> | MatchSourceSelect<true>;
@@ -1037,6 +1043,10 @@ export interface LogEntry {
     | 'waiting-confirmed'
     | 'waiting-skipped'
     | 'waiting-returned'
+    | 'place-given'
+    | 'registration-cancelled'
+    | 'event-paid'
+    | 'event-unpaid'
     | 'identity-deleted';
   by?: (number | null) | BoardUser;
   about?: (number | null) | BoardUser;
@@ -1214,6 +1224,10 @@ export interface News {
    * Haber bir maçla ilgiliyse. Maç haberin altında görünür.
    */
   match?: (number | null) | Match;
+  /**
+   * Haber bir etkinlikle ilgiliyse. Etkinlik haberin altında görünür.
+   */
+  event?: (number | null) | Event;
   category: 'association' | 'event' | 'match' | 'away';
   updatedAt: string;
   createdAt: string;
@@ -1283,6 +1297,121 @@ export interface Match {
     | null;
   hidden: boolean;
   note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Derneğin etkinlikleri. Her dilin kendi taslağı ve yayını vardır. Kimlerin kaydolduğunu yönetim, Yönetim bölümündeki Etkinlik kayıtları sayfasında görür.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title?: string | null;
+  /**
+   * Etkinliğin afişi. Dik fotoğraflar en iyi durur; başlık ve tarih üzerine yazılır. Önemli yeri, fotoğrafı düzenlerken odak noktasıyla seçersin.
+   */
+  photo?: (number | null) | Photo;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Kaydolurken sorulur, örneğin yemek seçimi. Kapatılan soru formda görünmez, eski cevaplar kalır.
+   */
+  questions?:
+    | {
+        label?: string | null;
+        kind: 'text' | 'long' | 'yes-no' | 'choice';
+        choices?:
+          | {
+              label?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        required?: boolean | null;
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Google’da ve paylaşılan bağlantıda görünür. Boş bırakırsan metnin başı kullanılır.
+   */
+  description?: string | null;
+  /**
+   * Türkçesi taslaksa etkinlik hiçbir dilde görünmez.
+   */
+  state?: ('draft' | 'published') | null;
+  startsAt: string;
+  /**
+   * Örnek: Dernek lokali, Brüksel
+   */
+  place: string;
+  /**
+   * Sokak, numara ve şehir. Yazarsan sitede yol tarifi düğmesi çıkar.
+   */
+  address?: string | null;
+  /**
+   * Etkinlik bir maç içinse, örneğin birlikte izleme veya otobüs.
+   */
+  match?: (number | null) | Match;
+  /**
+   * Kayıt, etkinlik başlayınca kendiliğinden kapanır.
+   */
+  registration?: boolean | null;
+  membersOnly?: boolean | null;
+  /**
+   * Boşsa sınır yoktur. Dolunca yeni gelenler yedek listeye yazılır.
+   */
+  capacity?: number | null;
+  perPerson: number;
+  /**
+   * 0 ise ücretsiz. Değişiklik yalnızca yeni kayıtlar için geçerlidir.
+   */
+  price?: number | null;
+  /**
+   * Katılımcı bu zamana kadar kendisi iptal edebilir. Boşsa etkinlik başlayana kadar.
+   */
+  cancelUntil?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations".
+ */
+export interface EventRegistration {
+  id: number;
+  event: number | Event;
+  member?: (number | null) | Member;
+  name: string;
+  email?: string | null;
+  language: string;
+  places: number;
+  state: 'registered' | 'waiting' | 'cancelled';
+  amount: number;
+  paidOn?: string | null;
+  answers?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  code: string;
+  source?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1590,6 +1719,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'news';
         value: number | News;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'event-registrations';
+        value: number | EventRegistration;
       } | null)
     | ({
         relationTo: 'club-news';
@@ -2028,7 +2165,72 @@ export interface NewsSelect<T extends boolean = true> {
   state?: T;
   publishOn?: T;
   match?: T;
+  event?: T;
   category?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  photo?: T;
+  body?: T;
+  questions?:
+    | T
+    | {
+        label?: T;
+        kind?: T;
+        choices?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        required?: T;
+        visible?: T;
+        id?: T;
+      };
+  description?: T;
+  state?: T;
+  startsAt?: T;
+  place?: T;
+  address?: T;
+  match?: T;
+  registration?: T;
+  membersOnly?: T;
+  capacity?: T;
+  perPerson?: T;
+  price?: T;
+  cancelUntil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations_select".
+ */
+export interface EventRegistrationsSelect<T extends boolean = true> {
+  event?: T;
+  member?: T;
+  name?: T;
+  email?: T;
+  language?: T;
+  places?: T;
+  state?: T;
+  amount?: T;
+  paidOn?: T;
+  answers?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  code?: T;
+  source?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2761,6 +2963,70 @@ export interface ContentText {
   createdAt?: string | null;
 }
 /**
+ * Etkinliklerdeki ve kayıt sayfasındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {sayi}, {tutar}, {tarih}, {ad} ve {eposta} yerine sayı, tutar, tarih, ad ve e-posta adresi yazılır. Dili aşağıdaki düğmelerle seç.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-texts".
+ */
+export interface EventText {
+  id: number;
+  evTitle?: string | null;
+  evText?: string | null;
+  evEmpty?: string | null;
+  evPast?: string | null;
+  evAll?: string | null;
+  evWhen?: string | null;
+  evWhere?: string | null;
+  evPrice?: string | null;
+  evSeats?: string | null;
+  evRoute?: string | null;
+  evFree?: string | null;
+  evEach?: string | null;
+  evMembers?: string | null;
+  evFull?: string | null;
+  evJoin?: string | null;
+  evJoinWaiting?: string | null;
+  evFullText?: string | null;
+  evPlaces?: string | null;
+  evAs?: string | null;
+  evSignInFirst?: string | null;
+  evSignIn?: string | null;
+  evName?: string | null;
+  evEmail?: string | null;
+  evEmailHint?: string | null;
+  evPrivacy?: string | null;
+  evMembersText?: string | null;
+  evNotActive?: string | null;
+  evOver?: string | null;
+  evTooMany?: string | null;
+  evSent?: string | null;
+  evSentText?: string | null;
+  evWaiting?: string | null;
+  evWaitingText?: string | null;
+  evCancelled?: string | null;
+  evMine?: string | null;
+  evMineEmpty?: string | null;
+  evOpen?: string | null;
+  evCode?: string | null;
+  evPeople?: string | null;
+  evPay?: string | null;
+  evPayText?: string | null;
+  evPayLater?: string | null;
+  evPaid?: string | null;
+  evCancel?: string | null;
+  evCancelText?: string | null;
+  evCancelPaid?: string | null;
+  evCancelSure?: string | null;
+  evTooLate?: string | null;
+  evBack?: string | null;
+  /**
+   * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
+   */
+  reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * QR kodu, üyelik ve bilgiler sayfalarındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {tarih}, {saat} ve {tutar} yerine tarih, saat ve tutar yazılır. Dili aşağıdaki düğmelerle seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3131,6 +3397,12 @@ export interface Message {
   ticketReserveText?: string | null;
   eventRegistrationSubject?: string | null;
   eventRegistrationText?: string | null;
+  eventToPaySubject?: string | null;
+  eventToPayText?: string | null;
+  eventWaitingSubject?: string | null;
+  eventWaitingText?: string | null;
+  eventCancelledSubject?: string | null;
+  eventCancelledText?: string | null;
   matchTimeChangedSubject?: string | null;
   matchTimeChangedText?: string | null;
   boardCodeSubject?: string | null;
@@ -3434,6 +3706,65 @@ export interface ContentTextsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-texts_select".
+ */
+export interface EventTextsSelect<T extends boolean = true> {
+  evTitle?: T;
+  evText?: T;
+  evEmpty?: T;
+  evPast?: T;
+  evAll?: T;
+  evWhen?: T;
+  evWhere?: T;
+  evPrice?: T;
+  evSeats?: T;
+  evRoute?: T;
+  evFree?: T;
+  evEach?: T;
+  evMembers?: T;
+  evFull?: T;
+  evJoin?: T;
+  evJoinWaiting?: T;
+  evFullText?: T;
+  evPlaces?: T;
+  evAs?: T;
+  evSignInFirst?: T;
+  evSignIn?: T;
+  evName?: T;
+  evEmail?: T;
+  evEmailHint?: T;
+  evPrivacy?: T;
+  evMembersText?: T;
+  evNotActive?: T;
+  evOver?: T;
+  evTooMany?: T;
+  evSent?: T;
+  evSentText?: T;
+  evWaiting?: T;
+  evWaitingText?: T;
+  evCancelled?: T;
+  evMine?: T;
+  evMineEmpty?: T;
+  evOpen?: T;
+  evCode?: T;
+  evPeople?: T;
+  evPay?: T;
+  evPayText?: T;
+  evPayLater?: T;
+  evPaid?: T;
+  evCancel?: T;
+  evCancelText?: T;
+  evCancelPaid?: T;
+  evCancelSure?: T;
+  evTooLate?: T;
+  evBack?: T;
+  reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "member-texts_select".
  */
 export interface MemberTextsSelect<T extends boolean = true> {
@@ -3725,6 +4056,12 @@ export interface MessagesSelect<T extends boolean = true> {
   ticketReserveText?: T;
   eventRegistrationSubject?: T;
   eventRegistrationText?: T;
+  eventToPaySubject?: T;
+  eventToPayText?: T;
+  eventWaitingSubject?: T;
+  eventWaitingText?: T;
+  eventCancelledSubject?: T;
+  eventCancelledText?: T;
   matchTimeChangedSubject?: T;
   matchTimeChangedText?: T;
   boardCodeSubject?: T;

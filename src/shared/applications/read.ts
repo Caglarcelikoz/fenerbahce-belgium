@@ -2,13 +2,12 @@ import { looksLikeEmail } from '@/shared/form-data';
 import { ASKED_NUMBERS, type NumberKind, readNumber } from '@/shared/identity/numbers';
 import { GENDERS } from '@/shared/members/labels';
 import { internationalPhone } from '@/shared/members/phone';
+import { type Question, readAnswers } from '@/shared/questions/questions';
 import { cityName, HOME_COUNTRY, isFormCountry, isProvince, postalCode } from '@/shared/members/places';
 
 // What an application has to look like. The form uses it to point out mistakes at once, the server to decide. Days are written as 2026-03-15.
 
 export const ADULT = 18;
-
-export type Question = { id: string; kind: 'text' | 'long' | 'yes-no' | 'choice'; required: boolean; choices: string[] };
 
 export type Problem = 'required' | 'email' | 'phone' | 'number' | 'date' | 'age' | 'postal-code' | 'contact' | 'same' | 'self' | 'one-number' | 'tick' | 'photo' | 'copy' | 'large';
 export type Problems = Partial<Record<string, Problem>>;
@@ -81,16 +80,8 @@ export function readApplication(typed: (name: string) => string, questions: Ques
   });
   if (!typed('belgian-number') && !typed('tc-number')) wrong('belgian-number', 'one-number');
 
-  const answers = questions.flatMap(({ id, kind, required, choices }) => {
-    const name = `question-${id}`;
-    const answer = typed(name).slice(0, kind === 'long' ? 2000 : 200);
-    const known = kind === 'choice' ? choices : kind === 'yes-no' ? ['yes', 'no'] : null;
-    if (!answer || (known && !known.includes(answer))) {
-      if (required) wrong(name, 'required');
-      return [];
-    }
-    return [{ id, answer }];
-  });
+  const { answers, missing } = readAnswers(typed, questions);
+  for (const name of missing) wrong(name, 'required');
 
   for (const tick of ['bylaws', 'privacy']) if (typed(tick) !== 'on') wrong(tick, 'tick');
 

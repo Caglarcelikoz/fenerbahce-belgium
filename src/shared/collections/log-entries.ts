@@ -55,6 +55,10 @@ export const LOG_ACTIONS = {
   'waiting-confirmed': 'Listedeki kişiyi üye yaptı',
   'waiting-skipped': 'Listedeki kişiyi üye yapmadı',
   'waiting-returned': 'Listedeki kişiyi yeniden sıraya aldı',
+  'place-given': 'Yedek listeden yer verdi',
+  'registration-cancelled': 'Etkinlik kaydını iptal etti',
+  'event-paid': 'Etkinlik ödemesini işaretledi',
+  'event-unpaid': 'Etkinlik ödemesini geri aldı',
   'identity-deleted': 'Kimlik fotokopisi süresi dolunca silindi',
 } as const;
 export type LogAction = keyof typeof LOG_ACTIONS;
