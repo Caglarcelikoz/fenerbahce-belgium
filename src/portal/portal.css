@@ -47,8 +47,10 @@
 
 @layer components {
   .page { @apply mx-auto grid max-w-250 grid-cols-1 gap-4.5 px-4 py-6; }
+  .side + .page { @apply mx-0 max-w-266 content-start; } /* beside the menu */
+  @media (min-width: 801px) { .side + .page { @apply px-8 pt-7 pb-12; } }
   .page form > button { @apply sm:min-w-40 sm:justify-self-start; } /* full width only on a phone */
-  .card { @apply grid w-full gap-4 rounded-[14px] bg-white px-6 py-6.5; }
+  .card { @apply grid w-full gap-4 rounded-[14px] border border-[#DDE1EA] bg-white px-6 py-6.5; }
   .fields { @apply grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-3.5; }
   .links { @apply flex flex-wrap gap-x-4.5 gap-y-1 text-sm; }
   .links a { @apply inline-flex min-h-11 items-center; }

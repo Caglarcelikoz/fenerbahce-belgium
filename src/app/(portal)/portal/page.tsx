@@ -20,7 +20,7 @@ export default async function StartPage() {
       <main className="page">
         <h1>Merhaba {user.name}</h1>
         <div className="card">
-          <p>Rolün: <b>{ROLES[user.role]}</b>. Yönetim paneli yapım aşamasında. Yukarıda açabildiğin bölümleri görürsün.</p>
+          <p>Rolün: <b>{ROLES[user.role]}</b>. Yönetim paneli yapım aşamasında. Menüde açabildiğin bölümleri görürsün.</p>
         </div>
         {(tasks.length > 0 || byHand > 0) && (
           <section className="card">

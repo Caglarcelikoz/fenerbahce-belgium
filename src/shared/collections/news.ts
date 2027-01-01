@@ -23,14 +23,14 @@ export const News: CollectionConfig = {
   defaultSort: '-publishOn',
   ...inArea('content'),
   admin: {
-    group: 'İçerik', hideAPIURL: true, useAsTitle: 'title', defaultColumns: ['title', 'category', 'publishOn', 'state'],
-    description: 'Derneğin kendi haberleri. Dili sağ üstten seç; her dilin kendi taslağı ve yayını vardır. Önizleme, son kaydettiğin hâli gösterir.',
+    group: 'İçerik', hideAPIURL: true, useAsTitle: 'title', defaultColumns: ['title', 'photo', 'category', 'publishOn', 'languages'],
+    description: 'Derneğin kendi haberleri. Her dilin kendi taslağı ve yayını vardır. Önizleme, son kaydettiğin hâli gösterir.',
     preview: (doc, { locale }) => (typeof doc.id === 'number' ? previewLink(doc.id, isLanguage(locale) ? locale : MAIN) : null),
   },
   hooks: { afterChange: [refreshSite], afterDelete: [refreshSite] },
   fields: [
     { name: 'title', label: 'Başlık', type: 'text', localized: true, maxLength: 120 },
-    { name: 'photo', label: 'Fotoğraf', type: 'upload', relationTo: 'photos', admin: { description: 'Haberin başında büyük görünür. Dik fotoğraflar en iyi durur. Önemli yeri, fotoğrafı düzenlerken odak noktasıyla seçersin.' } },
+    { name: 'photo', label: 'Fotoğraf', type: 'upload', relationTo: 'photos', admin: { components: { Cell: '/portal/cms/cells#PhotoCell' }, description: 'Haberin başında büyük görünür. Dik fotoğraflar en iyi durur. Önemli yeri, fotoğrafı düzenlerken odak noktasıyla seçersin.' } },
     { name: 'body', label: 'Metin', type: 'richText', localized: true, editor: richTextEditor },
     { name: 'description', label: 'Google açıklaması', type: 'textarea', localized: true, maxLength: 160, admin: { rows: 2, description: 'Google’da ve paylaşılan bağlantıda görünür. Boş bırakırsan metnin başı kullanılır.' } },
     {

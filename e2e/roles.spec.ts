@@ -103,7 +103,7 @@ test('a content editor reaches no member through a relation, search or server fu
 
 test('menus and pages without access are hidden, and their functions refuse', async ({ page }) => {
   const cookie = await signIn(page, seedEditor);
-  await expect(page.getByRole('link', { name: 'İçerik' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'İçerik', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sistem' })).toHaveCount(0);
   for (const path of ['/sistem', '/sistem/kullanicilar', '/sistem/roller', '/sistem/kayitlar']) {
     await page.goto(portal + path);

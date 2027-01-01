@@ -34,7 +34,9 @@ export default buildConfig({
   admin: {
     user: 'board-users',
     dateFormat: 'dd.MM.yyyy HH:mm',
-    components: { graphics: { Icon: '/portal/cms/brand#Icon' }, beforeNavLinks: ['/portal/cms/brand#BackToPortal'] },
+    theme: 'light', // as the rest of the portal
+    // Only the places Payload offers for this, so an update does not break them.
+    components: { graphics: { Icon: '/portal/cms/brand#Icon' }, header: ['/portal/cms/frame#CmsBar'], Nav: '/portal/cms/frame#CmsSide', views: { dashboard: { Component: '/portal/cms/overview#Overview' } } },
     avatar: 'default', // the other choice asks an outside service
     meta: { titleSuffix: ' | BFBD Yönetim' },
     importMap: { baseDir: src, importMapFile: path.join(src, 'app/(portal)/(cms)/cms/importMap.js') },

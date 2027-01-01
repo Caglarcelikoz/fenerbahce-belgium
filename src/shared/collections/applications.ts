@@ -116,7 +116,7 @@ export const QUESTION_KINDS = { text: 'Kısa metin', long: 'Uzun metin', 'yes-no
 export const ApplicationTexts = siteGlobal('settings', {
   slug: 'application-texts',
   label: 'Başvuru formu metinleri',
-  admin: { group: 'Site ayarları', description: 'Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası, {kisi} yerine yazılan kişinin adı gelir. Dili sağ üstten seç.' },
+  admin: { group: 'Site ayarları', description: 'Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası, {kisi} yerine yazılan kişinin adı gelir. Dili aşağıdaki düğmelerle seç.' },
   fields: [...FORM_TEXT_KEYS.map((key) => wordsField(key, FORM_TEXTS[key])), reviewed],
 });
 

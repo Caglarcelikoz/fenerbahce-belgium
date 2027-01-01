@@ -18,7 +18,7 @@ const part = (message: Message, name: 'subject' | 'text'): Field => ({
 export const Messages: GlobalConfig = loggedGlobal({
   slug: 'messages',
   label: 'Mesaj metinleri',
-  admin: { group: 'Mesajlar', hideAPIURL: true, description: 'Otomatik mesajların metinleri. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.' },
+  admin: { group: 'Mesajlar', hideAPIURL: true, description: 'Otomatik mesajların metinleri. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.' },
   custom: { area: 'rules' },
   access: { read: may('rules', 'view'), update: may('rules', 'edit') },
   fields: [

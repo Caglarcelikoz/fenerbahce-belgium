@@ -1076,7 +1076,7 @@ export interface IdentityRecord {
   createdAt: string;
 }
 /**
- * Derneğin kendi haberleri. Dili sağ üstten seç; her dilin kendi taslağı ve yayını vardır. Önizleme, son kaydettiğin hâli gösterir.
+ * Derneğin kendi haberleri. Her dilin kendi taslağı ve yayını vardır. Önizleme, son kaydettiğin hâli gösterir.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news".
@@ -1745,7 +1745,7 @@ export interface Menu {
   createdAt?: string | null;
 }
 /**
- * Düğmeler ve kısa metinler. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.
+ * Düğmeler ve kısa metinler. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-texts".
@@ -2068,7 +2068,7 @@ export interface SiteText {
   createdAt?: string | null;
 }
 /**
- * Haber sayfalarındaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.
+ * Haber sayfalarındaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "content-texts".
@@ -2096,7 +2096,7 @@ export interface ContentText {
   createdAt?: string | null;
 }
 /**
- * QR kodu, üyelik ve bilgiler sayfalarındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {tarih}, {saat} ve {tutar} yerine tarih, saat ve tutar yazılır. Dili sağ üstten seç.
+ * QR kodu, üyelik ve bilgiler sayfalarındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {tarih}, {saat} ve {tutar} yerine tarih, saat ve tutar yazılır. Dili aşağıdaki düğmelerle seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "member-texts".
@@ -2241,7 +2241,7 @@ export interface ApplicationForm {
   createdAt?: string | null;
 }
 /**
- * Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası, {kisi} yerine yazılan kişinin adı gelir. Dili sağ üstten seç.
+ * Başvuru formundaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {ad} yerine adayın adı, {no} yerine referansın sırası, {kisi} yerine yazılan kişinin adı gelir. Dili aşağıdaki düğmelerle seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "application-texts".
@@ -2362,7 +2362,7 @@ export interface IdentityRule {
   createdAt?: string | null;
 }
 /**
- * Otomatik mesajların metinleri. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.
+ * Otomatik mesajların metinleri. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "messages".

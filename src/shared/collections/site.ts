@@ -128,7 +128,7 @@ export const siteGlobals: GlobalConfig[] = [
   siteGlobal('settings', {
     slug: 'site-texts',
     label: 'Sabit metinler',
-    admin: { group: 'Site ayarları', description: 'Düğmeler ve kısa metinler. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.' },
+    admin: { group: 'Site ayarları', description: 'Düğmeler ve kısa metinler. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.' },
     fields: [
       ...TEXT_KEYS.filter((key) => !TEXT_GROUPS.includes(TEXTS[key].where)).map(fixedText),
       ...TEXT_GROUPS.map((group): Field => ({
@@ -141,13 +141,13 @@ export const siteGlobals: GlobalConfig[] = [
   siteGlobal('settings', {
     slug: 'content-texts',
     label: 'Haber metinleri',
-    admin: { group: 'Site ayarları', description: 'Haber sayfalarındaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili sağ üstten seç.' },
+    admin: { group: 'Site ayarları', description: 'Haber sayfalarındaki düğmeler ve kısa yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. Dili aşağıdaki düğmelerle seç.' },
     fields: [...CONTENT_TEXT_KEYS.map((key) => wordsField(key, CONTENT_TEXTS[key])), reviewed],
   }),
   siteGlobal('settings', {
     slug: 'member-texts',
     label: 'Üye kartı ve üyelik metinleri',
-    admin: { group: 'Site ayarları', description: 'QR kodu, üyelik ve bilgiler sayfalarındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {tarih}, {saat} ve {tutar} yerine tarih, saat ve tutar yazılır. Dili sağ üstten seç.' },
+    admin: { group: 'Site ayarları', description: 'QR kodu, üyelik ve bilgiler sayfalarındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {tarih}, {saat} ve {tutar} yerine tarih, saat ve tutar yazılır. Dili aşağıdaki düğmelerle seç.' },
     fields: [...MEMBER_TEXT_KEYS.map((key) => wordsField(key, MEMBER_TEXTS[key])), reviewed],
   }),
 ];

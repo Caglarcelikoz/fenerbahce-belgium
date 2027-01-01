@@ -1,4 +1,94 @@
+/* How the CMS looks: our colours and letters on Payload's own screens.
+   Payload keeps its styles in a layer, so what stands here wins without tricks. When Payload changes a name,
+   a screen falls back to its own look and keeps working. Nothing here may hide something without which a screen cannot be used. */
+
+/* Colours. Payload 4 gives these other names (--color-*): this block is the place to change them. */
+:root, html[data-theme=light] {
+  --theme-elevation-0: #fff;
+  --theme-elevation-50: #F5F6F8;
+  --theme-elevation-100: #E8EBF2;
+  --theme-elevation-150: #DDE1EA;
+  --theme-elevation-200: #C9CFDD;
+  --theme-elevation-250: #B4BCCD;
+  --theme-elevation-300: #98A1B5;
+  --theme-elevation-400: #5D677C;
+  --theme-elevation-450: #545F75;
+  --theme-elevation-500: #4B556B;
+  --theme-elevation-600: #2A3759;
+  --theme-elevation-700: #1A2747;
+  --theme-elevation-800: #07132F;
+  --theme-elevation-900: #050D21;
+  --theme-elevation-1000: #02060F;
+  --font-body: var(--font-inter-more), var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --style-radius-s: 8px;
+  --style-radius-m: 10px;
+  --gutter-h: 32px;
+}
+
+/* The menu of the portal stands where Payload has its own. */
+.template-default, .template-default--nav-open, .template-default--nav-hydrated.template-default--nav-open { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+.template-default .template-default__wrap { min-width: 0; }
+.template-default__nav-toggler-wrapper, .app-header__mobile-nav-toggler, .app-header__account { display: none; } /* the menu, and Hesabım in the bar */
+.app-header__localizer.localizer { right: var(--gutter-h); }
+.template-default:has(.languages) .app-header__localizer, .template-default:has(.languages) .app-header__localizer-spacing { display: none; } /* the buttons above the fields do this */
+.template-default:has(.overview) .app-header { display: none; } /* its own title says enough */
+.doc-tabs__tabs > :only-child { display: none; } /* one tab is no choice */
+
+/* Letters and fields, as large as on the other pages. */
+.template-default h1 { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
+.template-default h2 { font-size: 18px; font-weight: 700; line-height: 1.4; }
+label.field-label:not(.unstyled) { font-size: 15px; font-weight: 600; }
+.field-description, .template-default .custom-view-description { color: #4B556B; font-size: 14px; line-height: 1.45; }
+.field-type input:not([type=checkbox], [type=radio], [type=color]), .field-type textarea, .react-select .rs__control, .textarea-outer { border-color: #7E879B; font-size: 16px; box-shadow: none; }
+.field-type input:not([type=checkbox], [type=radio], [type=color]), .react-select .rs__control { min-height: 48px; }
+.react-select .rs__control { height: auto; padding-block: 0; }
+.field-type .react-select input.rs__input { min-height: 0; }
+.checkbox-input__input { border-radius: 4px; }
+.template-default .btn--style-primary, .template-default .btn--size-medium { font-size: 15px; font-weight: 650; }
+.template-default :focus-visible { outline: 3px solid #2F6BFF; outline-offset: 2px; }
+.list-header__title-and-actions { align-items: center; }
+.list-header__title-actions { margin: 0; }
+.list-header .btn { padding: 8px 16px; border-radius: 10px; background: #07132F; color: #fff; font-size: 15px; font-weight: 650; line-height: 24px; }
+.template-default .table th { color: #4B556B; font-size: 14px; font-weight: 600; }
+.template-default .table td { font-size: 15px; vertical-align: middle; }
+.template-default .table td a { font-weight: 600; }
+.preview-btn { display: inline-flex; align-items: center; width: auto; padding-inline: 14px; color: #07132F; font-size: 15px; font-weight: 600; text-decoration: none; }
+.preview-btn .icon { display: none; }
+.preview-btn::after { content: "Önizle"; }
+
 /* The editor shows text as it will stand on the site, in a box like the other fields. */
-.rich-text-lexical .editor-container { border: 1px solid var(--theme-elevation-150); border-top: 0; border-radius: 0 0 4px 4px; }
+.rich-text-lexical .editor-container { border: 1px solid #7E879B; border-top: 0; border-radius: 0 0 10px 10px; }
+.rich-text-lexical .fixed-toolbar { border-color: #7E879B; background: #EEF1F7; }
 .rich-text-lexical .ContentEditable__root { min-height: 260px; padding: 16px 20px; font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
 .rich-text-lexical .LexicalEditorTheme__paragraph, .rich-text-lexical .LexicalEditorTheme__quote, .rich-text-lexical .LexicalEditorTheme__ul, .rich-text-lexical .LexicalEditorTheme__ol1 { font-family: var(--font-body); }
+
+/* Our own parts. */
+.languages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.languages a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1.5px solid #B4BCCD; border-radius: 10px; background: #fff; color: #07132F; font-size: 15px; font-weight: 650; text-decoration: none; }
+.languages a[aria-current] { border-color: #07132F; background: #07132F; color: #fff; }
+.cms-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.cms-badges > span { padding: 2px 8px; border-radius: 6px; background: #EEF1F7; color: #07132F; font-size: 14px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.cms-badges [data-state=published] { background: #E3F4EA; color: #17603A; }
+.cms-badges [data-state=draft] { background: #FFF0B8; color: #5B4300; }
+.cms-badges[data-short] { flex-wrap: nowrap; }
+.cms-badges i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cms-photo { display: block; width: 66px; height: 50px; border-radius: 8px; background: #EEF1F7; object-fit: cover; }
+.overview { display: grid; gap: 20px; max-width: 1064px; padding: 28px var(--gutter-h) 48px; font-size: 16px; line-height: 1.5; }
+.overview > * { margin: 0; }
+.overview h1 + p { margin-top: -16px; color: #4B556B; font-size: 15px; }
+.overview-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.overview-buttons a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1.5px solid #B4BCCD; border-radius: 10px; font-weight: 650; text-decoration: none; }
+.overview-buttons a:first-child { border-color: #07132F; background: #07132F; color: #fff; }
+.overview section { display: grid; gap: 12px; }
+.overview section > * { margin: 0; }
+.overview ul { padding: 0 20px; border: 1px solid #DDE1EA; border-radius: 14px; list-style: none; }
+.overview li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 12px 0; border-top: 1px solid #E3E7EF; }
+.overview li:first-child { border: 0; }
+.overview li > div { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.overview li a { display: inline-flex; align-items: center; min-height: 28px; font-weight: 600; }
+.overview li > div > span { display: block; color: #4B556B; font-size: 15px; }
+
+@media (max-width: 800px) {
+  :root, html[data-theme=light] { --gutter-h: 16px; }
+  .template-default, .template-default--nav-open, .template-default--nav-hydrated.template-default--nav-open { display: block; }
+}

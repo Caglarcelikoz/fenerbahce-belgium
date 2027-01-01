@@ -1,3 +1,6 @@
+import { Languages as Languages_059813761f423cb224ac367105c42df3 } from '../../../../portal/cms/languages'
+import { LanguagesCell as LanguagesCell_f4ca0f24d68c6f9b8984767c15d70dc1 } from '../../../../portal/cms/cells'
+import { PhotoCell as PhotoCell_f4ca0f24d68c6f9b8984767c15d70dc1 } from '../../../../portal/cms/cells'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -19,12 +22,17 @@ import { Colour as Colour_c3751950ef935f41caa7d5f7fb6772a2 } from '../../../../p
 import { Contrast as Contrast_c3751950ef935f41caa7d5f7fb6772a2 } from '../../../../portal/cms/colour'
 import { MenuRow as MenuRow_2dfce3d295ac1576dacc7ca64cf45b17 } from '../../../../portal/cms/menu-row'
 import { MessagePreview as MessagePreview_2331941bafe29f69680ce9b94db05468 } from '../../../../portal/cms/message-preview'
+import { CmsSide as CmsSide_0c85e1c7d7c2a3a0d01ed45b0ea49e5c } from '../../../../portal/cms/frame'
+import { CmsBar as CmsBar_0c85e1c7d7c2a3a0d01ed45b0ea49e5c } from '../../../../portal/cms/frame'
 import { Icon as Icon_2da6cddfdff8e4a6a6a1695639caa961 } from '../../../../portal/cms/brand'
-import { BackToPortal as BackToPortal_2da6cddfdff8e4a6a6a1695639caa961 } from '../../../../portal/cms/brand'
+import { Overview as Overview_1faae0f2e0f5c880af0f64d663d6f243 } from '../../../../portal/cms/overview'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/portal/cms/languages#Languages": Languages_059813761f423cb224ac367105c42df3,
+  "/portal/cms/cells#LanguagesCell": LanguagesCell_f4ca0f24d68c6f9b8984767c15d70dc1,
+  "/portal/cms/cells#PhotoCell": PhotoCell_f4ca0f24d68c6f9b8984767c15d70dc1,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -46,7 +54,9 @@ export const importMap = {
   "/portal/cms/colour#Contrast": Contrast_c3751950ef935f41caa7d5f7fb6772a2,
   "/portal/cms/menu-row#MenuRow": MenuRow_2dfce3d295ac1576dacc7ca64cf45b17,
   "/portal/cms/message-preview#MessagePreview": MessagePreview_2331941bafe29f69680ce9b94db05468,
+  "/portal/cms/frame#CmsSide": CmsSide_0c85e1c7d7c2a3a0d01ed45b0ea49e5c,
+  "/portal/cms/frame#CmsBar": CmsBar_0c85e1c7d7c2a3a0d01ed45b0ea49e5c,
   "/portal/cms/brand#Icon": Icon_2da6cddfdff8e4a6a6a1695639caa961,
-  "/portal/cms/brand#BackToPortal": BackToPortal_2da6cddfdff8e4a6a6a1695639caa961,
+  "/portal/cms/overview#Overview": Overview_1faae0f2e0f5c880af0f64d663d6f243,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -153,7 +153,7 @@ test('amounts are changed in the CMS, without touching what is already paid', as
   const before = paid();
 
   await page.goto(`${portal}/aidat`);
-  await page.getByRole('link', { name: 'Aidat tutarları' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Aidat tutarları' }).click();
   await expect(page.getByText(year, { exact: true }).first()).toBeVisible();
   await page.goto(`${portal}/cms/collections/fees/${fee}`);
   await page.locator('#field-standard').fill('90');

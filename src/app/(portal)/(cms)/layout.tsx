@@ -4,6 +4,8 @@ import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts';
 import type { ServerFunctionClient } from 'payload';
 import { portalOnly } from '@/portal/portal-only';
 import '@/portal/cms/cms.css';
+import '@/portal/nav/nav.css';
+import { inter, interMore } from '@/shared/fonts';
 import { importMap } from './cms/importMap';
 
 const serverFunction: ServerFunctionClient = async (args) => {
@@ -14,7 +16,7 @@ const serverFunction: ServerFunctionClient = async (args) => {
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+    <RootLayout htmlProps={{ className: `${inter.variable} ${interMore.variable}` }} config={config} importMap={importMap} serverFunction={serverFunction}>
       {children}
     </RootLayout>
   );

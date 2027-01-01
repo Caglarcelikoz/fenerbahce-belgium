@@ -2,6 +2,7 @@ import type { CollectionConfig, GlobalConfig } from 'payload';
 import { may, nobody } from '@/shared/access';
 import { ApplicationForm, ApplicationReferences, Applications, ApplicationTexts, Tasks } from './applications';
 import { BoardUsers } from './board-users';
+import { withLanguages } from './languages';
 import { LogEntries, logged } from './log-entries';
 import { MemberCodes, MemberSessions } from './member-access';
 import { Members, MembershipPeriods } from './members';
@@ -16,7 +17,7 @@ import { siteGlobals } from './site';
 import { RememberedBrowsers, SignInCodes } from './sign-in';
 
 /** Everything the board works with. Board Users and the log write their own, more precise, log entries. */
-export const collections: CollectionConfig[] = [logged(Members), logged(MembershipPeriods), logged(Fees), logged(Payments), logged(Applications), logged(ApplicationReferences), logged(Tasks), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords), logged(News), logged(Photos)];
+export const collections: CollectionConfig[] = [logged(Members), logged(MembershipPeriods), logged(Fees), logged(Payments), logged(Applications), logged(ApplicationReferences), logged(Tasks), BoardUsers, LogEntries, logged(SentMessages), SignInCodes, RememberedBrowsers, MemberCodes, MemberSessions, PrivateFiles, logged(IdentityRecords), logged(News), logged(Photos)].map(withLanguages);
 
 /** One field, so a new area needs no database change. Changed on the page Roller. */
 const RoleLevels: GlobalConfig = {
@@ -28,4 +29,4 @@ const RoleLevels: GlobalConfig = {
   fields: [{ name: 'levels', type: 'json' }],
 };
 
-export const globals: GlobalConfig[] = [...siteGlobals, PaymentDetails, RenewalRules, ApplicationForm, ApplicationTexts, IdentityRules, Messages, RoleLevels];
+export const globals: GlobalConfig[] = [...siteGlobals, PaymentDetails, RenewalRules, ApplicationForm, ApplicationTexts, IdentityRules, Messages, RoleLevels].map(withLanguages);
