@@ -2,10 +2,10 @@ import Link from 'next/link';
 import { dateText, memberNumberText } from '@/shared/members/labels';
 import { memberStatus } from '@/shared/members/status';
 import { fill } from '@/shared/messages/messages';
-import { payCode } from '@/shared/payments/pay-link';
 import { toPay } from '@/shared/payments/to-pay';
 import { Face } from '@/site/card/face';
 import { memberTexts, shell, siteLanguage } from '@/site/content';
+import { Renewal } from '@/site/member/renewal';
 import { payloadClient, requireMember } from '@/site/member/session';
 
 export async function generateMetadata() {
@@ -31,16 +31,10 @@ export default async function MemberHome() {
     ...(until ? [[texts.meValid, until]] : []),
   ];
   const mustPay = due?.state === 'pay' || due?.state === 'not-ready';
-  const warning = !member.validUntil ? texts.payWarnFirst : fill(state === 'lapsed' ? texts.payWarnEnded : texts.payWarnEnds, { tarih: dateText(member.validUntil) });
   return (
     <>
       <h1 className="text-[clamp(38px,6vw,68px)]">{fill(texts.meHello, { ad: member.firstName })}</h1>
-      {mustPay && (
-        <div className="grid justify-items-start gap-4 rounded-xl bg-yellow px-5 py-4">
-          <p className="text-lg font-semibold">{warning}</p>
-          <Link className="button" href={`/${language}/odeme/${payCode(id)}`} prefetch={false}>{texts.mePay}</Link>
-        </div>
-      )}
+      {mustPay && <Renewal member={id} validUntil={member.validUntil} lapsed={state === 'lapsed'} texts={texts} language={language} />}
       <div className="grid items-start gap-x-12 gap-y-7 md:grid-cols-[360px_minmax(0,1fr)]">
         <div className="grid justify-items-start gap-5">
           <Face name={`${member.firstName} ${member.lastName}`} number={member.memberNumber ? memberNumberText(member.memberNumber) : ''} until={until} words={{ number: texts.meNumber, until: texts.meValid }} />

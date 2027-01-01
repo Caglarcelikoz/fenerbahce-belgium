@@ -14,6 +14,7 @@ import { memberOfPayCode } from '@/shared/payments/pay-link';
 import { type ToPay, toPay } from '@/shared/payments/to-pay';
 import type { Texts } from '@/shared/site-settings/texts';
 import { shell, siteLanguage } from '@/site/content';
+import { payWarning } from '@/site/member/renewal';
 
 export const dynamic = 'force-dynamic'; // someone's own page, never kept
 
@@ -50,11 +51,11 @@ export default async function PaymentPage({ params }: Props) {
   );
 }
 
-function Pay({ due: { transfer, received, validUntil, lapsed }, texts, language }: { due: Extract<ToPay, { state: 'pay' }>; texts: Texts; language: Language }) {
+function Pay({ due: { transfer, received, validUntil, lapsed, period }, texts, language }: { due: Extract<ToPay, { state: 'pay' }>; texts: Texts; language: Language }) {
   const { size, path } = transferQr(transfer);
-  const warning = validUntil ? fill(lapsed ? texts.payWarnEnded : texts.payWarnEnds, { tarih: dateText(validUntil) }) : texts.payWarnFirst;
+  const buys = period ? fill(texts.payPeriod, { tarih: `${dateText(period.startsOn)} – ${dateText(period.endsOn)}` }) : validUntil ? texts.payPeriodLate : texts.payPeriodFirst;
   const rows: [label: string, shown: string, copied: string, hint?: string][] = [
-    [texts.payAmount, money(transfer.amount, language), String(transfer.amount.toFixed(Number.isInteger(transfer.amount) ? 0 : 2)).replace('.', ',')],
+    [texts.payAmount, money(transfer.amount, language), String(transfer.amount.toFixed(Number.isInteger(transfer.amount) ? 0 : 2)).replace('.', ','), buys],
     [texts.payHolder, transfer.name, transfer.name],
     [texts.payAccount, ibanText(transfer.iban), transfer.iban],
     [texts.payReference, transfer.reference, transfer.reference, texts.payReferenceHint],
@@ -64,7 +65,7 @@ function Pay({ due: { transfer, received, validUntil, lapsed }, texts, language 
       <h1 className="text-[clamp(38px,6vw,68px)]">{texts.payTitle}</h1>
       <p role="note" className="flex gap-3.5 rounded-xl bg-yellow px-5 py-4 text-lg font-semibold">
         <svg viewBox="0 0 24 24" width="28" height="28" className="mt-0.5 flex-none" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 2 20.5h20zM12 10v4.5M12 17.6v.1" /></svg>
-        <span className="min-w-0">{warning}</span>
+        <span className="min-w-0">{payWarning(texts, validUntil, lapsed)}</span>
       </p>
       {received > 0 && <p className="text-lg">{fill(texts.payReceived, { tutar: money(received, language) })}</p>}
       <div className="grid items-start gap-x-10 gap-y-7 md:grid-cols-[minmax(0,1fr)_300px]">

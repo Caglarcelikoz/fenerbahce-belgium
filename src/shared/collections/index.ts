@@ -9,6 +9,7 @@ import { Messages, SentMessages } from './messages';
 import { PaymentDetails } from './payment-details';
 import { Fees, Payments } from './payments';
 import { IdentityRecords, IdentityRules, PrivateFiles } from './private';
+import { RenewalRules } from './renewal-rules';
 import { siteGlobals } from './site';
 import { RememberedBrowsers, SignInCodes } from './sign-in';
 
@@ -25,4 +26,4 @@ const RoleLevels: GlobalConfig = {
   fields: [{ name: 'levels', type: 'json' }],
 };
 
-export const globals: GlobalConfig[] = [...siteGlobals, PaymentDetails, ApplicationForm, ApplicationTexts, IdentityRules, Messages, RoleLevels];
+export const globals: GlobalConfig[] = [...siteGlobals, PaymentDetails, RenewalRules, ApplicationForm, ApplicationTexts, IdentityRules, Messages, RoleLevels];

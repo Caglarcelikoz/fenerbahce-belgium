@@ -1,6 +1,6 @@
 import type { Payload, PayloadRequest } from 'payload';
 import { readAll } from '@/shared/database';
-import { today } from '@/shared/members/periods';
+import { nextPeriod, type Period, today } from '@/shared/members/periods';
 import { dayInBelgium, memberStatus } from '@/shared/members/status';
 import type { Transfer } from './bank-qr';
 import { dueState } from './due';
@@ -21,6 +21,8 @@ export type ToPay =
       /** The last day of the present or last period. Null before the first one. */
       validUntil: string | null;
       lapsed: boolean;
+      /** What a payment in time gives. Null when the period starts on the day of payment or confirmation. */
+      period: Period | null;
     };
 
 /** Null for someone who does not exist or was removed. */
@@ -43,7 +45,7 @@ export async function toPay(payload: Payload, memberId: number, req?: PayloadReq
   if (!fee || !account.iban || !account.accountName) return { state: 'not-ready' };
   const received = sum(open.map(({ amount }) => amount));
   return {
-    state: 'pay', received, validUntil, lapsed: state === 'lapsed',
+    state: 'pay', received, validUntil, lapsed: state === 'lapsed', period: validUntil && state === 'active' ? nextPeriod(today(), validUntil) : null,
     transfer: { name: account.accountName, iban: account.iban, amount: minus(fee, received), reference: feeReference(memberId, periods + 1) },
   };
 }

@@ -44,9 +44,10 @@ export type Recipient = { name: string; email?: string | null; phone?: string | 
  * Puts a message in line and sends it right after the current request.
  * `cause` says why, for example `renewed:12:2027-12-31`. A second message for the same cause is ignored, and the answer is false.
  * Give `req` inside a change: then the message exists only when the change does.
+ * With `soon: false` the caller sends it, for who makes many at once.
  * Without an email address the text waits for a Board User, who sends it with WhatsApp.
  */
-export async function queueMessage<M extends QueuedMessage>(payload: Payload, { message, cause, to, values, req }: { message: M; cause: string; to: Recipient; values: Values<M>; req?: PayloadRequest }) {
+export async function queueMessage<M extends QueuedMessage>(payload: Payload, { message, cause, to, values, req, soon = true }: { message: M; cause: string; to: Recipient; values: Values<M>; req?: PayloadRequest; soon?: boolean }) {
   const language = to.language ?? MAIN;
   const { subject, text } = await write(payload, message, language, values);
   const db = await databaseOf(payload, req);
@@ -55,7 +56,7 @@ export async function queueMessage<M extends QueuedMessage>(payload: Payload, { 
     VALUES (${`${message}:${cause}`}, ${message}, ${language}, ${to.name}, ${to.email || null}, ${to.phone || null}, ${to.member ?? null},
       ${to.email ? 'waiting' : 'by-hand'}::enum_sent_messages_status, ${subject}, ${text}, 0, now())
     ON CONFLICT (cause) DO NOTHING RETURNING id`);
-  if (rows.length && to.email) sendSoon(payload);
+  if (rows.length && to.email && soon) sendSoon(payload);
   return rows.length === 1;
 }
 
@@ -100,7 +101,7 @@ export async function sendWaiting(payload: Payload, seconds = 240) {
 }
 
 /** Until launch the site holds invented people. Online their addresses must never get mail. */
-async function mayReceive(payload: Payload, email: string) {
+export async function mayReceive(payload: Payload, email: string) {
   if (!process.env.VERCEL || process.env.MAIL_OPEN === 'yes') return true;
   return (await payload.count({ collection: 'board-users', where: { email: { equals: email.toLowerCase() } } })).totalDocs > 0;
 }

@@ -1,5 +1,6 @@
 import type { Payload } from 'payload';
 import { queueMessage, sendWaiting } from '@/shared/messages/send';
+import { remind } from '@/shared/payments/reminders';
 
 /** One message in every state, to invented people. */
 export async function seedMessages(payload: Payload) {
@@ -7,6 +8,6 @@ export async function seedMessages(payload: Payload) {
   await queueMessage(payload, welcome);
   await queueMessage(payload, welcome); // the same cause again: ignored
   await queueMessage(payload, { message: 'renewed', cause: 'seed', to: { name: 'Tolga Eski', email: 'hata@example.com' }, values: { ad: 'Tolga', tarih: '31.12.2027' } });
-  await queueMessage(payload, { message: 'reminder', cause: 'seed', to: { name: 'Işıl Deneme', phone: '0470 00 00 00' }, values: { ad: 'Işıl', tarih: '31.01.2027', tutar: '50 €', baglanti: 'https://example.com/odeme' } });
+  await remind(payload); // Işıl has no email, so hers waits for WhatsApp
   await sendWaiting(payload);
 }

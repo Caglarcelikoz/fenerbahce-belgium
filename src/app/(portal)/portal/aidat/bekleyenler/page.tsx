@@ -6,7 +6,7 @@ import { search } from '@/portal/members/list';
 import { allRows } from '@/portal/members/rows';
 import { dueRows, openPart } from '@/portal/payments/list';
 import { allPayments, feeYears } from '@/portal/payments/rows';
-import { requireLevel } from '@/portal/session';
+import { mayI, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { dateText, FEE_TYPES, memberNumberText } from '@/shared/members/labels';
 import { today } from '@/shared/members/periods';
@@ -22,7 +22,7 @@ const TONE = { 'awaiting-payment': 'wait', lapsed: 'stop', soon: 'plain' } as co
 export default async function DuePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireLevel('payments', 'view');
   const me = await requireLevel('members', 'view');
-  const [members, payments, years, query] = await Promise.all([allRows(me), allPayments(me), feeYears(), searchParams]);
+  const [members, payments, years, seesRules, query] = await Promise.all([allRows(me), allPayments(me), feeYears(), mayI('rules', 'view'), searchParams]);
   const get = (name: string) => (typeof query[name] === 'string' ? query[name].trim().slice(0, 100) : '');
   const filter = { ara: get('ara'), durum: Object.hasOwn(DUE_STATES, get('durum')) ? get('durum') : '' };
   const list = { path: '/aidat/bekleyenler', filter };
@@ -37,6 +37,11 @@ export default async function DuePage({ searchParams }: { searchParams: Promise<
         <div>
           <h1>Ödeme bekleyenler</h1>
           <p className="text-sm text-muted">Henüz ödemeyenler, süresi dolanlar ve yakında dolacaklar. Ödeme girmek için ada dokun.</p>
+          <p className="links">
+            <Link href="/mesajlar?durum=by-hand">WhatsApp ile gönderilecek mesajlar</Link>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
+            {seesRules && <a href="/cms/globals/renewal-rules">Hatırlatma günleri</a>}
+          </p>
         </div>
         <div className="card gap-3 px-4 py-4">
           <Search {...list} name="ara" label="Üye adı, numarası veya ödeme açıklaması" />

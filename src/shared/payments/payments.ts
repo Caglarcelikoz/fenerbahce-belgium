@@ -2,10 +2,13 @@ import { createLocalReq, type Payload, type PayloadRequest, type TypedUser, type
 import type { Payment } from '@/payload-types';
 import { welcome } from '@/shared/applications/welcome';
 import { log } from '@/shared/collections/log-entries';
+import { dateText } from '@/shared/members/labels';
 import { storedDay, today } from '@/shared/members/periods';
 import { addPeriod, alone, lastPeriod, removeLastPeriod, together } from '@/shared/members/register';
 import { dayInBelgium } from '@/shared/members/status';
+import { queueMessage } from '@/shared/messages/send';
 import type { Method } from './labels';
+import { dropReminders } from './reminders';
 import { confirmationDay, feeOn, settle } from './rules';
 
 // The only place where a payment is made or reversed. Each does everything or nothing, one at a time.
@@ -41,6 +44,7 @@ async function settleOpen(payload: Payload, memberId: number, req: PayloadReques
   const { period, support, missing } = settle(open.map(asPart), member.validUntil && dayInBelgium(member.validUntil));
   const added = period && (await addPeriod(payload, memberId, period.startsOn, req));
   for (const [i, { id }] of open.entries()) await payload.update({ collection: 'payments', id, data: { period: added?.id ?? null, support: support[i] }, req });
+  await dropReminders(payload, memberId, req);
   return { period: added, missing };
 }
 
@@ -83,6 +87,13 @@ export async function recordPayment(payload: Payload, { memberId, amount, paidOn
     });
     const outcome = await settleOpen(payload, memberId, req);
     if (outcome.period) await welcome(payload, req, memberId, outcome.period.memberNumber);
+    if (by && outcome.period && member.validUntil && outcome.period.endsOn >= today()) {
+      await queueMessage(payload, {
+        message: 'renewed', cause: `${memberId}:${outcome.period.endsOn}`, req, // a payment that is corrected does not say it twice
+        to: { name: `${member.firstName} ${member.lastName}`, email: member.email, phone: member.phone, language: member.language, member: memberId },
+        values: { ad: member.firstName, tarih: dateText(outcome.period.endsOn) },
+      });
+    }
     if (by) await log(req, { action: 'payment-confirmed', collection: 'members', record: String(memberId) });
     return { id, ...outcome };
   });

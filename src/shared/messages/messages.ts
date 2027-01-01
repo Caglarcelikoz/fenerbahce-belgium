@@ -100,12 +100,12 @@ export const MESSAGES = {
     ),
   },
   reminder: {
-    name: 'Üyelik hatırlatması', when: 'Üyelik bitmeden önce', uses: ['ad', 'tarih', 'tutar', 'baglanti'], needs: ['tarih'],
+    name: 'Üyelik hatırlatması', when: 'Üyelik bitmeden önce', uses: ['ad', 'tarih', 'tutar', 'baglanti'], needs: ['tarih', 'baglanti'],
     words: words(
-      ['Üyeliğin {tarih} tarihinde bitiyor', 'Merhaba {ad},\n\nÜyeliğin {tarih} tarihinde bitiyor. Yenilemek için aidat {tutar}:\n{baglanti}'],
-      ['Je lidmaatschap eindigt op {tarih}', 'Dag {ad},\n\nJe lidmaatschap eindigt op {tarih}. Verlengen kost {tutar}:\n{baglanti}'],
-      ['Votre adhésion se termine le {tarih}', 'Bonjour {ad},\n\nVotre adhésion se termine le {tarih}. Le renouvellement coûte {tutar} :\n{baglanti}'],
-      ['Your membership ends on {tarih}', 'Hello {ad},\n\nYour membership ends on {tarih}. Renewing costs {tutar}:\n{baglanti}'],
+      ['Üyeliğin {tarih} tarihinde bitiyor', 'Merhaba {ad},\n\nÜyeliğin {tarih} tarihinde bitiyor. O güne kadar ödemezsen üyeliğin ve üyelikten doğan tüm hakların kendiliğinden sona erer. Üyeliğini yenileyene kadar derneğin hiçbir hizmetinden yararlanamazsın.\n\nYenilemek için aidat: {tutar}\nÖdeme bilgileri ve QR kodu:\n{baglanti}\n\nÖdediysen yapman gereken bir şey yok. Onay birkaç gün sürebilir.'],
+      ['Je lidmaatschap eindigt op {tarih}', 'Dag {ad},\n\nJe lidmaatschap eindigt op {tarih}. Betaal je niet ten laatste op die dag, dan stoppen je lidmaatschap en al je rechten als lid vanzelf. Tot je verlengt, kun je van niets van de vereniging gebruikmaken.\n\nVerlengen kost {tutar}.\nBetaalgegevens en QR-code:\n{baglanti}\n\nHeb je al betaald? Dan hoef je niets te doen. De bevestiging kan enkele dagen duren.'],
+      ['Votre adhésion se termine le {tarih}', 'Bonjour {ad},\n\nVotre adhésion se termine le {tarih}. Sans paiement au plus tard ce jour-là, votre adhésion et tous vos droits de membre prennent fin automatiquement. Jusqu’au renouvellement, vous ne pouvez plus profiter de rien de l’association.\n\nLe renouvellement coûte {tutar}.\nInformations de paiement et code QR :\n{baglanti}\n\nVous avez déjà payé ? Vous n’avez rien à faire. La confirmation peut prendre quelques jours.'],
+      ['Your membership ends on {tarih}', 'Hello {ad},\n\nYour membership ends on {tarih}. If you do not pay by that day, your membership and all your rights as a member end by themselves. Until you renew, you cannot use anything of the association.\n\nRenewing costs {tutar}.\nPayment details and QR code:\n{baglanti}\n\nAlready paid? There is nothing you need to do. Confirmation can take a few days.'],
     ),
   },
   renewed: {

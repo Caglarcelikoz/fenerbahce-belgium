@@ -1,6 +1,7 @@
 import { sql } from '@payloadcms/db-postgres';
 import { commitTransaction, createLocalReq, initTransaction, killTransaction, type Payload, type PayloadRequest, type TypedUser } from 'payload';
 import { databaseOf } from '@/shared/database';
+import { dropReminders } from '@/shared/payments/reminders';
 import { nextPeriod, storedDay, today } from './periods';
 import { dayInBelgium } from './status';
 
@@ -62,7 +63,7 @@ export async function deactivate(payload: Payload, memberId: number, reason: str
   await together(req, async () => {
     await payload.update({ collection: 'members', id: memberId, data: { deactivatedOn: storedDay(today()), deactivationReason: reason }, req });
     // Whoever left gets no reminder that was already in line.
-    await payload.delete({ collection: 'sent-messages', where: { and: [{ member: { equals: memberId } }, { message: { equals: 'reminder' } }, { status: { in: ['waiting', 'by-hand'] } }] }, req });
+    await dropReminders(payload, memberId, req);
   });
 }
 

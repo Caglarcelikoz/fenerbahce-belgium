@@ -6,6 +6,7 @@ const row = (page: Page, text: string) => page.getByRole('listitem').filter({ ha
 const hourly = (page: Page, secret = 'only-for-tests') => page.request.get(`${portal}/api/hourly`, { headers: { authorization: `Bearer ${secret}` } });
 
 test('the board sees what went to whom, and nothing personal stays behind', async ({ page }) => {
+  await hourly(page); // makes the reminder of Işıl again when another test removed it
   await signIn(page);
   await page.getByRole('link', { name: 'Mesajlar' }).click();
   await expect(row(page, 'Deniz Örnek')).toHaveCount(1); // asked for twice with one cause
@@ -17,7 +18,7 @@ test('the board sees what went to whom, and nothing personal stays behind', asyn
 
   const api = await (await page.request.get(`${portal}/api/sent-messages?limit=100`, { headers: { origin: portal } })).text();
   expect(api).toContain('Işıl');
-  expect(api).not.toContain('example.com/odeme');
+  expect(api).not.toContain('/odeme/');
   expect((await page.request.post(`${portal}/api/sent-messages`, { headers: { origin: portal }, data: { name: 'x' } })).status()).toBe(403);
 
   await page.getByLabel('Ad veya e-posta').fill('tolga');
@@ -28,11 +29,11 @@ test('the board sees what went to whom, and nothing personal stays behind', asyn
 
 test('a message for someone without email is sent by hand with WhatsApp', async ({ page }) => {
   await signIn(page);
-  await page.goto(`${portal}/mesajlar?durum=by-hand`);
+  await page.goto(`${portal}/mesajlar?durum=by-hand&kisi=Deneme`);
   const link = row(page, 'Işıl Deneme').getByRole('link', { name: 'WhatsApp’ta aç' });
   const url = new URL((await link.getAttribute('href'))!);
   expect(url.pathname).toBe('/32470000000');
-  expect(url.searchParams.get('text')).toContain('https://example.com/odeme');
+  expect(url.searchParams.get('text')).toContain('/tr/odeme/');
   await row(page, 'Işıl Deneme').getByRole('button', { name: 'Gönderdim' }).click();
   await expect(page.getByText('Mesaj bulunamadı.')).toBeVisible();
   expect(database("SELECT status || ':' || text FROM sent_messages WHERE name = 'Işıl Deneme'")).toBe('sent:');
@@ -74,6 +75,7 @@ test('what could not be sent goes out later, once, and only for who knows the se
   expect((await page.request.get(`${portal}/api/hourly`)).status()).toBe(404);
 
   const add = (cause: string, next: string) => database(`INSERT INTO sent_messages (cause, message, language, name, email, status, subject, text, attempts, next_attempt_at) VALUES ('${cause}', 'renewed', 'tr', 'Geç Kalan', '${cause}@example.com', 'waiting', 'Konu', 'Metin', 1, ${next})`);
+  await hourly(page); // the reminders that are due today go first
   for (let i = 0; i < 5; i++) add(`gec-${i}`, 'now()');
   add('sonra', "now() + interval '1 hour'");
   const before = mailCount();

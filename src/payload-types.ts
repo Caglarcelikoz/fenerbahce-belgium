@@ -123,6 +123,7 @@ export interface Config {
     'site-texts': SiteText;
     'member-texts': MemberText;
     'payment-details': PaymentDetail;
+    'renewal-rules': RenewalRule;
     'application-form': ApplicationForm;
     'application-texts': ApplicationText;
     'identity-rules': IdentityRule;
@@ -136,6 +137,7 @@ export interface Config {
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
     'member-texts': MemberTextsSelect<false> | MemberTextsSelect<true>;
     'payment-details': PaymentDetailsSelect<false> | PaymentDetailsSelect<true>;
+    'renewal-rules': RenewalRulesSelect<false> | RenewalRulesSelect<true>;
     'application-form': ApplicationFormSelect<false> | ApplicationFormSelect<true>;
     'application-texts': ApplicationTextsSelect<false> | ApplicationTextsSelect<true>;
     'identity-rules': IdentityRulesSelect<false> | IdentityRulesSelect<true>;
@@ -1680,6 +1682,18 @@ export interface SiteText {
   /**
    * Ödeme sayfası
    */
+  payPeriod?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payPeriodLate?: string | null;
+  /**
+   * Ödeme sayfası
+   */
+  payPeriodFirst?: string | null;
+  /**
+   * Ödeme sayfası
+   */
   payHolder?: string | null;
   /**
    * Ödeme sayfası
@@ -2006,6 +2020,25 @@ export interface PaymentDetail {
    */
   accountName: string;
   iban: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Üyelik bitmeden önce iki hatırlatma gider. E-postası olmayanların mesajı Mesajlar sayfasında WhatsApp için hazır bekler. Çocuk üyelere ve üyelikten çıkarılanlara gitmez. Değişiklik, gönderilmiş hatırlatmaları tekrarlamaz.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "renewal-rules".
+ */
+export interface RenewalRule {
+  id: number;
+  /**
+   * En fazla 60 gün; ödeme sayfası da o zaman açılır.
+   */
+  firstDays: number;
+  /**
+   * Tüzük, üyeliğin bitişinden en az bir ay önce yenilenmesini ister.
+   */
+  secondDays: number;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2341,6 +2374,9 @@ export interface SiteTextsSelect<T extends boolean = true> {
   home?: T;
   payTitle?: T;
   payAmount?: T;
+  payPeriod?: T;
+  payPeriodLate?: T;
+  payPeriodFirst?: T;
   payHolder?: T;
   payAccount?: T;
   payReference?: T;
@@ -2468,6 +2504,17 @@ export interface MemberTextsSelect<T extends boolean = true> {
 export interface PaymentDetailsSelect<T extends boolean = true> {
   accountName?: T;
   iban?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "renewal-rules_select".
+ */
+export interface RenewalRulesSelect<T extends boolean = true> {
+  firstDays?: T;
+  secondDays?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

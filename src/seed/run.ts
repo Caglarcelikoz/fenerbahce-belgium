@@ -16,6 +16,9 @@ if (!isLocalDatabase(env.databaseUrl)) throw new Error('Seed data only goes into
 const payload = await getPayload({ config });
 const [users, members] = await Promise.all([payload.count({ collection: 'board-users' }), payload.count({ collection: 'members' })]);
 
+// The example that Belgian banks use in their own documents. Never online: a real member could pay to it.
+if (!(await payload.findGlobal({ slug: 'payment-details' })).iban) await payload.updateGlobal({ slug: 'payment-details', data: { accountName: 'BELCIKA FENERBAHCELILER DERNEGI ASBL', iban: 'BE68 5390 0754 7034' } });
+
 if (users.totalDocs || members.totalDocs) {
   console.log('The database already has data. Start over with pnpm db:reset.');
 } else {
@@ -34,8 +37,6 @@ if (users.totalDocs || members.totalDocs) {
   console.log('Fictional data loaded.');
 }
 if (await fillFees(payload)) console.log('First fee amounts loaded.');
-// The example that Belgian banks use in their own documents. Never online: a real member could pay to it.
-if (!(await payload.findGlobal({ slug: 'payment-details' })).iban) await payload.updateGlobal({ slug: 'payment-details', data: { accountName: 'BELCIKA FENERBAHCELILER DERNEGI ASBL', iban: 'BE68 5390 0754 7034' } });
 if (await fillSite(payload)) console.log('First menus and texts of the site loaded.');
 if (await fillForm(payload, true)) console.log('Application form opened with example questions.');
 process.exit(0);

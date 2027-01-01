@@ -1,11 +1,12 @@
-import Link from 'next/link';
 import { dateText } from '@/shared/members/labels';
+import { memberStatus } from '@/shared/members/status';
 import { fill } from '@/shared/messages/messages';
 import { paymentState } from '@/shared/payments/labels';
 import { money } from '@/shared/payments/money';
-import { payCode } from '@/shared/payments/pay-link';
 import { toPay } from '@/shared/payments/to-pay';
+import { STATUS_FIELDS } from '@/site/card/read';
 import { memberTexts, shell, siteLanguage } from '@/site/content';
+import { Renewal } from '@/site/member/renewal';
 import { payloadClient, requireMember } from '@/site/member/session';
 
 export async function generateMetadata() {
@@ -18,9 +19,10 @@ export default async function MembershipPage() {
   const { member: id } = await requireMember(language);
   const payload = await payloadClient();
   const own = { where: { member: { equals: id } }, pagination: false, depth: 0 } as const;
-  const [{ texts }, words, due, { docs: periods }, { docs: payments }] = await Promise.all([
+  const [{ texts }, words, member, due, { docs: periods }, { docs: payments }] = await Promise.all([
     shell(language),
     memberTexts(language),
+    payload.findByID({ collection: 'members', id, depth: 0, select: STATUS_FIELDS }),
     toPay(payload, id),
     payload.find({ collection: 'membership-periods', sort: '-startsOn', ...own }),
     payload.find({ collection: 'payments', sort: '-paidOn', ...own, select: { paidOn: true, amount: true, support: true, method: true, period: true, reversedOn: true } }),
@@ -29,7 +31,7 @@ export default async function MembershipPage() {
   return (
     <>
       <h1 className="text-[clamp(38px,6vw,68px)]">{texts.meStatus}</h1>
-      {due?.state === 'pay' && <p><Link className="button" href={`/${language}/odeme/${payCode(id)}`} prefetch={false}>{texts.mePay}</Link></p>}
+      {(due?.state === 'pay' || due?.state === 'not-ready') && <Renewal member={id} validUntil={member.validUntil} lapsed={memberStatus(member) === 'lapsed'} texts={texts} language={language} />}
       <div className="grid items-start gap-x-12 gap-y-9 md:grid-cols-2">
         <section className="grid gap-3">
           <h2 className="text-lg font-semibold">{words.msPeriods}</h2>
