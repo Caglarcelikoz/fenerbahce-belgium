@@ -1,10 +1,10 @@
 import { dayInBelgium } from '@/shared/members/status';
-import { type Facts, FRIENDLY, type MatchState, momentOf, US } from './labels';
+import { checked, type Found, type Json, list, object, refuse, text, whole } from './answer';
+import { FRIENDLY, type MatchState, momentOf, US } from './labels';
 
 // Turns an answer of ESPN into our own form. Anything unexpected refuses the answer as a whole, so half a list never gets in.
 
 export const TEAM = '436';
-export type Found = Facts & { externalId: string };
 export type TableRow = { rank: number; team: string; played: number; difference: number; points: number; own: boolean };
 
 /** ESPN writes without Turkish letters, and sometimes an old name. */
@@ -21,13 +21,6 @@ const COMPETITIONS: Record<string, string> = {
   'uefa.champions': 'Şampiyonlar Ligi', 'uefa.champions_qual': 'Şampiyonlar Ligi elemeleri', 'uefa.europa': 'Avrupa Ligi', 'uefa.europa_qual': 'Avrupa Ligi elemeleri', 'uefa.europa.conf': 'Konferans Ligi', 'uefa.europa.conf_qual': 'Konferans Ligi elemeleri',
 };
 
-type Json = Record<string, unknown>;
-class Unexpected extends Error {}
-const refuse = (what: string): never => { throw new Unexpected(what); };
-const object = (value: unknown, what: string) => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : refuse(what));
-const list = (value: unknown, what: string) => (Array.isArray(value) ? (value as unknown[]) : refuse(what));
-const text = (value: unknown, what: string) => (typeof value === 'string' && value.trim() && value.length <= 200 ? value.trim() : refuse(what));
-const whole = (value: unknown, what: string) => (Number.isInteger(value) ? (value as number) : refuse(what));
 const named = (value: string) => NAMES[value] ?? value;
 const clubName = (team: Json) => (String(team.id) === TEAM ? US : named(text(team.displayName, 'team')));
 
@@ -64,24 +57,13 @@ function match(value: unknown): Found {
   };
 }
 
-/** Null, with the reason in the log, for an answer that is not what we know. */
-function checked<Result>(read: () => Result): Result | null {
-  try {
-    return read();
-  } catch (error) {
-    if (!(error instanceof Unexpected)) throw error;
-    console.error(`The answer of ESPN is refused: ${error.message}.`);
-    return null;
-  }
-}
-
 /** The coming and the played matches together. A season without any match is not believable. */
-export const readMatches = (...answers: unknown[]) => checked(() => {
+export const readMatches = (...answers: unknown[]) => checked('ESPN', () => {
   const found = answers.flatMap((answer) => list(object(answer, 'answer').events, 'events').map(match));
   return found.length ? [...new Map(found.map((one) => [one.externalId, one])).values()] : refuse('no matches');
 });
 
-export const readTable = (answer: unknown) => checked(() => {
+export const readTable = (answer: unknown) => checked('ESPN', () => {
   const standings = object(object(list(object(answer, 'table').children, 'table')[0], 'table').standings, 'table');
   const rows = list(standings.entries, 'table').map((value): TableRow => {
     const entry = object(value, 'row');

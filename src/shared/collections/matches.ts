@@ -1,6 +1,6 @@
 import type { Access, CollectionConfig, Field } from 'payload';
 import { levelFor, may, nobody } from '@/shared/access';
-import { MATCH_STATES, SPORTS } from '@/shared/matches/labels';
+import { MATCH_STATES, SOURCES, SPORTS } from '@/shared/matches/labels';
 import { optionsOf } from '@/shared/members/labels';
 import { refreshSite, siteGlobal } from './site';
 
@@ -49,7 +49,7 @@ export const MatchSources: CollectionConfig = {
   indexes: [{ fields: ['source', 'externalId'], unique: true }],
   fields: [
     { name: 'match', type: 'relationship', relationTo: 'matches', index: true },
-    { name: 'source', type: 'select', required: true, options: [{ value: 'espn', label: 'ESPN' }] },
+    { name: 'source', type: 'select', required: true, options: Object.entries(SOURCES).map(([value, { label }]) => ({ value, label })) },
     { name: 'externalId', type: 'text', required: true },
     { name: 'data', type: 'json', required: true },
     { name: 'seenAt', type: 'date' },
@@ -64,7 +64,7 @@ const time = (name: string, label: string): Field => ({ name, label, type: 'date
 export const MatchSource = siteGlobal('settings', {
   slug: 'match-source',
   label: 'Maç kaynağı',
-  admin: { group: 'Site ayarları', description: 'Futbol maçları ve Süper Lig puan durumu günde birkaç kez ESPN’den alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.' },
+  admin: { group: 'Site ayarları', description: 'Futbol maçları ve Süper Lig puan durumu günde birkaç kez ESPN’den, EuroLeague basketbol maçları euroleague.net’ten alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.' },
   fields: [
     { name: 'active', label: 'Maçları otomatik al', type: 'checkbox', defaultValue: true, admin: { description: 'Kapatınca maçlar artık güncellenmez ve puan durumu siteden kalkar. Maçlar kalır; değişiklikleri elle girersin.' } },
     { type: 'row', fields: [time('checkedAt', 'Son deneme'), time('succeededAt', 'Son başarılı güncelleme')] },

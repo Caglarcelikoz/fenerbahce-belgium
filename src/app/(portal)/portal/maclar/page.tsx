@@ -8,7 +8,7 @@ import { Select } from '@/portal/select';
 import { mayI, payloadClient, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
 import { isSport } from '@/shared/matches/correct';
-import { MATCH_STATES, matchName, matchTime, MATCHES_SILENT, SPORTS } from '@/shared/matches/labels';
+import { MATCH_STATES, matchName, matchTime, MATCHES_SILENT, SOURCES, SPORTS } from '@/shared/matches/labels';
 import { pair } from '@/shared/matches/pair';
 import { factsOf, freeMatches } from '@/shared/matches/take-in';
 import { isSilent } from '@/shared/source-state';
@@ -32,7 +32,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   ]);
   const doubts = open.length && mayEdit ? await Promise.all(open.map(async ({ id, source: name, data }) => {
     const [facts, free] = [factsOf(data as object), await freeMatches(payload, name)];
-    const hit = pair(facts, 'football', free);
+    const hit = pair(facts, SOURCES[name].sport, free);
     const alike = hit && ('match' in hit ? [hit.match] : hit.doubt);
     return { id, facts, alike: free.filter((one) => alike?.includes(one.id)) };
   })) : [];
@@ -46,7 +46,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           <div>
             <h1>Maçlar</h1>
             <p className={`text-sm ${silent ? 'font-semibold text-red' : 'text-muted'}`}>
-              {!source.active ? 'Otomatik güncelleme kapalı. Maçları elle düzeltebilirsin.' : silent ? MATCHES_SILENT : source.succeededAt ? `Futbol otomatik gelir. Son güncelleme: ${time.format(new Date(source.succeededAt))}.` : 'Maçlar henüz alınmadı.'}
+              {!source.active ? 'Otomatik güncelleme kapalı. Maçları elle düzeltebilirsin.' : silent ? MATCHES_SILENT : source.succeededAt ? `Futbol ve EuroLeague otomatik gelir. Son güncelleme: ${time.format(new Date(source.succeededAt))}.` : 'Maçlar henüz alınmadı.'}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
               {maySet && <> <a href="/cms/globals/match-source">Kaynak ayarı</a></>}
             </p>

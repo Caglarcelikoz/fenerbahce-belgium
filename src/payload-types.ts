@@ -1317,7 +1317,7 @@ export interface ClubNew {
 export interface MatchSource {
   id: number;
   match?: (number | null) | Match;
-  source: 'espn';
+  source: 'espn' | 'euroleague';
   externalId: string;
   data:
     | {
@@ -2795,7 +2795,7 @@ export interface ClubNewsSource {
   createdAt?: string | null;
 }
 /**
- * Futbol maçları ve Süper Lig puan durumu günde birkaç kez ESPN’den alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.
+ * Futbol maçları ve Süper Lig puan durumu günde birkaç kez ESPN’den, EuroLeague basketbol maçları euroleague.net’ten alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "match-source".

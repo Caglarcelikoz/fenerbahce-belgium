@@ -10,6 +10,10 @@ export type MatchState = keyof typeof MATCH_STATES;
 export type Facts = { kickoff: string; timeKnown: boolean; home: string; away: string; competition: string; venue: string | null; homeScore: number | null; awayScore: number | null; state: MatchState };
 export const FACTS = ['kickoff', 'timeKnown', 'home', 'away', 'competition', 'venue', 'homeScore', 'awayScore', 'state'] as const satisfies (keyof Facts)[];
 
+/** Where matches come from by themselves, and for which sport. */
+export const SOURCES = { espn: { label: 'ESPN', sport: 'football' }, euroleague: { label: 'EuroLeague', sport: 'basketball' } } as const satisfies Record<string, { label: string; sport: Sport }>;
+export type Source = keyof typeof SOURCES;
+
 export const US = 'Fenerbahçe';
 export const FRIENDLY = 'Hazırlık maçı';
 

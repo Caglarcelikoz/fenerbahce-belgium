@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import { expect, type Page, test } from '@playwright/test';
 import { seedEditor } from '../src/seed/data';
-import { exampleMatch, exampleTable } from '../src/shared/matches/example';
+import { exampleGame, exampleMatch, exampleTable } from '../src/shared/matches/example';
 import { choose, database, pick, portal, signIn } from './portal';
 
 const site = 'http://localhost:3101';
@@ -16,6 +16,8 @@ let source: Server;
 let asked = 0;
 let coming: object[] = [];
 let status = 200;
+let games: object[] = [];
+let basketball = true;
 const played = [
   exampleMatch({ id: '11', date: moment(-6), away: 'Besiktas', status: 'STATUS_FULL_TIME', score: [4, 2] }),
   exampleMatch({ id: '12', date: moment(-40), away: 'Dostlukspor', league: ['club.friendly', 'Club Friendly'], status: 'STATUS_FULL_TIME', score: [5, 0] }),
@@ -29,11 +31,16 @@ const first = () => [
 test.beforeAll(async () => {
   source = createServer(({ url }, response) => {
     asked++;
+    if (url!.includes('/competitions/E/')) return void response.writeHead(basketball ? status : 500).end(JSON.stringify({ data: games }));
     response.writeHead(status).end(JSON.stringify(url!.includes('standings') ? exampleTable() : { events: url!.includes('fixture') ? coming : played }));
   });
   await new Promise<void>((ready) => source.listen(3198, 'localhost', ready));
   database('UPDATE match_source SET checked_at = NULL, succeeded_at = NULL');
   coming = first();
+  games = [
+    exampleGame({ id: 'E2026_1', date: `${moment(6, '17:45').slice(0, -1)}:00Z` }),
+    exampleGame({ id: 'E2026_2', date: `${moment(-4).slice(0, -1)}:00Z`, home: ['PAN', 'Panathinaikos Sponsor Athens'], away: ['ULK', 'Fenerbahce Sponsor Istanbul'], score: [71, 90] }),
+  ];
 });
 test.afterAll(async () => {
   await new Promise((done) => source.close(done));
@@ -43,13 +50,14 @@ test.afterAll(async () => {
 test('matches and the table come in and show on the site, friendlies do not', async ({ page }) => {
   await Promise.all([hourly(page), hourly(page)]);
   await hourly(page);
-  expect(asked).toBe(3); // one round: coming, played and the table
-  expect(database('SELECT count(*) FROM match_sources WHERE match_id IS NOT NULL')).toBe('5');
+  expect(asked).toBe(4); // one round: coming, played, the table and basketball
+  expect(database('SELECT count(*) FROM match_sources WHERE match_id IS NOT NULL')).toBe('7');
 
   await page.goto(`${site}/tr/maclar`);
   const next = page.getByRole('region', { name: 'Sıradaki maçlar' });
   await expect(next.getByRole('listitem').filter({ hasText: 'Gençlerbirliği' })).toContainText('18:00');
   await expect(next.getByRole('listitem').filter({ hasText: 'Denemespor' })).toContainText('Şampiyonlar Ligi');
+  await next.getByText('Sonraki maçlar').click();
   await expect(next.getByRole('listitem').filter({ hasText: 'Göztepe' })).toContainText('Saat belli değil');
   await expect(page.getByRole('region', { name: 'Son sonuçlar' }).getByRole('listitem').filter({ hasText: 'Beşiktaş' })).toContainText(/4.*2/);
   await expect(page.getByText('Dostlukspor')).toHaveCount(0);
@@ -58,7 +66,10 @@ test('matches and the table come in and show on the site, friendlies do not', as
   await expect(table.locator('[aria-current=true]')).toContainText('Fenerbahçe');
 
   await page.goto(`${site}/nl/maclar?brans=basketball`);
-  await expect(page.getByRole('region', { name: 'Volgende matchen' }).getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'Volgende matchen' }).getByRole('listitem')).toHaveCount(2); // one of them by hand
+  await expect(page.getByRole('listitem').filter({ hasText: 'Example Basket' })).toContainText('18:45');
+  await expect(page.getByRole('region', { name: 'Laatste uitslagen' })).toContainText(/Panathinaikos71Fenerbahçe90.*EuroLeague/);
+  await expect(page.getByText('Sponsor')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Stand Süper Lig' })).toHaveCount(0);
 });
 
@@ -109,10 +120,23 @@ test('another kick-off gives a task with a text to send, and nothing is sent', a
   expect(database('SELECT count(*) FROM sent_messages')).toBe(messages);
 });
 
+test('when one source fails, the other still comes in', async ({ page }) => {
+  basketball = false;
+  const good = coming;
+  coming = [...good, exampleMatch({ id: '9', date: moment(40), away: 'Yenispor' })];
+  const before = database('SELECT succeeded_at FROM match_source');
+  await again(page);
+  expect(idOf('Yenispor')).toMatch(/^\d+$/);
+  expect(idOf('Example Basket')).toMatch(/^\d+$/);
+  expect(database('SELECT succeeded_at FROM match_source')).toBe(before);
+  basketball = true;
+});
+
 test('a refused answer changes nothing, and a match that left the source stays', async ({ page }) => {
   const all = () => database(`SELECT md5(string_agg(m::text, ',' ORDER BY id)) FROM matches m`);
   const before = all();
   const good = coming;
+  games = [...games, { identifier: 'x' }];
   coming = [exampleMatch({ id: '77', date: moment(5), away: 'Yarimspor' }), { id: '78' }];
   await again(page);
   status = 503;
@@ -120,6 +144,7 @@ test('a refused answer changes nothing, and a match that left the source stays',
   expect(all()).toBe(before);
 
   status = 200;
+  games = games.slice(0, 2);
   coming = good.slice(0, 2);
   await again(page);
   await again(page);

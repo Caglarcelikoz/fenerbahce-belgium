@@ -76,7 +76,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         <section className="card">
           <div>
             <h2>{mayEdit ? 'Bilgiler ve düzeltme' : 'Bilgiler'}</h2>
-            <p className="text-sm text-muted">{source ? 'Bu maç otomatik gelir. Değiştirdiğin alan senin yazdığın gibi kalır, diğerleri güncellenmeye devam eder.' : 'Bu maçı yönetim ekledi. Sonucu da elle yaz.'}</p>
+            <p className="text-sm text-muted">{source ? 'Bu maç otomatik gelir. Değiştirdiğin alan senin yazdığın gibi kalır, diğerleri güncellenmeye devam eder.' : 'Bu maçı yönetim ekledi. Maçtan sonra siteden kendiliğinden kalkar; sonuç yazman gerekmez.'}</p>
           </div>
           {mayEdit ? <MatchForm first={typedFrom(facts)} match={{ id: match.id, hidden: match.hidden, note: match.note ?? '' }} /> : <Facts facts={[['Yer', facts.venue], ['Not', match.note]]} />}
         </section>

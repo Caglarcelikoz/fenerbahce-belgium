@@ -8,7 +8,7 @@ import { payloadClient, requireLevel } from '@/portal/session';
 import type { FormState } from '@/portal/sign-in/actions';
 import { text } from '@/shared/form-data';
 import { corrections, isSport, readMatch } from '@/shared/matches/correct';
-import { type Facts, matchTitle } from '@/shared/matches/labels';
+import { type Facts, matchTitle, SOURCES } from '@/shared/matches/labels';
 import { doubtTitle, factsOf, freeMatches, newMatch, takeInMatches, write } from '@/shared/matches/take-in';
 import { finishTasks } from '@/shared/matches/tasks';
 
@@ -78,7 +78,7 @@ export async function refreshMatchesStep(): Promise<FormState> {
   const { payload } = await begin();
   const answer = await takeInMatches(payload, true);
   refresh();
-  if (answer === 'failed') return { error: 'Kaynaktan bilgi alınamadı. Eski bilgiler kaldı.' };
+  if (answer === 'failed') return { error: 'Bir kaynaktan bilgi alınamadı. Oradan gelen eski bilgiler kaldı.' };
   return { done: answer === 'done' ? 'Maçlar güncellendi.' : 'Maçlar az önce güncellendi veya kaynak kapalı. Beş dakika sonra yeniden dene.' };
 }
 
@@ -89,9 +89,10 @@ export async function linkSourceStep(_: FormState, form: FormData): Promise<Form
   const source = id && (await payload.findByID({ collection: 'match-sources', id, depth: 0, disableErrors: true }));
   if (!source || source.match) return { error: GONE };
   const facts: Facts = factsOf(source.data as object);
+  const { sport } = SOURCES[source.source];
   const present = chosen === 'new' ? null : (await freeMatches(payload, source.source)).find((one) => one.id === Number(chosen));
   if (present === undefined) return { error: 'Bir maç seç.' };
-  const match = present?.id ?? (await newMatch(payload, 'football', facts)).id;
+  const match = present?.id ?? (await newMatch(payload, sport, facts)).id;
   await payload.update({ collection: 'match-sources', id, data: { match } });
   if (present) await write(payload, match, facts, null);
   await finishTasks(payload, '/maclar', doubtTitle(facts));

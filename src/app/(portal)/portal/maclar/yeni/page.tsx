@@ -15,7 +15,7 @@ export default async function NewMatchPage() {
         <p className="links"><Link href="/maclar">← Maçlar</Link></p>
         <div>
           <h1>Elle maç ekle</h1>
-          <p className="text-sm text-muted">Otomatik gelmeyen maçlar için: Türkiye Kupası, basketbol, voleybol ve diğer branşlar.</p>
+          <p className="text-sm text-muted">Bilet vereceğin ama otomatik gelmeyen bir maç için: Türkiye Kupası, Türkiye Basketbol Ligi, voleybol ve diğerleri.</p>
         </div>
         <section className="card"><MatchForm first={{ day: '', time: '', home: US, away: '', competition: '', venue: '', state: 'scheduled', homeScore: '', awayScore: '' }} /></section>
       </main>

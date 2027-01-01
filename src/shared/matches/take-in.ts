@@ -1,31 +1,44 @@
 import { sql } from '@payloadcms/db-postgres';
 import type { Payload } from 'payload';
-import { type Found, readMatches, readTable, TEAM } from './espn';
-import { type Facts, FACTS, FRIENDLY, matchName, matchTitle, type Sport, TIME_CHANGED } from './labels';
+import type { Found } from './answer';
+import { readMatches, readTable, type TableRow, TEAM } from './espn';
+import { readGames, seasonOf, TEAM_CODE } from './euroleague';
+import { type Facts, FACTS, FRIENDLY, matchName, matchTitle, type Source, SOURCES, type Sport, TIME_CHANGED } from './labels';
 import { allowed, moved, pair } from './pair';
 import { addTask } from './tasks';
 
-/** The one place that knows where football comes from. A list of the club itself would need its own `read...`, and nothing else. */
-const SOURCE = 'espn';
-const ADDRESS = 'https://site.api.espn.com';
 const LARGEST = 5_000_000;
 
-async function get(path: string): Promise<unknown> {
-  const response = await fetch(`${process.env.MATCH_FEED ?? ADDRESS}${path}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+async function get(host: string, path: string): Promise<unknown> {
+  const response = await fetch(`${process.env.MATCH_FEED ?? host}${path}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
   const text = response.ok ? await response.text() : '';
   if (!text || text.length > LARGEST) throw new Error(`answered ${response.status}`);
   return JSON.parse(text);
 }
 
-async function read() {
-  const team = `/apis/site/v2/sports/soccer/all/teams/${TEAM}/schedule`;
-  const [coming, played, table] = await Promise.allSettled([get(`${team}?fixture=true`), get(team), get('/apis/v2/sports/soccer/tur.1/standings')]);
+type Answer = { matches: Found[] | null; table?: TableRow[] | null };
+
+async function football(): Promise<Answer> {
+  const [host, team] = ['https://site.api.espn.com', `/apis/site/v2/sports/soccer/all/teams/${TEAM}/schedule`];
+  const [coming, played, table] = await Promise.allSettled([get(host, `${team}?fixture=true`), get(host, team), get(host, '/apis/v2/sports/soccer/tur.1/standings')]);
   for (const answer of [coming, played, table]) if (answer.status === 'rejected') console.error('No football from ESPN:', answer.reason);
   return {
     matches: coming.status === 'fulfilled' && played.status === 'fulfilled' ? readMatches(coming.value, played.value) : null,
     table: table.status === 'fulfilled' ? readTable(table.value) : null, // without one the last table stays
   };
 }
+
+async function basketball(): Promise<Answer> {
+  try {
+    return { matches: readGames(await get('https://api-live.euroleague.net', `/v2/competitions/E/seasons/${seasonOf(new Date())}/games?teamCode=${TEAM_CODE}&limit=200`)) };
+  } catch (error) {
+    console.error('No basketball from the EuroLeague:', error);
+    return { matches: null };
+  }
+}
+
+/** The one place that knows where matches come from. Another source needs a line here, its own `read...` and a name in `SOURCES`. */
+const ASK: Record<Source, () => Promise<Answer>> = { espn: football, euroleague: basketball };
 
 export const factsOf = (from: object) => Object.fromEntries(FACTS.map((name) => [name, (from as Facts)[name] ?? null])) as Facts;
 
@@ -36,25 +49,25 @@ export const newMatch = (payload: Payload, sport: Sport, facts: Facts) =>
 export const doubtTitle = (facts: Facts) => `Bu maç listede var mı? ${matchName(facts)}`;
 
 /** The matches this source does not know yet. */
-export async function freeMatches(payload: Payload, source: string) {
+export async function freeMatches(payload: Payload, source: Source) {
   const { rows } = await payload.db.drizzle.execute(sql`SELECT id FROM matches m WHERE NOT EXISTS (SELECT 1 FROM match_sources s WHERE s.match_id = m.id AND s.source = ${source})`);
   if (!rows.length) return [];
   const { docs } = await payload.find({ collection: 'matches', where: { id: { in: rows.map(({ id }) => id as number) } }, depth: 0, pagination: false });
   return docs.map((one) => ({ ...factsOf(one), id: one.id, sport: one.sport }));
 }
 
-async function store(payload: Payload, { externalId, ...facts }: Found, now: string) {
-  const sport = 'football';
-  const { docs: [known] } = await payload.find({ collection: 'match-sources', where: { and: [{ source: { equals: SOURCE } }, { externalId: { equals: externalId } }] }, depth: 0, limit: 1 });
+async function store(payload: Payload, source: Source, { externalId, ...facts }: Found, now: string) {
+  const { sport } = SOURCES[source];
+  const { docs: [known] } = await payload.find({ collection: 'match-sources', where: { and: [{ source: { equals: source } }, { externalId: { equals: externalId } }] }, depth: 0, limit: 1 });
   const data = facts as unknown as Record<string, unknown>;
   if (!known) {
-    const hit = pair(facts, sport, await freeMatches(payload, SOURCE));
+    const hit = pair(facts, sport, await freeMatches(payload, source));
     if (hit && 'doubt' in hit) {
-      await payload.create({ collection: 'match-sources', data: { source: SOURCE, externalId, data, seenAt: now } });
+      await payload.create({ collection: 'match-sources', data: { source, externalId, data, seenAt: now } });
       return addTask(payload, { title: doubtTitle(facts), link: '/maclar', dueOn: facts.kickoff });
     }
     const match = hit ? hit.match : (await newMatch(payload, sport, facts)).id;
-    await payload.create({ collection: 'match-sources', data: { source: SOURCE, externalId, match, data, seenAt: now } });
+    await payload.create({ collection: 'match-sources', data: { source, externalId, match, data, seenAt: now } });
     if (!hit) return;
     return write(payload, match, facts, null);
   }
@@ -77,8 +90,8 @@ export async function write(payload: Payload, id: number, facts: Facts, before: 
 }
 
 /** A match that is no longer in the answer is never removed. The board hears it once. */
-async function missing(payload: Payload, found: Found[], now: string) {
-  const { docs } = await payload.find({ collection: 'match-sources', where: { and: [{ source: { equals: SOURCE } }, { missing: { not_equals: true } }, { externalId: { not_in: found.map(({ externalId }) => externalId) } }, { 'match.state': { equals: 'scheduled' } }, { 'match.kickoff': { greater_than: now } }] }, depth: 1, pagination: false });
+async function missing(payload: Payload, source: Source, found: Found[], now: string) {
+  const { docs } = await payload.find({ collection: 'match-sources', where: { and: [{ source: { equals: source } }, { missing: { not_equals: true } }, { externalId: { not_in: found.map(({ externalId }) => externalId) } }, { 'match.state': { equals: 'scheduled' } }, { 'match.kickoff': { greater_than: now } }] }, depth: 1, pagination: false });
   for (const { id, match } of docs) {
     if (!match || typeof match !== 'object') continue;
     await payload.update({ collection: 'match-sources', id, data: { missing: true } });
@@ -86,18 +99,22 @@ async function missing(payload: Payload, found: Found[], now: string) {
   }
 }
 
-/** Called every hour, asks the source about every four hours. With `soon` someone asked for it, at most every five minutes. Says whether new data came in. */
+/** Called every hour, asks the sources about every four hours. With `soon` someone asked for it, at most every five minutes. Says whether everything came in. */
 export async function takeInMatches(payload: Payload, soon = false): Promise<'done' | 'failed' | 'not-yet'> {
   const db = payload.db.drizzle;
   // Taken by one round only, also when two run at the same time.
   const { rows } = await db.execute(sql`UPDATE match_source SET checked_at = now() WHERE active AND (checked_at IS NULL OR checked_at < now() - ${soon ? '5 minutes' : '3 hours 30 minutes'}::interval) RETURNING id`);
   if (!rows.length) return 'not-yet';
-  const { matches, table } = await read();
-  if (table) await db.execute(sql`UPDATE match_source SET standings = ${JSON.stringify(table)}::jsonb, standings_at = now()`);
-  if (!matches) return 'failed';
   const now = new Date().toISOString();
-  for (const match of matches) await store(payload, match, now);
-  await missing(payload, matches, now);
+  const answers = await Promise.all((Object.keys(ASK) as Source[]).map(async (source) => ({ source, ...(await ASK[source]()) })));
+  for (const { source, matches, table } of answers) {
+    if (table) await db.execute(sql`UPDATE match_source SET standings = ${JSON.stringify(table)}::jsonb, standings_at = now()`);
+    if (!matches?.length) continue; // refused, or a season that is not planned yet
+    for (const match of matches) await store(payload, source, match, now);
+    await missing(payload, source, matches, now);
+  }
+  // One that fails does not stop the other, but the board hears it after two days.
+  if (answers.some(({ matches }) => !matches)) return 'failed';
   await db.execute(sql`UPDATE match_source SET succeeded_at = now()`);
   return 'done';
 }
