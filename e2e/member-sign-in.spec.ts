@@ -1,32 +1,9 @@
-import { randomUUID } from 'node:crypto';
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { ask, enter, newMember, site, visitor } from './member';
 import { database, lastMail, mailCount, portal, signIn } from './portal';
 
-const site = 'http://localhost:3101';
 const COOKIE = 'uye';
 
-/** A member with an open account, and an address nobody else uses. */
-function newMember(more = '') {
-  const email = `uye-${randomUUID().slice(0, 8)}@example.com`;
-  const id = database(`INSERT INTO members (first_name, last_name, fee_type, account_status, email, member_number, valid_until)
-    VALUES ('Giriş', 'Denemesi', 'standard', 'active', '${email}', (SELECT max(member_number) + 1 FROM members), now() + interval '200 days') RETURNING id`).split('\n')[0];
-  if (more) database(`UPDATE members SET ${more} WHERE id = ${id}`);
-  return { id, email };
-}
-const visitor = async (browser: Browser, options = {}) => (await browser.newContext(options)).newPage();
-async function ask(page: Page, email: string, language = 'tr') {
-  const before = mailCount();
-  await page.goto(`${site}/${language}/giris`);
-  await page.locator('[name=email]').fill(email);
-  await page.locator('[name=email]').press('Enter');
-  await expect(page).toHaveURL(`${site}/${language}/giris/kod`);
-  return before;
-}
-async function enter(page: Page, email: string) {
-  const before = await ask(page, email);
-  await page.getByLabel('6 haneli kod').fill((await lastMail(email, before)).code);
-  await expect(page).toHaveURL(`${site}/tr/uyem`);
-}
 const cookieOf = async (page: Page) => (await page.context().cookies(site)).find(({ name }) => name === COOKIE);
 
 test('a code from the mail signs in, once, and for half a year', async ({ page, browser }) => {

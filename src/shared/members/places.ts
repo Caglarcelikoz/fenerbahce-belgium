@@ -19,9 +19,10 @@ const FORM_COUNTRIES = [HOME_COUNTRY, 'NL', 'DE', 'LU', 'FR', 'GB', 'TR', 'AT', 
 
 export const isFormCountry = (code: string) => FORM_COUNTRIES.includes(code);
 
-export function countriesIn(language: Language) {
+/** `own` is the country someone already has, which may be another one. */
+export function countriesIn(language: Language, own?: string | null) {
   const inLanguage = new Intl.DisplayNames(language, { type: 'region' });
-  return FORM_COUNTRIES.map((code) => [code, inLanguage.of(code) ?? code] as const);
+  return [...FORM_COUNTRIES, ...(own && !isFormCountry(own) ? [own] : [])].map((code) => [code, inLanguage.of(code) ?? code] as const);
 }
 
 /** Belgium first, the others by name. */

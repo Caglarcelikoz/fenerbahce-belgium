@@ -121,6 +121,7 @@ export interface Config {
     'site-settings': SiteSetting;
     menus: Menu;
     'site-texts': SiteText;
+    'member-texts': MemberText;
     'payment-details': PaymentDetail;
     'application-form': ApplicationForm;
     'application-texts': ApplicationText;
@@ -133,6 +134,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     menus: MenusSelect<false> | MenusSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
+    'member-texts': MemberTextsSelect<false> | MemberTextsSelect<true>;
     'payment-details': PaymentDetailsSelect<false> | PaymentDetailsSelect<true>;
     'application-form': ApplicationFormSelect<false> | ApplicationFormSelect<true>;
     'application-texts': ApplicationTextsSelect<false> | ApplicationTextsSelect<true>;
@@ -451,6 +453,7 @@ export interface Member {
   deactivationReason?: string | null;
   accountStatus: 'none' | 'code-issued' | 'waiting' | 'active';
   accountActivatedAt?: string | null;
+  cardCode?: string | null;
   lastSignInAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -943,6 +946,8 @@ export interface LogEntry {
     | 'application-completed'
     | 'application-approved'
     | 'application-rejected'
+    | 'card-renewed'
+    | 'changed-own'
     | 'identity-deleted';
   by?: (number | null) | BoardUser;
   about?: (number | null) | BoardUser;
@@ -1221,6 +1226,7 @@ export interface MembersSelect<T extends boolean = true> {
   deactivationReason?: T;
   accountStatus?: T;
   accountActivatedAt?: T;
+  cardCode?: T;
   lastSignInAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1931,6 +1937,63 @@ export interface SiteText {
   createdAt?: string | null;
 }
 /**
+ * QR kodu, üyelik ve bilgiler sayfalarındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {tarih}, {saat} ve {tutar} yerine tarih, saat ve tutar yazılır. Dili sağ üstten seç.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-texts".
+ */
+export interface MemberText {
+  id: number;
+  caTitle?: string | null;
+  caShow?: string | null;
+  caDoor?: string | null;
+  caNoPhoto?: string | null;
+  caUntil?: string | null;
+  caEnded?: string | null;
+  caChecked?: string | null;
+  caChecking?: string | null;
+  caOffline?: string | null;
+  caOfflineText?: string | null;
+  caRetry?: string | null;
+  caSame?: string | null;
+  caHome?: string | null;
+  caHomeIphone?: string | null;
+  caHomeAndroid?: string | null;
+  caHomeSignIn?: string | null;
+  caApp?: string | null;
+  caPublicTitle?: string | null;
+  caPublicText?: string | null;
+  msPeriods?: string | null;
+  msNoPeriods?: string | null;
+  msPayments?: string | null;
+  msNoPayments?: string | null;
+  msBank?: string | null;
+  msCash?: string | null;
+  msPart?: string | null;
+  msReversed?: string | null;
+  msSupport?: string | null;
+  msFee?: string | null;
+  msStandard?: string | null;
+  msWomen?: string | null;
+  msYouth?: string | null;
+  msBoard?: string | null;
+  msBusiness?: string | null;
+  msChild?: string | null;
+  owData?: string | null;
+  owBoard?: string | null;
+  owName?: string | null;
+  owContact?: string | null;
+  owLanguage?: string | null;
+  owSave?: string | null;
+  owSaved?: string | null;
+  /**
+   * Felemenkçe, Fransızca ve İngilizce metinler taslaktır. Bir kişi okuyup düzelttikten sonra işaretle.
+   */
+  reviewed?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Üyelerin aidatı ödediği hesap. Ödeme sayfasında ve QR kodunda görünür. Yalnızca yöneticiler değiştirebilir; her değişiklikte bütün yöneticilere e-posta gider.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2341,6 +2404,58 @@ export interface SiteTextsSelect<T extends boolean = true> {
   meUnknownDevice?: T;
   meLastSeen?: T;
   meOutAll?: T;
+  reviewed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-texts_select".
+ */
+export interface MemberTextsSelect<T extends boolean = true> {
+  caTitle?: T;
+  caShow?: T;
+  caDoor?: T;
+  caNoPhoto?: T;
+  caUntil?: T;
+  caEnded?: T;
+  caChecked?: T;
+  caChecking?: T;
+  caOffline?: T;
+  caOfflineText?: T;
+  caRetry?: T;
+  caSame?: T;
+  caHome?: T;
+  caHomeIphone?: T;
+  caHomeAndroid?: T;
+  caHomeSignIn?: T;
+  caApp?: T;
+  caPublicTitle?: T;
+  caPublicText?: T;
+  msPeriods?: T;
+  msNoPeriods?: T;
+  msPayments?: T;
+  msNoPayments?: T;
+  msBank?: T;
+  msCash?: T;
+  msPart?: T;
+  msReversed?: T;
+  msSupport?: T;
+  msFee?: T;
+  msStandard?: T;
+  msWomen?: T;
+  msYouth?: T;
+  msBoard?: T;
+  msBusiness?: T;
+  msChild?: T;
+  owData?: T;
+  owBoard?: T;
+  owName?: T;
+  owContact?: T;
+  owLanguage?: T;
+  owSave?: T;
+  owSaved?: T;
   reviewed?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -5,6 +5,7 @@ import { type Language, MAIN } from '@/shared/languages/languages';
 import type { Area } from '@/shared/roles/roles';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
 import { checkLink } from '@/shared/site-settings/links';
+import { MEMBER_TEXT_KEYS, MEMBER_TEXTS } from '@/shared/site-settings/member-texts';
 import { TEXT_GROUPS, TEXT_KEYS, type TextKey, TEXTS } from '@/shared/site-settings/texts';
 import { loggedGlobal } from './log-entries';
 
@@ -135,5 +136,11 @@ export const siteGlobals: GlobalConfig[] = [
       })),
       reviewed,
     ],
+  }),
+  siteGlobal('settings', {
+    slug: 'member-texts',
+    label: 'Üye kartı ve üyelik metinleri',
+    admin: { group: 'Site ayarları', description: 'QR kodu, üyelik ve bilgiler sayfalarındaki yazılar. Bir alanı boş bırakırsan ilk metin geri gelir. {tarih}, {saat} ve {tutar} yerine tarih, saat ve tutar yazılır. Dili sağ üstten seç.' },
+    fields: [...MEMBER_TEXT_KEYS.map((key) => wordsField(key, MEMBER_TEXTS[key])), reviewed],
   }),
 ];

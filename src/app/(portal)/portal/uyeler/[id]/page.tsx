@@ -4,7 +4,7 @@ import { References } from '@/portal/applications/references';
 import { Badge } from '@/portal/badge';
 import { Facts } from '@/portal/facts';
 import { Form } from '@/portal/form';
-import { deactivateStep, reactivateStep } from '@/portal/members/actions';
+import { deactivateStep, reactivateStep, renewCardStep } from '@/portal/members/actions';
 import { AccountBadge, StatusBadge } from '@/portal/members/badges';
 import { MemberPayments } from '@/portal/payments/member-payments';
 import { Identity } from '@/portal/private/identity';
@@ -79,6 +79,15 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                   <ul className="text-sm tabular-nums">{periods.map((period) => <li key={period.id} className="border-t border-line py-2 first:border-0">{dateText(period.startsOn)} – {dateText(period.endsOn)}</li>)}</ul>
                 )}
               </div>
+              {mayEdit && (
+                <details>
+                  <summary>Yeni QR kodu ver</summary>
+                  <div className="pt-2"><Form action={renewCardStep} button="Yeni kod ver" quiet>
+                    <input type="hidden" name="id" value={member.id} />
+                    <p className="text-sm text-muted">Kart kaybolduysa veya kodu başkasının eline geçtiyse kullan. Eski kod hemen geçersiz olur, basılı kart da artık okunmaz. Üyelik yenilenince buna gerek yoktur.</p>
+                  </Form></div>
+                </details>
+              )}
             </section>
             <section className="card">
               <h2>Hesap</h2>

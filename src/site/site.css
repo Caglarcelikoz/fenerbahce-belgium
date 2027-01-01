@@ -7,8 +7,9 @@
   --color-*: initial;
   --color-white: #fff;
   --color-soft: #D3DCF0;
-  --color-red: #B3121F; /* only for mistakes */
+  --color-red: #B3121F; /* only for mistakes and a card that ended */
   --color-red-pale: #FDECEE;
+  --color-green: #17603A; /* only for a valid card */
   --text-*: initial;
   --text-xs: .875rem;
   --text-sm: .9375rem;

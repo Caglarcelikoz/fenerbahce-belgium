@@ -16,6 +16,7 @@ import * as migration_20261231_233126_form_countries from './20261231_233126_for
 import * as migration_20270101_112349_address from './20270101_112349_address';
 import * as migration_20270101_120146_references from './20270101_120146_references';
 import * as migration_20270101_123618_decisions from './20270101_123618_decisions';
+import * as migration_20270101_133401_member_cards from './20270101_133401_member_cards';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20270101_123618_decisions.up,
     down: migration_20270101_123618_decisions.down,
-    name: '20270101_123618_decisions'
+    name: '20270101_123618_decisions',
+  },
+  {
+    up: migration_20270101_133401_member_cards.up,
+    down: migration_20270101_133401_member_cards.down,
+    name: '20270101_133401_member_cards'
   },
 ];

@@ -5,6 +5,7 @@ import { text } from '@/shared/form-data';
 import { portalOnly } from '@/portal/portal-only';
 import { payloadClient, requireLevel } from '@/portal/session';
 import type { FormState } from '@/portal/sign-in/actions';
+import { renewCard } from '@/shared/card/code';
 import { deactivate, reactivate } from '@/shared/members/register';
 
 // Every function here can be called by anyone who knows its address, so each one checks for itself.
@@ -26,6 +27,13 @@ export async function deactivateStep(_: FormState, form: FormData): Promise<Form
   if (!member.deactivatedOn) await deactivate(payload, member.id, reason, me);
   refresh();
   return { done: 'Üyelikten çıkarıldı.' };
+}
+
+export async function renewCardStep(_: FormState, form: FormData): Promise<FormState> {
+  const { me, payload, member } = await find(form);
+  if (!member) return { error: 'Üye bulunamadı.' };
+  await renewCard(payload, member.id, me);
+  return { done: 'Yeni QR kodu hazır. Üye, sayfasını açınca yeni kodu görür.' };
 }
 
 export async function reactivateStep(_: FormState, form: FormData): Promise<FormState> {

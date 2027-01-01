@@ -1,0 +1,63 @@
+import Link from 'next/link';
+import { dateText } from '@/shared/members/labels';
+import { fill } from '@/shared/messages/messages';
+import { paymentState } from '@/shared/payments/labels';
+import { money } from '@/shared/payments/money';
+import { payCode } from '@/shared/payments/pay-link';
+import { toPay } from '@/shared/payments/to-pay';
+import { memberTexts, shell, siteLanguage } from '@/site/content';
+import { payloadClient, requireMember } from '@/site/member/session';
+
+export async function generateMetadata() {
+  const { texts, name } = await shell(await siteLanguage());
+  return { title: `${texts.meStatus} | ${name}`, robots: { index: false } };
+}
+
+export default async function MembershipPage() {
+  const language = await siteLanguage();
+  const { member: id } = await requireMember(language);
+  const payload = await payloadClient();
+  const own = { where: { member: { equals: id } }, pagination: false, depth: 0 } as const;
+  const [{ texts }, words, due, { docs: periods }, { docs: payments }] = await Promise.all([
+    shell(language),
+    memberTexts(language),
+    toPay(payload, id),
+    payload.find({ collection: 'membership-periods', sort: '-startsOn', ...own }),
+    payload.find({ collection: 'payments', sort: '-paidOn', ...own, select: { paidOn: true, amount: true, support: true, method: true, period: true, reversedOn: true } }),
+  ]);
+  const note = { booked: '', open: words.msPart, reversed: words.msReversed };
+  return (
+    <>
+      <h1 className="text-[clamp(38px,6vw,68px)]">{texts.meStatus}</h1>
+      {due?.state === 'pay' && <p><Link className="button" href={`/${language}/odeme/${payCode(id)}`} prefetch={false}>{texts.mePay}</Link></p>}
+      <div className="grid items-start gap-x-12 gap-y-9 md:grid-cols-2">
+        <section className="grid gap-3">
+          <h2 className="text-lg font-semibold">{words.msPeriods}</h2>
+          {periods.length === 0 ? <p>{words.msNoPeriods}</p> : (
+            <ul className="border-t-2 border-navy text-lg tabular-nums">{periods.map(({ id: period, startsOn, endsOn }) => <li key={period} className="border-b border-navy/20 py-3">{dateText(startsOn)} – {dateText(endsOn)}</li>)}</ul>
+          )}
+        </section>
+        <section className="grid gap-3">
+          <h2 className="text-lg font-semibold">{words.msPayments}</h2>
+          {payments.length === 0 ? <p>{words.msNoPayments}</p> : (
+            <ul className="border-t-2 border-navy tabular-nums">
+              {payments.map((payment) => {
+                const state = paymentState(payment);
+                return (
+                  <li key={payment.id} className="flex items-start justify-between gap-4 border-b border-navy/20 py-3">
+                    <div>
+                      <p className="text-lg">{dateText(payment.paidOn)}</p>
+                      <p className="text-sm">{[payment.method === 'cash' ? words.msCash : words.msBank, note[state]].filter(Boolean).join(' · ')}</p>
+                      {payment.support > 0 && state !== 'reversed' && <p className="text-sm">{fill(words.msSupport, { tutar: money(payment.support, language) })}</p>}
+                    </div>
+                    <b className={`text-lg font-semibold ${state === 'reversed' ? 'line-through' : ''}`}>{money(payment.amount, language)}</b>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

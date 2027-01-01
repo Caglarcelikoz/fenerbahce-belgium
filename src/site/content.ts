@@ -14,6 +14,7 @@ import { today } from '@/shared/members/periods';
 import { feeOn } from '@/shared/payments/rules';
 import { COLOURS, isColour } from '@/shared/site-settings/colours';
 import { checkLink, isOwnPage } from '@/shared/site-settings/links';
+import { MEMBER_TEXT_KEYS, type MemberTexts } from '@/shared/site-settings/member-texts';
 import { TEXT_KEYS, type Texts } from '@/shared/site-settings/texts';
 
 /** The language of the page being made. */
@@ -61,6 +62,12 @@ export const shell = keep(`shell:${TEXT_KEYS}`, async (language: Language) => {
     footer: menu(menus.footer, language),
     colours: { yellow: isColour(settings.yellow) ? settings.yellow : COLOURS.yellow, navy: isColour(settings.navy) ? settings.navy : COLOURS.navy },
   };
+});
+
+/** Apart from `shell`, because only members see these. */
+export const memberTexts = keep(`member-texts:${MEMBER_TEXT_KEYS}`, async (language: Language) => {
+  const texts = await (await getPayload({ config })).findGlobal({ slug: 'member-texts', locale: language, depth: 0 });
+  return Object.fromEntries(MEMBER_TEXT_KEYS.map((key) => [key, texts[key] ?? ''])) as MemberTexts;
 });
 
 export const home = keep('home', async () => {

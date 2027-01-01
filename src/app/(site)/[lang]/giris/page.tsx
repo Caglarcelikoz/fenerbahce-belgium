@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { Forget } from '@/site/card/keep';
 import { shell, siteLanguage } from '@/site/content';
 import { askStep } from '@/site/member/actions';
 import { Card } from '@/site/member/card';
@@ -16,6 +17,7 @@ export default async function SignInPage() {
   const { texts } = await shell(language);
   return (
     <Card title={texts.inTitle}>
+      <Forget />
       <p className="text-lg">{texts.inText}</p>
       <Form action={askStep} language={language} button={texts.inSend} wait={texts.inWait} email={{ label: texts.inEmail, autoFocus: true }} errors={{ email: texts.inBadEmail, 'too-many': texts.inTooMany }} />
     </Card>

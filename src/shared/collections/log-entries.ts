@@ -46,6 +46,8 @@ export const LOG_ACTIONS = {
   'application-completed': 'Aday eksik bilgiyi tamamladı',
   'application-approved': 'Başvuruyu onayladı',
   'application-rejected': 'Başvuruyu reddetti',
+  'card-renewed': 'Yeni QR kodu verdi',
+  'changed-own': 'Üye kendi bilgilerini değiştirdi',
   'identity-deleted': 'Kimlik fotokopisi süresi dolunca silindi',
 } as const;
 export type LogAction = keyof typeof LOG_ACTIONS;

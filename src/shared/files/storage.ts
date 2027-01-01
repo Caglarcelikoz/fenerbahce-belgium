@@ -28,9 +28,16 @@ async function send(method: string, bucket: Bucket, name: string, init?: Request
   const response = await fetch(signedLink(method, `${address}/${name}`, key, 60), { method, cache: 'no-store', signal: AbortSignal.timeout(20_000), ...init });
   // Without the address: it is a key to the file for a minute.
   if (!response.ok) throw new Error(`Storage refused ${method} in ${bucket}: ${response.status}`);
+  return response;
 }
 
 export const putFile = (bucket: Bucket, name: string, content: Uint8Array<ArrayBuffer>, type: string) => send('PUT', bucket, name, { body: content, headers: { 'content-type': type } });
+
+/** As text a page can hold, for a picture that has to work without a connection. */
+export async function readAsData(name: string) {
+  const response = await send('GET', 'private', name);
+  return `data:${response.headers.get('content-type')};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;
+}
 
 /** Also fine when the file is already gone. */
 export const removeFile = (bucket: Bucket, name: string) => send('DELETE', bucket, name);

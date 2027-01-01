@@ -34,7 +34,7 @@ export function ownAddress(wanted: string | null, base: string) {
   }
 }
 
-const escape = (text: string) => text.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`);
+export const escape = (text: string) => text.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
 /** A page of its own, because nothing of the site may load before the password. */
 export const gatePage = ({ next, wrong }: { next: string; wrong: boolean }) => `<!doctype html>
