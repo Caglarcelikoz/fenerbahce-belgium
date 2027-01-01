@@ -1,7 +1,7 @@
 import 'server-only';
 import config from '@payload-config';
 import { getPayload, type Payload, type Where } from 'payload';
-import type { TableRow } from '@/shared/matches/espn';
+import type { EuropeanTable, TableRow } from '@/shared/matches/espn';
 import type { Facts, Sport } from '@/shared/matches/labels';
 import { factsOf } from '@/shared/matches/take-in';
 import { timely } from '@/site/content';
@@ -11,7 +11,7 @@ export type ShownMatch = Facts & { id: number; sport: Sport };
 const OVER = 3 * 3_600_000;
 const RESULTS = 8;
 
-/** What is coming, the last results, and the table. Hidden matches never get here. Each sport that has a match can be chosen. */
+/** What is coming, the last results, and the tables. Hidden matches never get here. Each sport that has a match can be chosen. */
 export const matches = timely('matches', async (sport: Sport | '') => {
   const payload = await getPayload({ config });
   const border = new Date(Date.now() - OVER).toISOString();
@@ -26,6 +26,7 @@ export const matches = timely('matches', async (sport: Sport | '') => {
   return {
     coming, results, sports: [...new Set(all.map((one) => one.sport))],
     table: source.active && source.standings && source.standingsAt ? { rows: source.standings as unknown as TableRow[], at: source.standingsAt } : null,
+    europe: source.active && source.europe && source.europeAt ? { ...(source.europe as unknown as EuropeanTable), at: source.europeAt } : null,
   };
 });
 

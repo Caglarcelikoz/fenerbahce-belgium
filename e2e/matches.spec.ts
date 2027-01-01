@@ -32,7 +32,7 @@ test.beforeAll(async () => {
   source = createServer(({ url }, response) => {
     asked++;
     if (url!.includes('/competitions/E/')) return void response.writeHead(basketball ? status : 500).end(JSON.stringify({ data: games }));
-    response.writeHead(status).end(JSON.stringify(url!.includes('standings') ? exampleTable() : { events: url!.includes('fixture') ? coming : played }));
+    response.writeHead(status).end(JSON.stringify(url!.includes('uefa.champions/standings') ? exampleTable(40, 0) : url!.includes('standings') ? exampleTable() : { events: url!.includes('fixture') ? coming : played }));
   });
   await new Promise<void>((ready) => source.listen(3198, 'localhost', ready));
   database('UPDATE match_source SET checked_at = NULL, succeeded_at = NULL');
@@ -44,13 +44,13 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   await new Promise((done) => source.close(done));
-  database(`UPDATE news SET match_id = NULL; DELETE FROM matches WHERE id IN (SELECT match_id FROM match_sources) OR away = 'Elle Voleybol' OR away = 'Ikizspor'; DELETE FROM match_sources; DELETE FROM tasks WHERE area = 'tickets'; UPDATE match_source SET active = true, checked_at = now(), succeeded_at = now(), standings = NULL, standings_at = NULL`);
+  database(`UPDATE news SET match_id = NULL; DELETE FROM matches WHERE id IN (SELECT match_id FROM match_sources) OR away = 'Elle Voleybol' OR away = 'Ikizspor'; DELETE FROM match_sources; DELETE FROM tasks WHERE area = 'tickets'; UPDATE match_source SET active = true, checked_at = now(), succeeded_at = now(), standings = NULL, standings_at = NULL, europe = NULL, europe_at = NULL`);
 });
 
 test('matches and the table come in and show on the site, friendlies do not', async ({ page }) => {
   await Promise.all([hourly(page), hourly(page)]);
   await hourly(page);
-  expect(asked).toBe(4); // one round: coming, played, the table and basketball
+  expect(asked).toBe(5); // one round: coming, played, two tables and basketball
   expect(database('SELECT count(*) FROM match_sources WHERE match_id IS NOT NULL')).toBe('7');
 
   await page.goto(`${site}/tr/maclar`);
@@ -65,12 +65,19 @@ test('matches and the table come in and show on the site, friendlies do not', as
   await expect(table.getByRole('row')).toHaveCount(11);
   await expect(table.locator('[aria-current=true]')).toContainText('Fenerbahçe');
 
+  const europe = page.getByRole('region', { name: 'Şampiyonlar Ligi puan durumu' });
+  await expect(europe.getByRole('row')).toHaveCount(6); // the clubs near us
+  await europe.getByText('Tüm tablo (10)').click();
+  await expect(europe.getByRole('row')).toHaveCount(11);
+
+  await page.goto(`${site}/nl/maclar`);
+  await expect(page.getByRole('region', { name: 'Stand Champions League' })).toBeVisible();
   await page.goto(`${site}/nl/maclar?brans=basketball`);
   await expect(page.getByRole('region', { name: 'Volgende matchen' }).getByRole('listitem')).toHaveCount(2); // one of them by hand
   await expect(page.getByRole('listitem').filter({ hasText: 'Example Basket' })).toContainText('18:45');
   await expect(page.getByRole('region', { name: 'Laatste uitslagen' })).toContainText(/Panathinaikos71Fenerbahçe90.*EuroLeague/);
   await expect(page.getByText('Sponsor')).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Stand Süper Lig' })).toHaveCount(0);
+  await expect(page.getByRole('table')).toHaveCount(0);
 });
 
 test('a correction wins until it is removed, and a match can be hidden', async ({ page }) => {
@@ -220,7 +227,7 @@ test('one switch stops the source and takes the table off the site', async ({ pa
   expect(asked).toBe(before);
   await page.goto(`${site}/tr/maclar`);
   await expect(page.getByText('Beşiktaş')).toBeVisible(); // matches stay
-  await expect(page.getByRole('region', { name: 'Süper Lig puan durumu' })).toHaveCount(0);
+  await expect(page.getByRole('table')).toHaveCount(0);
   await page.goto(`${portal}/maclar`);
   await expect(page.getByText('Otomatik güncelleme kapalı.')).toBeVisible();
 });

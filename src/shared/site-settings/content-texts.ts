@@ -31,6 +31,8 @@ export const CONTENT_TEXTS = {
   maVolleyball: { tr: 'Voleybol', nl: 'Volleybal', fr: 'Volley', en: 'Volleyball' },
   maOther: { tr: 'Diğer', nl: 'Andere', fr: 'Autres', en: 'Other' },
   maTable: { tr: 'Süper Lig puan durumu', nl: 'Stand Süper Lig', fr: 'Classement Süper Lig', en: 'Süper Lig table' },
+  maStandings: { tr: '{competition} puan durumu', nl: 'Stand {competition}', fr: 'Classement {competition}', en: '{competition} table' },
+  maWholeTable: { tr: 'Tüm tablo', nl: 'Hele stand', fr: 'Classement complet', en: 'Whole table' },
   maTeam: { tr: 'Takım', nl: 'Ploeg', fr: 'Équipe', en: 'Team' },
   maPlayed: { tr: 'Oynanan maç', nl: 'Gespeeld', fr: 'Matchs joués', en: 'Played' },
   maDifference: { tr: 'Averaj', nl: 'Doelsaldo', fr: 'Différence de buts', en: 'Goal difference' },

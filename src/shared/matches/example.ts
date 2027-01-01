@@ -13,8 +13,8 @@ export const exampleMatch = ({ id, date, home = 'Fenerbahce', away = 'Ornekspor'
 });
 
 const TEAMS = ['Ornekspor', 'Fenerbahce', 'Denemespor', 'Hayalispor', 'Uydurmaspor', 'Besiktas', 'Mavi SK', 'Yesil SK', 'Kirmizi SK', 'Beyaz SK'];
-export const exampleTable = (points = 40) => ({
-  children: [{ standings: { entries: TEAMS.map((team, i) => ({ team: { id: idOf(team), displayName: team }, stats: Object.entries({ rank: i + 1, gamesPlayed: 16, pointDifferential: 12 - 3 * i, points: points - 3 * i }).map(([name, value]) => ({ name, value })) })) } }],
+export const exampleTable = (points = 40, played = 16) => ({
+  children: [{ standings: { entries: TEAMS.map((team, i) => ({ team: { id: idOf(team), displayName: team }, stats: Object.entries({ rank: i + 1, gamesPlayed: played, pointDifferential: 12 - 3 * i, points: points - 3 * i }).map(([name, value]) => ({ name, value })) })) } }],
 });
 
 type Game = { id: string; date: string; home?: [code: string, name: string]; away?: [code: string, name: string]; score?: [number, number]; gameStatus?: string; confirmedHour?: boolean; venue?: string };

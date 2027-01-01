@@ -2688,6 +2688,8 @@ export interface ContentText {
   maVolleyball?: string | null;
   maOther?: string | null;
   maTable?: string | null;
+  maStandings?: string | null;
+  maWholeTable?: string | null;
   maTeam?: string | null;
   maPlayed?: string | null;
   maDifference?: string | null;
@@ -2795,7 +2797,7 @@ export interface ClubNewsSource {
   createdAt?: string | null;
 }
 /**
- * Futbol maçları ve Süper Lig puan durumu günde birkaç kez ESPN’den, EuroLeague basketbol maçları euroleague.net’ten alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.
+ * Futbol maçları, Süper Lig ve o sezonki Avrupa kupasının puan durumu günde birkaç kez ESPN’den, EuroLeague basketbol maçları euroleague.net’ten alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "match-source".
@@ -2818,6 +2820,16 @@ export interface MatchSource1 {
     | boolean
     | null;
   standingsAt?: string | null;
+  europe?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  europeAt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3315,6 +3327,8 @@ export interface ContentTextsSelect<T extends boolean = true> {
   maVolleyball?: T;
   maOther?: T;
   maTable?: T;
+  maStandings?: T;
+  maWholeTable?: T;
   maTeam?: T;
   maPlayed?: T;
   maDifference?: T;
@@ -3419,6 +3433,8 @@ export interface MatchSourceSelect<T extends boolean = true> {
   succeededAt?: T;
   standings?: T;
   standingsAt?: T;
+  europe?: T;
+  europeAt?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -60,15 +60,17 @@ export const MatchSources: CollectionConfig = {
 const ours = { access: { create: nobody, update: nobody } };
 const time = (name: string, label: string): Field => ({ name, label, type: 'date', ...ours, admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy HH:mm' } } });
 
-/** The switch of the source, and the last table. The row is there from the start, see the migration. */
+/** The switch of the source, and the last tables. The row is there from the start, see the migration. */
 export const MatchSource = siteGlobal('settings', {
   slug: 'match-source',
   label: 'Maç kaynağı',
-  admin: { group: 'Site ayarları', description: 'Futbol maçları ve Süper Lig puan durumu günde birkaç kez ESPN’den, EuroLeague basketbol maçları euroleague.net’ten alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.' },
+  admin: { group: 'Site ayarları', description: 'Futbol maçları, Süper Lig ve o sezonki Avrupa kupasının puan durumu günde birkaç kez ESPN’den, EuroLeague basketbol maçları euroleague.net’ten alınır. ESPN otomatik kullanıma izin vermiyor; bir uyarı gelirse burada hemen kapat.' },
   fields: [
     { name: 'active', label: 'Maçları otomatik al', type: 'checkbox', defaultValue: true, admin: { description: 'Kapatınca maçlar artık güncellenmez ve puan durumu siteden kalkar. Maçlar kalır; değişiklikleri elle girersin.' } },
     { type: 'row', fields: [time('checkedAt', 'Son deneme'), time('succeededAt', 'Son başarılı güncelleme')] },
     { name: 'standings', type: 'json', ...ours, admin: { hidden: true } },
     { name: 'standingsAt', type: 'date', ...ours, admin: { hidden: true } },
+    { name: 'europe', type: 'json', ...ours, admin: { hidden: true } },
+    { name: 'europeAt', type: 'date', ...ours, admin: { hidden: true } },
   ],
 });

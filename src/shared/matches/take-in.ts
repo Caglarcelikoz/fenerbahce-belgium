@@ -1,7 +1,7 @@
 import { sql } from '@payloadcms/db-postgres';
 import type { Payload } from 'payload';
 import type { Found } from './answer';
-import { readMatches, readTable, type TableRow, TEAM } from './espn';
+import { type EuropeanTable, europeanCup, readEuropean, readMatches, readTable, type TableRow, TEAM } from './espn';
 import { readGames, seasonOf, TEAM_CODE } from './euroleague';
 import { type Facts, FACTS, FRIENDLY, matchName, matchTitle, type Source, SOURCES, type Sport, TIME_CHANGED } from './labels';
 import { allowed, moved, pair } from './pair';
@@ -16,14 +16,26 @@ async function get(host: string, path: string): Promise<unknown> {
   return JSON.parse(text);
 }
 
-type Answer = { matches: Found[] | null; table?: TableRow[] | null };
+/** `europe` is null when there is no such competition this season, and absent when the last table stays. */
+type Answer = { matches: Found[] | null; table?: TableRow[] | null; europe?: EuropeanTable | null };
+
+async function european(host: string, matches: Found[]) {
+  const cup = europeanCup(matches);
+  if (!cup) return null;
+  try {
+    return readEuropean(await get(host, `/apis/v2/sports/soccer/${cup.league}/standings`), cup.competition, matches) ?? undefined;
+  } catch (error) {
+    console.error('No European table from ESPN:', error);
+  }
+}
 
 async function football(): Promise<Answer> {
   const [host, team] = ['https://site.api.espn.com', `/apis/site/v2/sports/soccer/all/teams/${TEAM}/schedule`];
   const [coming, played, table] = await Promise.allSettled([get(host, `${team}?fixture=true`), get(host, team), get(host, '/apis/v2/sports/soccer/tur.1/standings')]);
   for (const answer of [coming, played, table]) if (answer.status === 'rejected') console.error('No football from ESPN:', answer.reason);
+  const matches = coming.status === 'fulfilled' && played.status === 'fulfilled' ? readMatches(coming.value, played.value) : null;
   return {
-    matches: coming.status === 'fulfilled' && played.status === 'fulfilled' ? readMatches(coming.value, played.value) : null,
+    matches, europe: matches ? await european(host, matches) : undefined,
     table: table.status === 'fulfilled' ? readTable(table.value) : null, // without one the last table stays
   };
 }
@@ -107,8 +119,9 @@ export async function takeInMatches(payload: Payload, soon = false): Promise<'do
   if (!rows.length) return 'not-yet';
   const now = new Date().toISOString();
   const answers = await Promise.all((Object.keys(ASK) as Source[]).map(async (source) => ({ source, ...(await ASK[source]()) })));
-  for (const { source, matches, table } of answers) {
+  for (const { source, matches, table, europe } of answers) {
     if (table) await db.execute(sql`UPDATE match_source SET standings = ${JSON.stringify(table)}::jsonb, standings_at = now()`);
+    if (europe !== undefined) await db.execute(sql`UPDATE match_source SET europe = ${europe && JSON.stringify(europe)}::jsonb, europe_at = now()`);
     if (!matches?.length) continue; // refused, or a season that is not planned yet
     for (const match of matches) await store(payload, source, match, now);
     await missing(payload, source, matches, now);

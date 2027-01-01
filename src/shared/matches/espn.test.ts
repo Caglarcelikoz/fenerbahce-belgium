@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { readMatches, readTable } from './espn';
+import { europeanCup, readEuropean, readMatches, readTable } from './espn';
 import { exampleMatch, exampleTable } from './example';
 
 const refused = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -55,4 +55,19 @@ it('refuses half a table', () => {
   table.children[0].standings.entries.splice(4);
   expect(readTable(table)).toBeNull();
   expect(readTable({ children: [] })).toBeNull();
+});
+
+it.each([['uefa.champions', 'Şampiyonlar Ligi'], ['uefa.europa', 'Avrupa Ligi'], ['uefa.europa.conf', 'Konferans Ligi']])('finds the table of %s when we play there', (slug, competition) => {
+  const found = readMatches(events(
+    exampleMatch({ id: '1', date: '2026-08-05T17:00Z', league: ['uefa.champions_qual', 'Qualifying'], status: 'STATUS_FULL_TIME', score: [0, 1] }),
+    exampleMatch({ id: '2', date: '2026-09-10T17:00Z', league: [slug, 'Europe'], status: 'STATUS_FULL_TIME', score: [1, 1] }),
+    exampleMatch({ id: '3', date: '2027-02-10T17:00Z' }),
+  ))!;
+  expect(europeanCup(found)).toEqual({ competition, league: slug });
+  expect(readEuropean(exampleTable(3, 1), competition, found)).toMatchObject({ competition, rows: { length: 10 } });
+  expect(readEuropean(exampleTable(12, 8), competition, found)).toBeNull(); // still the one of last season
+});
+
+it('knows a season without a European table', () => {
+  expect(europeanCup(readMatches(events(exampleMatch({ id: '1', date: '2026-08-05T17:00Z', league: ['uefa.europa_qual', 'Qualifying'] })))!)).toBeNull();
 });

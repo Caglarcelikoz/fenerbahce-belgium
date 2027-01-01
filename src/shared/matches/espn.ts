@@ -1,14 +1,18 @@
 import { dayInBelgium } from '@/shared/members/status';
 import { checked, type Found, type Json, list, object, refuse, text, whole } from './answer';
-import { FRIENDLY, type MatchState, momentOf, US } from './labels';
+import { type Facts, FRIENDLY, type MatchState, momentOf, US } from './labels';
 
 // Turns an answer of ESPN into our own form. Anything unexpected refuses the answer as a whole, so half a list never gets in.
 
 export const TEAM = '436';
+/** The stages in which all clubs are in one table. The one Fenerbahçe plays in differs from year to year. */
+const EUROPE: Record<string, string> = { 'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf' };
+export type EuropeanTable = { competition: string; rows: TableRow[] };
 export type TableRow = { rank: number; team: string; played: number; difference: number; points: number; own: boolean };
 
 /** ESPN writes without Turkish letters, and sometimes an old name. */
 const NAMES: Record<string, string> = {
+  'Internazionale': 'Inter', 'Bayern Munich': 'Bayern München', 'Bodo/Glimt': 'Bodø/Glimt',
   'Besiktas': 'Beşiktaş', 'Caykur Rizespor': 'Çaykur Rizespor', 'Erzurum BB': 'Erzurumspor', 'Eyupspor': 'Eyüpspor', 'Fatih Karagumruk': 'Fatih Karagümrük', 'Genclerbirligi': 'Gençlerbirliği', 'Goztepe': 'Göztepe',
   'Istanbul Basaksehir': 'Başakşehir', 'Kasimpasa': 'Kasımpaşa', 'Umraniyespor': 'Ümraniyespor', 'Bodrumspor': 'Bodrum FK', 'FC Admira Wacker Modling': 'Admira Wacker Mödling', 'Pogon Szczecin': 'Pogoń Szczecin', 'Gornik Zabrze': 'Górnik Zabrze',
   'Recep Tayyip Erdogan Stadium': 'Recep Tayyip Erdoğan Stadyumu', 'Basaksehir Fatih Terim Stadium': 'Başakşehir Fatih Terim Stadyumu', 'Samsun 19 Mayis Stadium': 'Samsun 19 Mayıs Stadyumu', 'Şükrü Saracoğlu Stadium': 'Şükrü Saracoğlu Stadyumu',
@@ -71,5 +75,18 @@ export const readTable = (answer: unknown) => checked('ESPN', () => {
     const number = (name: string) => whole(stats.get(name), name);
     return { rank: number('rank'), team: clubName(team), played: number('gamesPlayed'), difference: number('pointDifferential'), points: number('points'), own: String(team.id) === TEAM };
   });
-  return rows.length >= 10 && rows.length <= 30 && rows.some(({ own }) => own) ? rows.sort((a, b) => a.rank - b.rank) : refuse('table');
+  return rows.length >= 10 && rows.length <= 40 && rows.some(({ own }) => own) ? rows.sort((a, b) => a.rank - b.rank) : refuse('table');
 });
+
+/** The competition of the last European match of this season, without qualifying rounds. Null in a season without one. */
+export function europeanCup(found: Facts[]) {
+  const last = found.filter(({ competition }) => competition in EUROPE).sort((a, b) => b.kickoff.localeCompare(a.kickoff))[0];
+  return last ? { competition: last.competition, league: EUROPE[last.competition] } : null;
+}
+
+/** Refuses a table in which we played more than we did: then it is still the one of last season. */
+export function readEuropean(answer: unknown, competition: string, found: Facts[]): EuropeanTable | null {
+  const rows = readTable(answer);
+  const done = found.filter((one) => one.competition === competition && one.state === 'played').length;
+  return rows && rows.find(({ own }) => own)!.played <= done ? { competition, rows } : null;
+}
