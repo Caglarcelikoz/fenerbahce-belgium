@@ -8,9 +8,10 @@ import type { Language } from '@/shared/languages/languages';
 import { HOME_COUNTRY, type Province, provinceOf } from '@/shared/members/places';
 import { money } from '@/shared/payments/money';
 import type { AskedQuestion } from '@/site/content';
+import { Failure, Problem } from '@/site/problem';
 import { sendApplication } from './actions';
 import { dropDraft, keepDraft, readDraft, type Values } from './draft';
-import { Field, Input, Problem, Select } from './fields';
+import { Field, Input, Select } from './fields';
 import { type Chosen, FileField } from './file';
 import { ProvinceMap } from './map';
 
@@ -216,7 +217,7 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
               {([['bylaws', texts.joBylaws, bylawsPage, texts.joBylawsLink], ['privacy', texts.joPrivacy, privacyPage, texts.joPrivacyLink]] as const).map(([name, label, page, link]) => (
                 <div key={name} className="grid gap-1.5">
                   <label className="flex cursor-pointer items-start gap-3 text-lg">
-                    <input id={name} type="checkbox" className="mt-1 size-6 flex-none accent-navy" checked={value(name) === 'on'} onChange={({ currentTarget }) => change(name, currentTarget.checked ? 'on' : '')} aria-required aria-invalid={mistake(name) ? true : undefined} aria-describedby={mistake(name) && `${name}-problem`} />
+                    <input id={name} type="checkbox" className="mt-1 size-6 flex-none accent-navy aria-invalid:rounded-sm aria-invalid:outline-3 aria-invalid:outline-offset-1 aria-invalid:outline-red aria-invalid:focus-visible:outline-navy" checked={value(name) === 'on'} onChange={({ currentTarget }) => change(name, currentTarget.checked ? 'on' : '')} aria-required aria-invalid={mistake(name) ? true : undefined} aria-describedby={mistake(name) && `${name}-problem`} />
                     {label}
                   </label>
                   <a className="ml-9 inline-flex min-h-11 items-center justify-self-start text-sm" href={page} target="_blank" rel="noreferrer">{link}</a>
@@ -234,7 +235,7 @@ export function ApplicationForm({ language, texts, today, mail, warning, bylawsP
               {fee ? <p className="font-display text-[56px]/none font-extrabold tabular-nums">{money(fee.amount, language)}</p> : <p className="font-semibold">{texts.joFeeUnknown}</p>}
             </div>
             <p className="text-sm">{texts.joFeeText}</p>
-            <div role="alert" className="empty:hidden">{error && <Problem>{error}</Problem>}</div>
+            <div role="alert" className="empty:hidden">{error && <Failure>{error}</Failure>}</div>
             <button className="button cursor-pointer text-lg disabled:opacity-70" disabled={sending}>{sending ? texts.joSending : texts.joSend}</button>
           </aside>
         </div>

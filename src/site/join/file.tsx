@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { PHOTOS, smaller } from '@/shared/files/smaller';
 import type { Problem as Mistake } from '@/shared/applications/read';
 import type { FormTexts } from '@/shared/applications/texts';
-import { Problem } from './fields';
+import { Problem } from '@/site/problem';
 
 /** The host refuses more than 4.5 MB for everything together, and a photo stays far below that once it is smaller. */
 const LARGEST_PDF = 3 * 1024 * 1024;
@@ -47,7 +47,7 @@ export function FileField({ name, label, hint, notice, problem, pdf, texts, chos
         {/* eslint-disable-next-line @next/next/no-img-element -- only on this device */}
         {chosen?.preview && <img src={chosen.preview} alt="" className="size-20 flex-none rounded-lg border-2 border-navy object-cover" />}
         <div className="grid min-w-0 justify-items-start gap-1">
-          <label className="inline-flex min-h-12 cursor-pointer items-center rounded-lg border-2 border-navy px-4 font-semibold hover:bg-navy hover:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-navy">
+          <label className="inline-flex min-h-12 cursor-pointer items-center rounded-lg border-2 border-navy px-4 font-semibold hover:bg-navy hover:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-navy has-aria-invalid:border-red has-aria-invalid:bg-red-pale has-aria-invalid:text-red">
             {busy ? texts.joPreparing : chosen ? texts.joPickOther : texts.joPick}
             <input id={name} type="file" className="sr-only" accept={pdf ? `${PHOTOS},application/pdf` : PHOTOS} onChange={take} disabled={busy} aria-labelledby={`${name}-label`} aria-describedby={[`${name}-hint`, notice && `${name}-notice`, problem && `${name}-problem`].filter(Boolean).join(' ')} aria-invalid={problem ? true : undefined} />
           </label>

@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { Language } from '@/shared/languages/languages';
 import type { Answer } from './actions';
+import { Failure } from '@/site/problem';
 import { FIELD } from './field';
 
 type Props = {
@@ -43,7 +44,7 @@ export function Form({ action, language, button, wait, errors, done, email, code
           />
         </label>
       )}
-      <p id="answer" role="alert" className="font-semibold empty:hidden">{state.error && <span className="block border-l-6 border-yellow bg-navy px-4 py-3 text-white">{errors[state.error]}</span>}</p>
+      <p id="answer" role="alert" className="font-semibold empty:hidden">{state.error && <Failure>{errors[state.error]}</Failure>}</p>
       <Send wait={wait}>{button}</Send>
     </form>
   );

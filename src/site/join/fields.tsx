@@ -1,5 +1,6 @@
 import { Dropdown, type Look, type Option } from '@/shared/dropdown';
 import { FIELD } from '@/site/member/field';
+import { Problem } from '@/site/problem';
 
 type Shared = { name: string; label: string; hint?: string; /** Behind the label, for what may stay empty. */ optional?: string; problem?: string; wide?: boolean };
 
@@ -10,13 +11,11 @@ export function Field({ name, label, hint, optional, problem, wide, children }: 
     <div className={`grid content-start gap-1.5 ${wide ? 'sm:col-span-2' : ''}`}>
       <label htmlFor={name} className="font-semibold">{label}{optional && <span className="font-normal"> ({optional})</span>}</label>
       {children({ id: name, name, className: FIELD, 'aria-describedby': said, 'aria-invalid': problem ? true : undefined })}
-      {hint && <p id={`${name}-hint`} className="text-sm">{hint}</p>}
       {problem && <Problem id={`${name}-problem`}>{problem}</Problem>}
+      {hint && <p id={`${name}-hint`} className="text-sm">{hint}</p>}
     </div>
   );
 }
-
-export const Problem = ({ id, children }: { id?: string; children: string }) => <p id={id} className="border-l-6 border-yellow bg-navy px-3 py-2 text-sm font-semibold text-white">{children}</p>;
 
 type Value = { value: string; change: (name: string, value: string) => void };
 

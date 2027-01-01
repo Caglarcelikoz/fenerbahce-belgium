@@ -71,7 +71,7 @@ test('someone applies on a phone, and the board sees it', async ({ browser }) =>
   await addFiles(page);
   await send.click();
   await expect(field(page, 'tc-number')).toBeFocused();
-  await expect(page.getByText('Dit nummer klopt niet')).toBeVisible();
+  await expect(page.getByText('Dit nummer is niet geldig')).toBeVisible();
   await field(page, 'tc-number').fill('10000000146');
 
   // The answer gets lost on the way. Sending again gives no second application.
