@@ -7,6 +7,9 @@ import { payloadClient, requireLevel } from '@/portal/session';
 import type { FormState } from '@/portal/sign-in/actions';
 import { renewCard } from '@/shared/card/code';
 import { linkSent, makeLinks, withdrawLink } from '@/shared/member-access/activation';
+import { linkByBoard, linkedTo, unlinkByBoard } from '@/shared/family/family';
+import { numberIn } from '@/shared/family/rules';
+import { finishTasks } from '@/shared/matches/tasks';
 import { deactivate, reactivate } from '@/shared/members/register';
 
 // Every function here can be called by anyone who knows its address, so each one checks for itself.
@@ -79,4 +82,34 @@ export async function makeAllLinksStep(): Promise<FormState> {
   const made = await makeLinks(payload, docs.map(({ id }) => id), me);
   refresh();
   return { done: made ? `${made} bağlantı hazırlandı.` : 'Herkesin bağlantısı zaten hazır.' };
+}
+
+export async function linkFamilyStep(_: FormState, form: FormData): Promise<FormState> {
+  const { me, payload, member } = await find(form);
+  if (!member) return { error: 'Üye bulunamadı.' };
+  const number = numberIn(text(form, 'number').slice(0, 30));
+  const { docs: [other] } = number ? await payload.find({ collection: 'members', where: { memberNumber: { equals: number } }, limit: 1, depth: 0, select: { firstName: true, lastName: true } }) : { docs: [] };
+  if (!other) return { error: 'Bu numarada bir üye yok. Numarayı BFBD12 gibi yaz.' };
+  const problem = await linkByBoard(payload, member.id, other.id, me);
+  if (problem) return { error: problem };
+  refresh();
+  return { done: `${other.firstName} ${other.lastName} bağlandı.` };
+}
+
+export async function unlinkFamilyStep(_: FormState, form: FormData): Promise<FormState> {
+  const { me, payload, member } = await find(form);
+  const link = Number(text(form, 'link'));
+  if (!member || !(await linkedTo(payload, member.id)).some((person) => person.link === link)) return { error: 'Bu bağ artık yok. Sayfayı yenile.' };
+  await unlinkByBoard(payload, link, me);
+  refresh();
+  return { done: 'Aile bağı kaldırıldı.' };
+}
+
+/** What the board still had to do for this member, such as helping someone who turned 18. */
+export async function memberTaskStep(_: FormState, form: FormData): Promise<FormState> {
+  const { payload, member } = await find(form);
+  if (!member) return { error: 'Üye bulunamadı.' };
+  await finishTasks(payload, `/uyeler/${member.id}`, text(form, 'title'));
+  refresh();
+  return { done: 'Tamamlandı.' };
 }

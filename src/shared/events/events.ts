@@ -8,6 +8,10 @@ export const REGISTRATION_STATES = { registered: 'Kayıtlı', waiting: 'Yedek li
 export type RegistrationState = keyof typeof REGISTRATION_STATES;
 
 export const MOST_PLACES = 10;
+/** Family members in one go. */
+export const MOST_FAMILY = 20;
+/** The questions are asked for everyone, so each field also says for whom. */
+export const fieldOfFamily = (member: number, field: string) => `family-${member}-${field}`;
 
 /** The number decides, the words are for people. */
 export const eventPath = (id: number, title: string) => `/etkinlik/${[id, inAddress(title)].filter(Boolean).join('-')}`;

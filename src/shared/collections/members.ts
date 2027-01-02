@@ -7,6 +7,7 @@ import { removeFiles } from '@/shared/files/private-files';
 import { accountOf, endMemberAccess } from '@/shared/member-access/store';
 import { nextNumber } from '@/shared/members/register';
 import { cityName, COUNTRIES, HOME_COUNTRY, PROVINCES } from '@/shared/members/places';
+import { endFamily } from '@/shared/family/family';
 import { dayInBelgium, memberStatus } from '@/shared/members/status';
 
 declare module 'payload' {
@@ -57,6 +58,15 @@ const endAccess: CollectionAfterChangeHook = async ({ doc, previousDoc, operatio
   if (moved || doc.deactivatedOn || doc.accountStatus !== 'active') await endMemberAccess(req.payload, doc.id, req);
 };
 
+/** Whoever was removed no longer sees or shows the card of a family member. Coming back does not bring the links back. */
+const endLinks: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
+  if (operation === 'update' && doc.deactivatedOn && !previousDoc.deactivatedOn) await endFamily(req.payload, doc.id, req);
+};
+
+const forgetFamily: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  await endFamily(req.payload, Number(id), req);
+};
+
 const forgetAccess: CollectionBeforeDeleteHook = async ({ id, req }) => {
   await req.payload.delete({ collection: 'activation-links', where: { member: { equals: id } }, req });
   await endMemberAccess(req.payload, Number(id), req);
@@ -79,7 +89,7 @@ export const Members: CollectionConfig = {
     // Someone with a number stays, so the number can never go to another person.
     delete: async (args) => (await may('members', 'edit')(args)) && { memberNumber: { exists: false } },
   },
-  hooks: { beforeChange: [onePlace, numberForChild, ownAddress], afterChange: [endAccess], beforeDelete: [keepWhoPaid, forgetAccess, forgetPrivate] },
+  hooks: { beforeChange: [onePlace, numberForChild, ownAddress], afterChange: [endAccess, endLinks], beforeDelete: [keepWhoPaid, forgetFamily, forgetAccess, forgetPrivate] },
   fields: [
     row({ name: 'firstName', label: 'Ad', type: 'text', required: true }, { name: 'lastName', label: 'Soyad', type: 'text', required: true }),
     row(

@@ -70,6 +70,7 @@ export interface Config {
     members: Member;
     'waiting-members': WaitingMember;
     'membership-periods': MembershipPeriod;
+    'family-links': FamilyLink;
     fees: Fee;
     payments: Payment;
     applications: Application;
@@ -107,6 +108,7 @@ export interface Config {
     members: MembersSelect<false> | MembersSelect<true>;
     'waiting-members': WaitingMembersSelect<false> | WaitingMembersSelect<true>;
     'membership-periods': MembershipPeriodsSelect<false> | MembershipPeriodsSelect<true>;
+    'family-links': FamilyLinksSelect<false> | FamilyLinksSelect<true>;
     fees: FeesSelect<false> | FeesSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
@@ -588,6 +590,19 @@ export interface MembershipPeriod {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "family-links".
+ */
+export interface FamilyLink {
+  id: number;
+  member: number | Member;
+  relative?: (number | null) | Member;
+  kind: 'adult' | 'child';
+  state: 'asked' | 'linked' | 'declined' | 'missed';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Her yıl için bir kayıt. Yeni yılın tutarları girilmediyse son girilen yıl geçerli kalır. Değişiklik yalnızca bundan sonra girilen ödemeler için geçerlidir; eski ödemeler ve dönemler aynı kalır. Çocuklar aidattan muaftır. Boş bırakılan türde o yıl ödeme alınmaz.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1047,6 +1062,11 @@ export interface LogEntry {
     | 'registration-cancelled'
     | 'event-paid'
     | 'event-unpaid'
+    | 'family-linked'
+    | 'family-unlinked'
+    | 'family-joined'
+    | 'family-left'
+    | 'changed-by-parent'
     | 'identity-deleted';
   by?: (number | null) | BoardUser;
   about?: (number | null) | BoardUser;
@@ -1399,6 +1419,7 @@ export interface EventRegistration {
   name: string;
   email?: string | null;
   language: string;
+  registeredBy?: (number | null) | Member;
   places: number;
   state: 'registered' | 'waiting' | 'cancelled';
   amount: number;
@@ -1657,6 +1678,10 @@ export interface PayloadLockedDocument {
         value: number | MembershipPeriod;
       } | null)
     | ({
+        relationTo: 'family-links';
+        value: number | FamilyLink;
+      } | null)
+    | ({
         relationTo: 'fees';
         value: number | Fee;
       } | null)
@@ -1869,6 +1894,18 @@ export interface MembershipPeriodsSelect<T extends boolean = true> {
   member?: T;
   startsOn?: T;
   endsOn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "family-links_select".
+ */
+export interface FamilyLinksSelect<T extends boolean = true> {
+  member?: T;
+  relative?: T;
+  kind?: T;
+  state?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2218,6 +2255,7 @@ export interface EventRegistrationsSelect<T extends boolean = true> {
   name?: T;
   email?: T;
   language?: T;
+  registeredBy?: T;
   places?: T;
   state?: T;
   amount?: T;
@@ -2988,6 +3026,12 @@ export interface EventText {
   evJoinWaiting?: string | null;
   evFullText?: string | null;
   evPlaces?: string | null;
+  evGuests?: string | null;
+  evFamily?: string | null;
+  evFamilyText?: string | null;
+  evFamilyAdd?: string | null;
+  evFamilyPick?: string | null;
+  evInactive?: string | null;
   evAs?: string | null;
   evSignInFirst?: string | null;
   evSignIn?: string | null;
@@ -3075,6 +3119,27 @@ export interface MemberText {
   owContact?: string | null;
   owLanguage?: string | null;
   owSave?: string | null;
+  faTitle?: string | null;
+  faEmpty?: string | null;
+  faAsks?: string | null;
+  faAsksText?: string | null;
+  faYes?: string | null;
+  faNo?: string | null;
+  faOpen?: string | null;
+  faChild?: string | null;
+  faCard?: string | null;
+  faPay?: string | null;
+  faLeave?: string | null;
+  faLeaveText?: string | null;
+  faLeaveSure?: string | null;
+  faAdd?: string | null;
+  faAddText?: string | null;
+  faNumber?: string | null;
+  faSurname?: string | null;
+  faSend?: string | null;
+  faSent?: string | null;
+  faTooMany?: string | null;
+  faContact?: string | null;
   acTitle?: string | null;
   acStep?: string | null;
   acEmailText?: string | null;
@@ -3391,6 +3456,8 @@ export interface Message {
   emailConfirmText?: string | null;
   emailChangedSubject?: string | null;
   emailChangedText?: string | null;
+  familyInvitationSubject?: string | null;
+  familyInvitationText?: string | null;
   ticketGivenSubject?: string | null;
   ticketGivenText?: string | null;
   ticketReserveSubject?: string | null;
@@ -3727,6 +3794,12 @@ export interface EventTextsSelect<T extends boolean = true> {
   evJoinWaiting?: T;
   evFullText?: T;
   evPlaces?: T;
+  evGuests?: T;
+  evFamily?: T;
+  evFamilyText?: T;
+  evFamilyAdd?: T;
+  evFamilyPick?: T;
+  evInactive?: T;
   evAs?: T;
   evSignInFirst?: T;
   evSignIn?: T;
@@ -3809,6 +3882,27 @@ export interface MemberTextsSelect<T extends boolean = true> {
   owContact?: T;
   owLanguage?: T;
   owSave?: T;
+  faTitle?: T;
+  faEmpty?: T;
+  faAsks?: T;
+  faAsksText?: T;
+  faYes?: T;
+  faNo?: T;
+  faOpen?: T;
+  faChild?: T;
+  faCard?: T;
+  faPay?: T;
+  faLeave?: T;
+  faLeaveText?: T;
+  faLeaveSure?: T;
+  faAdd?: T;
+  faAddText?: T;
+  faNumber?: T;
+  faSurname?: T;
+  faSend?: T;
+  faSent?: T;
+  faTooMany?: T;
+  faContact?: T;
   acTitle?: T;
   acStep?: T;
   acEmailText?: T;
@@ -4050,6 +4144,8 @@ export interface MessagesSelect<T extends boolean = true> {
   emailConfirmText?: T;
   emailChangedSubject?: T;
   emailChangedText?: T;
+  familyInvitationSubject?: T;
+  familyInvitationText?: T;
   ticketGivenSubject?: T;
   ticketGivenText?: T;
   ticketReserveSubject?: T;

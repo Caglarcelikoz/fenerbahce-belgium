@@ -65,6 +65,7 @@ export const EventRegistrations: CollectionConfig = {
     { name: 'name', label: 'Ad soyad', type: 'text', required: true },
     { name: 'email', label: 'E-posta', type: 'text' }, // of a guest it goes 24 months after their last event
     { name: 'language', label: 'Dil', type: 'text', required: true },
+    { name: 'registeredBy', label: 'Kaydeden aile üyesi', type: 'relationship', relationTo: 'members' }, // may see and pay it too
     { name: 'places', label: 'Kişi sayısı', type: 'number', required: true },
     { name: 'state', label: 'Durum', type: 'select', required: true, index: true, options: optionsOf(REGISTRATION_STATES) },
     // The price of that day, so another price later changes nothing for who is already in.

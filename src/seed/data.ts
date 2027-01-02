@@ -29,5 +29,5 @@ export const seedMembers = (now = new Date()): SeedMember[] => [
   { firstName: 'Şirin', lastName: 'Dün Biten', paid: [paidFor(now, -1)], feeType: 'women', country: 'DE', city: 'Aachen', cardPrinted: true },
   { firstName: 'Tolga', lastName: 'Eski', paid: [paidFor(now, -400)], feeType: 'standard' },
   { firstName: 'Ümit', lastName: 'Ayrılan', paid: [paidFor(now, 90)], feeType: 'standard', country: 'BE', province: 'BE21', deactivatedOn: moment(now, -10), deactivationReason: 'Kendi isteğiyle ayrıldı (deneme).' },
-  { firstName: 'Ege', lastName: 'Örnek', paid: [], feeType: 'child', country: 'BE', province: 'BE23' },
+  { firstName: 'Ege', lastName: 'Örnek', paid: [], feeType: 'child', birthDate: '2016-04-12T12:00:00.000Z', country: 'BE', province: 'BE23' },
 ];

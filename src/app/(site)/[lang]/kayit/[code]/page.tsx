@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { cardCodeOf, cardLink } from '@/shared/card/code';
 import { cancelMoment, eventTime, mayCancel } from '@/shared/events/events';
 import { registrationOf } from '@/shared/events/link';
+import { holdOn } from '@/shared/family/family';
 import { memberStatus } from '@/shared/members/status';
 import { fill } from '@/shared/messages/messages';
 import { eventReference } from '@/shared/payments/reference';
@@ -32,7 +33,9 @@ export default async function RegistrationPage({ params }: { params: Promise<{ c
   const id = registrationOf(decodeURIComponent(code)) ?? notFound();
   const registration = (await payload.findByID({ collection: 'event-registrations', id, depth: 0, disableErrors: true })) ?? notFound();
   const member = registration.member as number | null | undefined;
-  if (member && (await currentMember())?.member !== member) redirect(`/${language}/giris`);
+  const hold = member ? await holdOn(payload, (await currentMember())?.member, registration) : 'own';
+  if (!hold) redirect(`/${language}/giris`);
+  const own = hold === 'own';
 
   const [texts, { texts: fixed }, event, account, person, { startsAt, cancelUntil }] = await Promise.all([
     eventTexts(language), shell(language), shownEvent(payload, registration.event, language, true), payload.findGlobal({ slug: 'payment-details', depth: 0 }),
@@ -43,7 +46,7 @@ export default async function RegistrationPage({ params }: { params: Promise<{ c
   const { state, name, places, amount, paidOn } = registration;
   const moments = { startsAt, cancelUntil };
   // The card of someone whose membership ended is refused at the door, while this event may be open to everyone.
-  const held = member && person && memberStatus(person) === 'active' ? await cardCodeOf(payload, member) : registration.code;
+  const held = own && member && person && memberStatus(person) === 'active' ? await cardCodeOf(payload, member) : registration.code;
   const { size, path } = qrOf(cardLink(held));
   const reference = eventReference(id);
   return (
@@ -54,12 +57,13 @@ export default async function RegistrationPage({ params }: { params: Promise<{ c
         {state === 'waiting' && <p className="text-lg">{texts.evWaitingText}</p>}
         {state !== 'cancelled' && (
           <div className="grid items-start gap-x-12 gap-y-7 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-            {state === 'registered' && (
+            {/* The fixed code of another adult is theirs alone. */}
+            {state === 'registered' && (own ? (
               <figure className="overflow-hidden rounded-2xl border-2 border-navy text-center">
                 <svg viewBox={`0 0 ${size} ${size}`} className="w-full bg-white" shapeRendering="crispEdges" role="img" aria-label={texts.evCode}><path d={path} fill="#000" /></svg>
                 <figcaption className="grid gap-1 px-5 pb-5"><b className="font-display text-[32px]/none font-extrabold wrap-anywhere">{name}</b>{texts.evCode}</figcaption>
               </figure>
-            )}
+            ) : <p className="text-lg wrap-anywhere"><b className="block font-display text-[32px]/none font-extrabold">{name}</b>{texts.evFamilyText}</p>)}
             <div className="grid gap-6">
               <dl className="border-t-2 border-navy">
                 {[[texts.evPeople, places], ...(amount ? [[texts.evPrice, money(amount, language)]] : [])].map(([label, value]) => <div key={label} className="border-b border-navy/20 py-3"><dt className="text-sm">{label}</dt><dd className="text-lg font-semibold">{value}</dd></div>)}

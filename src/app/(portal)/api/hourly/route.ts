@@ -3,6 +3,7 @@ import { forgetSources } from '@/shared/applications/receive';
 import { removeRejected } from '@/shared/applications/retention';
 import { takeInClubNews } from '@/shared/club-news/take-in';
 import { forgetGuests } from '@/shared/events/registrations';
+import { growUp } from '@/shared/family/family';
 import { takeInMatches } from '@/shared/matches/take-in';
 import { same } from '@/shared/gate';
 import { removeExpired } from '@/shared/files/private-files';
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
   if (!secret || !same(request.headers.get('authorization') ?? '', `Bearer ${secret}`)) return new Response('Not Found', { status: 404 });
   const payload = await payloadClient();
   // One that fails does not stop the other, and is seen in the log of the host.
-  const results = await Promise.allSettled([remind(payload).finally(() => sendWaiting(payload)), removeExpired(payload), forgetSources(payload), removeRejected(payload), forgetGuests(payload), takeInClubNews(payload), takeInMatches(payload)]);
+  const results = await Promise.allSettled([remind(payload).finally(() => sendWaiting(payload)), removeExpired(payload), forgetSources(payload), removeRejected(payload), forgetGuests(payload), growUp(payload), takeInClubNews(payload), takeInMatches(payload)]);
   const failed = results.find((result) => result.status === 'rejected');
   if (failed) throw failed.reason;
   return new Response(null, { status: 204 });

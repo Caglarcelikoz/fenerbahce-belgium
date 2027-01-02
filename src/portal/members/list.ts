@@ -13,12 +13,12 @@ export const LIST_FIELDS = {
   firstName: true, lastName: true, memberNumber: true, validUntil: true, deactivatedOn: true, feeType: true, country: true, province: true, city: true,
   phone: true, email: true, accountStatus: true, lastSignInAt: true, cardPrinted: true, congressMember: true,
 } as const;
-export type Row = Pick<Member, 'id' | keyof typeof LIST_FIELDS> & { state: MemberStatus };
+export type Row = Pick<Member, 'id' | keyof typeof LIST_FIELDS> & { state: MemberStatus; /** Linked to someone as family. */ family?: boolean };
 
 export const withState = (member: Omit<Row, 'state'>, now = new Date()): Row => ({ ...member, state: memberStatus(member, now) });
 
 /** Names as in the address of the page. An empty value filters nothing. */
-const FILTERS = { ara: null, durum: { hepsi: '', ...STATUS_LABELS }, hesap: ACCOUNT_LABELS, ulke: null, bolge: PROVINCES, aidat: FEE_TYPES, kart: { yok: '' } } as const;
+const FILTERS = { ara: null, durum: { hepsi: '', ...STATUS_LABELS }, hesap: ACCOUNT_LABELS, ulke: null, bolge: PROVINCES, aidat: FEE_TYPES, aile: { var: '' }, kart: { yok: '' } } as const;
 export type Filter = Record<keyof typeof FILTERS, string>;
 
 export function readFilter(query: Record<string, string | string[] | undefined>): Filter {
@@ -54,6 +54,7 @@ export function choose(rows: Row[], filter: Filter) {
     (!filter.ulke || row.country === filter.ulke) &&
     (!filter.bolge || row.province === filter.bolge) &&
     (!filter.aidat || row.feeType === filter.aidat) &&
+    (!filter.aile || !!row.family) &&
     (!filter.kart || !row.cardPrinted));
 }
 

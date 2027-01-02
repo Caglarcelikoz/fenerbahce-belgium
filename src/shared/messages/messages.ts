@@ -15,6 +15,7 @@ export const PLACEHOLDERS = {
   kisi: { label: 'Değişikliği yapan', example: 'Deniz Örnek' },
   sahip: { label: 'Hesap sahibi', example: 'BELCIKA FENERBAHCELILER DERNEGI ASBL' },
   iban: { label: 'IBAN', example: 'BE68 5390 0754 7034' },
+  aile: { label: 'Aile üyesinin adı', example: 'Deniz Örnek' },
   sure: { label: 'Geçerlilik süresi', example: '1 saat' },
   mac: { label: 'Maç', example: 'Fenerbahçe - Örnekspor' },
   etkinlik: { label: 'Etkinlik', example: 'Yaz buluşması' },
@@ -160,6 +161,15 @@ export const MESSAGES = {
       ['Je e-mailadres is gewijzigd', 'Dag {ad},\n\nHet e-mailadres van je ledenaccount is gewijzigd. Met dit adres kun je niet meer inloggen.\n\nHeb jij dit niet gedaan? Verwittig dan meteen het bestuur.'],
       ['Votre adresse e-mail a été modifiée', 'Bonjour {ad},\n\nL’adresse e-mail de votre compte de membre a été modifiée. Cette adresse ne permet plus de se connecter.\n\nCe n’était pas vous ? Prévenez immédiatement le comité.'],
       ['Your email address was changed', 'Hello {ad},\n\nThe email address of your member account was changed. You can no longer sign in with this address.\n\nWas this not you? Tell the board right away.'],
+    ),
+  },
+  familyInvitation: {
+    name: 'Aile daveti', when: 'Bir üye bu üyeyi ailesine eklemek istediğinde', uses: ['ad', 'aile', 'baglanti'], needs: ['baglanti'],
+    words: words(
+      ['{aile} seni ailesine eklemek istiyor', 'Merhaba {ad},\n\n{aile} seni üye sayfasında ailesine eklemek istiyor. Kabul edersen birbirinizin adını, fotoğrafını, üye numarasını ve üyelik durumunu görürsünüz. Başka bilgilerin görünmez.\n\nYanıtlamak için giriş yap:\n{baglanti}\n\nBu kişiyi tanımıyorsan bir şey yapman gerekmez.'],
+      ['{aile} wil je toevoegen als gezinslid', 'Dag {ad},\n\n{aile} wil je op de ledenpagina toevoegen als gezinslid. Als je dat goedvindt, zien jullie elkaars naam, foto, lidnummer en lidmaatschap. Je andere gegevens blijven verborgen.\n\nLog in om te antwoorden:\n{baglanti}\n\nKen je deze persoon niet? Dan hoef je niets te doen.'],
+      ['{aile} souhaite vous ajouter à sa famille', 'Bonjour {ad},\n\n{aile} souhaite vous ajouter à sa famille dans l’espace membre. Si vous acceptez, vous verrez l’un de l’autre le nom, la photo, le numéro de membre et le statut. Vos autres données restent cachées.\n\nConnectez-vous pour répondre :\n{baglanti}\n\nVous ne connaissez pas cette personne ? Vous ne devez rien faire.'],
+      ['{aile} wants to add you as family', 'Hello {ad},\n\n{aile} wants to add you as family on the member pages. If you agree, you see each other’s name, photo, member number and membership status. Your other details stay hidden.\n\nSign in to answer:\n{baglanti}\n\nDo you not know this person? Then you do not have to do anything.'],
     ),
   },
   ticketGiven: {

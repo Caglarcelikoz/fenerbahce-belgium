@@ -8,6 +8,7 @@ import { Form } from '@/portal/form';
 import { deactivateStep, reactivateStep, renewCardStep } from '@/portal/members/actions';
 import { AccountLink } from '@/portal/members/account-link';
 import { AccountBadge, StatusBadge } from '@/portal/members/badges';
+import { Family } from '@/portal/members/family';
 import { MemberPayments } from '@/portal/payments/member-payments';
 import { Identity } from '@/portal/private/identity';
 import { Photo } from '@/portal/private/photo';
@@ -103,10 +104,11 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
             </section>
           </div>
         </div>
+        <Family member={member} mayEdit={mayEdit} />
         {application && <References application={application} me={me} closed />}
         {(await mayI('payments', 'view')) && <MemberPayments member={member} me={me} />}
         {(await mayI('identity', 'view')) && <Identity owner={{ member: member.id }} />}
-        <p className="card text-sm text-muted">Etkinlikler, biletler ve aile bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
+        <p className="card text-sm text-muted">Etkinlikler ve biletler bu sayfaya kendi bölümleri hazır olunca eklenecek.</p>
         {mayEdit && (
           <section className="card">
             {member.deactivatedOn ? (

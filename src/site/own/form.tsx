@@ -13,6 +13,8 @@ import { saveOwn } from './actions';
 
 type Props = {
   first: Record<string, string>;
+  /** The member this is about, when it is a child of whoever is signed in. */
+  child?: number;
   language: Language;
   texts: FormTexts;
   words: Record<'language' | 'save' | 'saved', string>;
@@ -22,7 +24,7 @@ type Props = {
 };
 
 /** What a member changes without the board. The server decides; it gives back what is wrong. */
-export function ContactForm({ first, language, texts, words, countries, languages, provinces }: Props) {
+export function ContactForm({ first, child, language, texts, words, countries, languages, provinces }: Props) {
   const [values, setValues] = useState(first);
   const [problems, setProblems] = useState<Problems>({});
   const [result, setResult] = useState<'' | 'saved' | 'check' | 'failed'>('');
@@ -42,6 +44,7 @@ export function ContactForm({ first, language, texts, words, countries, language
     if (sending) return;
     const form = new FormData();
     for (const [name, value] of Object.entries(values)) if (home || name !== 'province') form.set(name, value);
+    if (child) form.set('child', String(child));
     send(async () => {
       try {
         const answer = await saveOwn(form);

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { sql } from '@payloadcms/db-postgres';
 import { createLocalReq, type Payload, type PayloadRequest, type TypedUser, type Where } from 'payload';
-import type { Event, EventRegistration } from '@/payload-types';
+import type { Event, EventRegistration, Member } from '@/payload-types';
 import type { LogAction } from '@/shared/collections/log-entries';
 import { databaseOf } from '@/shared/database';
 import { type Language, MAIN, pick, type Translated } from '@/shared/languages/languages';
@@ -68,41 +68,56 @@ export async function ownRegistration(payload: Payload, event: number, who: { me
   return found;
 }
 
-type Joining = {
-  event: number; language: Language; places: number; answers: { question: string; answer: string }[];
-  /** A member who is signed in, or what a guest typed. */
-  who: { member: number } | { name: string; email: string; source: string };
-};
+type Answers = { question: string; answer: string }[];
+/** A member who is signed in, a family member they bring along, or what a guest typed. */
+type Who = { member: number } | { member: number; by: number } | { name: string; email: string; source: string };
+type Person = { who: Who; places: number; answers: Answers };
 export type Joined = { refused: 'closed' | 'sign-in' | 'not-active' | 'too-many' } | { state: 'registered' | 'waiting'; id: number };
 
 /** Registers someone, or puts them on the waiting list. Who is on the list already stays there, and a guest gets the mail once more. */
-export async function join(payload: Payload, { event: id, language, places, answers, who }: Joining): Promise<Joined> {
+export const join = (payload: Payload, { event, language, ...person }: { event: number; language: Language } & Person) => joinTogether(payload, { event, language, people: [person] });
+
+/** A family at once: everyone gets their own registration, and all of them get a place or nobody. The answer is about the first one. */
+export async function joinTogether(payload: Payload, { event: id, language, people }: { event: number; language: Language; people: Person[] }): Promise<Joined> {
   return forEvent(payload, id, undefined, false, async (req, event) => {
     if (!event || !isOnline(event) || !takesRegistrations(event)) return { refused: 'closed' };
-    const member = 'member' in who ? await payload.findByID({ collection: 'members', id: who.member, depth: 0, req }) : null;
-    if (event.membersOnly && !member) return { refused: 'sign-in' };
-    if (event.membersOnly && memberStatus(member!) !== 'active') return { refused: 'not-active' };
-
-    const seats = { capacity: event.capacity ?? null, ...(await seatsOf(payload, id, req)) };
-    const state = fits(seats, places) ? 'registered' : 'waiting';
-    const present = await ownRegistration(payload, id, 'member' in who ? who : { email: who.email }, req);
-    if (present) {
-      if (!('member' in who)) await confirm(payload, event, present, req, `:${new Date().toISOString().slice(0, 10)}`); // once a day at most
-      // A guest hears what a new one would hear, so the answer does not tell whether this address was on the list.
-      return { state: 'member' in who ? (present.state as 'registered' | 'waiting') : state, id: present.id };
+    const find = (member: number) => payload.findByID({ collection: 'members', id: member, depth: 0, req });
+    const all: (Person & { member: Member | null; present?: EventRegistration })[] = [];
+    for (const person of people) {
+      const { who } = person;
+      const member = 'member' in who ? await find(who.member) : null;
+      if (event.membersOnly && !member) return { refused: 'sign-in' };
+      if (event.membersOnly && memberStatus(member!) !== 'active') return { refused: 'not-active' };
+      all.push({ ...person, member, present: await ownRegistration(payload, id, 'member' in who ? { member: who.member } : { email: who.email }, req) });
     }
-    const source = 'source' in who ? fingerprint('source', who.source) : null;
-    if (!('member' in who) && (await tooMany(payload, source!, who.email, req))) return { refused: 'too-many' };
+    const seats = { capacity: event.capacity ?? null, ...(await seatsOf(payload, id, req)) };
+    const newPlaces = (list: typeof all) => list.reduce((total, { places }) => total + places, 0);
+    const state = fits(seats, newPlaces(all.filter(({ present, who }) => !present || !('member' in who)))) ? 'registered' : 'waiting';
 
-    const registration = await payload.create({
-      collection: 'event-registrations', depth: 0, req,
-      data: {
-        event: id, member: member?.id, name: member ? `${member.firstName} ${member.lastName}` : (who as { name: string }).name, email: member ? member.email : (who as { email: string }).email,
-        language, places, state, answers, source, amount: Math.round((event.price ?? 0) * places * 100) / 100, code: randomBytes(16).toString('base64url'),
-      },
-    });
-    await confirm(payload, event, registration, req);
-    return { state, id: registration.id };
+    let first: Joined | undefined;
+    for (const { who, places, answers, member, present } of all) {
+      if (present) {
+        if (!('member' in who)) await confirm(payload, event, present, req, `:${new Date().toISOString().slice(0, 10)}`); // once a day at most
+        // A guest hears what a new one would hear, so the answer does not tell whether this address was on the list.
+        first ??= { state: 'member' in who ? (present.state as 'registered' | 'waiting') : state, id: present.id };
+        continue;
+      }
+      const source = 'source' in who ? fingerprint('source', who.source) : null;
+      if (!('member' in who) && (await tooMany(payload, source!, who.email, req))) return { refused: 'too-many' };
+      const by = 'by' in who ? who.by : null;
+      // Without an account nobody can open the registration, so then whoever made it gets the mail.
+      const email = !member ? (who as { email: string }).email : by && member.accountStatus !== 'active' ? (await find(by)).email : member.email;
+      const registration = await payload.create({
+        collection: 'event-registrations', depth: 0, req,
+        data: {
+          event: id, member: member?.id, registeredBy: by, name: member ? `${member.firstName} ${member.lastName}` : (who as { name: string }).name, email,
+          language, places, state, answers, source, amount: Math.round((event.price ?? 0) * places * 100) / 100, code: randomBytes(16).toString('base64url'),
+        },
+      });
+      await confirm(payload, event, registration, req);
+      first ??= { state, id: registration.id };
+    }
+    return first!;
   });
 }
 

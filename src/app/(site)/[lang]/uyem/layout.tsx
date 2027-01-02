@@ -20,7 +20,7 @@ export default async function MemberLayout({ children }: { children: React.React
       <link rel="manifest" href={`${own}/kart/uygulama.webmanifest`} crossOrigin="use-credentials" />
       <div className="mx-auto grid max-w-240 gap-5 sm:gap-7">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-2 border-navy pb-3 max-sm:pb-1">
-          <MemberMenu label={texts.meMenu} items={[[own, texts.meOverview], [`${own}/kart`, card.caTitle], [`${own}/etkinlikler`, evTitle], [`${own}/uyelik`, texts.meStatus], [`${own}/bilgi`, texts.meAccount]]} />
+          <MemberMenu label={texts.meMenu} items={[[own, texts.meOverview], [`${own}/kart`, card.caTitle], [`${own}/etkinlikler`, evTitle], [`${own}/uyelik`, texts.meStatus], [`${own}/aile`, card.faTitle], [`${own}/bilgi`, texts.meAccount]]} />
           {leave('max-sm:hidden')}
         </div>
         {children}

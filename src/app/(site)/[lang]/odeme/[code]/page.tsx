@@ -11,6 +11,7 @@ import { memberOfPayCode } from '@/shared/payments/pay-link';
 import { type ToPay, toPay } from '@/shared/payments/to-pay';
 import type { Texts } from '@/shared/site-settings/texts';
 import { shell, siteLanguage } from '@/site/content';
+import { currentMember } from '@/site/member/session';
 import { payWarning } from '@/site/member/renewal';
 import { TransferDetails } from '@/site/payments/transfer';
 
@@ -18,7 +19,10 @@ export const dynamic = 'force-dynamic'; // someone's own page, never kept
 
 const find = cache(async (code: string) => {
   const member = memberOfPayCode(decodeURIComponent(code));
-  return (member && (await toPay(await getPayload({ config }), member))) || notFound();
+  const due = (member && (await toPay(await getPayload({ config }), member))) || notFound();
+  // Someone who pays for a family member does not see what that person paid before (F4).
+  const viewer = (await currentMember())?.member;
+  return due.state === 'pay' && viewer && viewer !== member ? { ...due, received: 0 } : due;
 });
 
 type Props = { params: Promise<{ code: string }> };

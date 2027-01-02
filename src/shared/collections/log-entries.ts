@@ -59,6 +59,11 @@ export const LOG_ACTIONS = {
   'registration-cancelled': 'Etkinlik kaydını iptal etti',
   'event-paid': 'Etkinlik ödemesini işaretledi',
   'event-unpaid': 'Etkinlik ödemesini geri aldı',
+  'family-linked': 'Aile üyesi olarak bağladı',
+  'family-unlinked': 'Aile bağını kaldırdı',
+  'family-joined': 'Üye aile bağını kabul etti',
+  'family-left': 'Üye aile bağını kaldırdı',
+  'changed-by-parent': 'Çocuğun bilgilerini annesi veya babası değiştirdi',
   'identity-deleted': 'Kimlik fotokopisi süresi dolunca silindi',
 } as const;
 export type LogAction = keyof typeof LOG_ACTIONS;

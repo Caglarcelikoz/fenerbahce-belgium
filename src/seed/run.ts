@@ -40,6 +40,10 @@ if (users.totalDocs || members.totalDocs) {
     for (const [i, paidOn] of paid.entries()) await recordPayment(payload, { memberId: id, amount: parts?.[i] ?? fee, paidOn, method: i ? 'cash' : 'bank', confirmedOn: paidOn });
     if (deactivatedOn) await payload.update({ collection: 'members', id, data: { deactivatedOn, deactivationReason } });
   }
+  const person = async (firstName: string) => (await payload.find({ collection: 'members', where: { firstName: { equals: firstName } }, limit: 1, depth: 0, select: {} })).docs[0].id;
+  const [deniz, isil, ege] = [await person('Deniz'), await person('Işıl'), await person('Ege')];
+  await payload.create({ collection: 'family-links', data: { member: deniz, relative: isil, kind: 'adult', state: 'linked' } });
+  await payload.create({ collection: 'family-links', data: { member: deniz, relative: ege, kind: 'child', state: 'linked' } });
   await seedMessages(payload);
   await seedNews(payload);
   await seedSponsors(payload);

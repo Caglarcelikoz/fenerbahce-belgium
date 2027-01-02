@@ -21,7 +21,7 @@ export function readOwnData(typed: (name: string) => string, present: string | n
 }
 
 /** Gives the mistakes, or nothing when it was saved. The log says which fields changed, never what was in them. */
-export async function saveOwnData(payload: Payload, id: number, typed: (name: string) => string): Promise<Problems | null> {
+export async function saveOwnData(payload: Payload, id: number, typed: (name: string) => string, action: 'changed-own' | 'changed-by-parent' = 'changed-own'): Promise<Problems | null> {
   const req = await createLocalReq({}, payload);
   const before = await payload.findByID({ collection: 'members', id, depth: 0, req });
   const { problems, data } = readOwnData(typed, before.country, today());
@@ -29,7 +29,7 @@ export async function saveOwnData(payload: Payload, id: number, typed: (name: st
   await together(req, async () => {
     const after = await payload.update({ collection: 'members', id, data, depth: 0, req });
     const changed = (Object.keys(data) as (keyof typeof data)[]).filter((name) => (before[name] ?? null) !== (after[name] ?? null));
-    if (changed.length) await log(req, { action: 'changed-own', collection: 'members', record: String(id), details: changed.join(',') });
+    if (changed.length) await log(req, { action, collection: 'members', record: String(id), details: changed.join(',') });
   });
   return null;
 }
