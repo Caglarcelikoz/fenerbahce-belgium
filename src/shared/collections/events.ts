@@ -63,7 +63,7 @@ export const EventRegistrations: CollectionConfig = {
     { name: 'event', label: 'Etkinlik', type: 'relationship', relationTo: 'events', required: true, index: true },
     { name: 'member', label: 'Üye', type: 'relationship', relationTo: 'members', index: true }, // empty for a guest
     { name: 'name', label: 'Ad soyad', type: 'text', required: true },
-    { name: 'email', label: 'E-posta', type: 'text' }, // of a guest it goes 30 days after the event
+    { name: 'email', label: 'E-posta', type: 'text' }, // of a guest it goes 24 months after their last event
     { name: 'language', label: 'Dil', type: 'text', required: true },
     { name: 'places', label: 'Kişi sayısı', type: 'number', required: true },
     { name: 'state', label: 'Durum', type: 'select', required: true, index: true, options: optionsOf(REGISTRATION_STATES) },

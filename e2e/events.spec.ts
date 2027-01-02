@@ -266,7 +266,7 @@ test('drafts, past and closed events take nobody', async ({ page }) => {
   await expect(page.locator('#kayit')).toHaveCount(0);
 });
 
-test('who a guest was goes 30 days after the event', async ({ page }) => {
+test('answers of a guest go after 30 days, who it was 24 months after the last event', async ({ page }) => {
   const id = newEvent('Unutulan', { question: 'Not' });
   await open(page, id);
   await page.getByLabel('Not').fill('Gizli');
@@ -282,5 +282,17 @@ test('who a guest was goes 30 days after the event', async ({ page }) => {
   expect(kept()).toBe(`Kısa Süreli:${email}:1:1`);
   database(`UPDATE events SET starts_at = now() - interval '31 days' WHERE id = ${id}`);
   await hourly();
+  expect(kept()).toBe(`Kısa Süreli:${email}:0:0`);
+
+  // Old enough to go, but the same guest was at a later event.
+  database(`UPDATE events SET starts_at = now() - interval '25 months' WHERE id = ${id}`);
+  const later = newEvent('Sonraki');
+  database(`INSERT INTO event_registrations (event_id, name, email, language, places, state, amount, code) VALUES (${later}, 'Kısa Süreli', '${email}', 'tr', 1, 'registered', 0, 'later-${later}')`);
+  database(`UPDATE events SET starts_at = now() - interval '23 months' WHERE id = ${later}`);
+  await hourly();
+  expect(kept()).toBe(`Kısa Süreli:${email}:0:0`);
+  database(`UPDATE events SET starts_at = now() - interval '25 months' WHERE id = ${later}`);
+  await hourly();
   expect(kept()).toBe('Misafir:-:0:0');
+  expect(database(`SELECT name || ':' || places FROM event_registrations WHERE event_id = ${later}`)).toBe('Misafir:1');
 });

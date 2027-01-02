@@ -19,7 +19,9 @@ import { registrationLink } from './link';
 const PER_SOURCE = 60;
 /** Per day. The confirmation goes to an address nobody checked, so it must not become a way to bother someone. */
 const PER_ADDRESS = 5;
-const KEEP_DAYS = 30;
+const KEEP_ANSWERS_DAYS = 30;
+/** Counted from the last event of that guest. */
+const KEEP_GUEST_MONTHS = 24;
 
 const run = async <Row>(payload: Payload, query: ReturnType<typeof sql>, req?: PayloadRequest) => (await (await databaseOf(payload, req)).execute(query)).rows as Row[];
 
@@ -163,13 +165,20 @@ export async function tellNewTime(payload: Payload, match: number) {
   return told;
 }
 
-/** Every hour: who a guest was goes some time after the event. The number of people stays. Where a registration came from matters for a day. */
+/**
+ * Every hour. The answers and messages of a guest go soon after the event. Name and address stay until the guest has not been at
+ * an event for a long time, so it can be seen how often someone comes; after that only the number of people is left.
+ */
 export async function forgetGuests(payload: Payload) {
   await run(payload, sql`UPDATE event_registrations SET source = NULL WHERE source IS NOT NULL AND created_at < now() - interval '1 day'`);
   await run(payload, sql`
     WITH past AS (
-      UPDATE event_registrations r SET name = 'Misafir', email = NULL FROM events e
-      WHERE e.id = r.event_id AND r.member_id IS NULL AND r.email IS NOT NULL AND e.starts_at < now() - make_interval(days => ${KEEP_DAYS}) RETURNING r.id
+      SELECT r.id FROM event_registrations r JOIN events e ON e.id = r.event_id
+      WHERE r.member_id IS NULL AND r.email IS NOT NULL AND e.starts_at < now() - make_interval(days => ${KEEP_ANSWERS_DAYS})
     ), answers AS (DELETE FROM event_registrations_answers WHERE _parent_id IN (SELECT id FROM past))
     DELETE FROM sent_messages WHERE split_part(cause, ':', 1) IN ('eventRegistration', 'eventToPay', 'eventWaiting', 'eventCancelled', 'matchTimeChanged') AND split_part(cause, ':', 2) IN (SELECT id::text FROM past)`);
+  await run(payload, sql`
+    UPDATE event_registrations SET name = 'Misafir', email = NULL WHERE member_id IS NULL AND email IN (
+      SELECT r.email FROM event_registrations r JOIN events e ON e.id = r.event_id
+      WHERE r.member_id IS NULL AND r.email IS NOT NULL GROUP BY r.email HAVING max(e.starts_at) < now() - make_interval(months => ${KEEP_GUEST_MONTHS}))`);
 }
