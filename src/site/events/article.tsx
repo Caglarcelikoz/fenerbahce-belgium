@@ -13,7 +13,7 @@ import type { EventPage } from './read';
 
 type Props = {
   event: EventPage; /** Places left, null without a limit. */ free: number | null; texts: EventTexts; content: ContentTexts; language: Language;
-  /** What leads to the form, as long as there is one. */
+  /** What leads to the form, as long as there is one. Only on small screens, where the form starts out of sight. */
   join?: string; link?: string; children?: React.ReactNode;
 };
 
@@ -41,7 +41,7 @@ export function EventArticle({ event, free, texts, content, language, join, link
           <dl className="grid gap-x-8 gap-y-4 border-t-2 border-navy pt-4 sm:grid-cols-2">
             {facts.map(([label, value]) => <div key={label} className="wrap-anywhere"><dt className="text-sm">{label}</dt><dd className="text-lg font-semibold">{value}</dd></div>)}
           </dl>
-          {join && <a className="button min-h-13 justify-self-start bg-yellow text-lg text-navy hover:underline max-sm:w-full" href="#kayit">{join}</a>}
+          {join && <a className="button min-h-13 justify-self-start bg-yellow text-lg text-navy hover:underline max-sm:w-full lg:hidden" href="#kayit">{join}</a>}
         </div>
         <div className="grid max-w-[66ch] grid-cols-[minmax(0,1fr)] gap-4.5 text-lg wrap-anywhere" lang={lang}><RichText nodes={body} photos={photos} texts={content} language={language} /></div>
         {match && <section aria-label={content.neMatch} className="rounded-xl border-2 border-navy px-5"><MatchRow match={match} texts={content} language={language} /></section>}
