@@ -177,7 +177,7 @@ test('totals per year are the sum of the payments, and the lists can be filtered
   const years = page.locator('section', { hasText: 'Yıllara göre gelir' }).getByRole('listitem');
   const money = (text: string) => Number(text.replaceAll('.', '').replace(',', '.'));
   const shown = (await years.allTextContents()).map((text) => {
-    const [, year, total, fee, support, bank, cash, count] = /^(\d{4})([\d.,]+) €Aidat ([\d.,]+) € · Destek ([\d.,]+) € · Banka ([\d.,]+) € · Nakit ([\d.,]+) € · (\d+) ödeme$/.exec(text)!;
+    const [, year, total, fee, support, bank, cash, count] = /^(\d{4})([\d.,]+) €Aidat ([\d.,]+) € · Destek ([\d.,]+) € · Banka ([\d.,]+) € · Nakit ([\d.,]+) € · (\d+) ödeme.*$/.exec(text)!;
     return [year, ...[total, fee, support, bank, cash, count].map(money)].join('|');
   });
   expect(shown.join('\n')).toBe(database(`

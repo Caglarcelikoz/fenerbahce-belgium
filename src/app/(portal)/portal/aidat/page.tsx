@@ -6,7 +6,7 @@ import { choosePayments, readPaymentFilter, yearTotals } from '@/portal/payments
 import { accountKnown, allPayments, membersIfAllowed } from '@/portal/payments/rows';
 import { mayI, requireLevel } from '@/portal/session';
 import { Top } from '@/portal/top';
-import { dateText, memberNumberText } from '@/shared/members/labels';
+import { dateText, FEE_TYPES, type FeeType, memberNumberText } from '@/shared/members/labels';
 import { euro, SAVED_METHODS, PAYMENT_STATES } from '@/shared/payments/labels';
 
 export const metadata = { title: 'Aidat ve ödemeler' };
@@ -35,7 +35,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <p className="text-sm text-muted">Yeni ödemeyi üyenin sayfasından girersin{seesMembers && <>. Üyeyi <Link href="/uyeler">Üyeler</Link> sayfasında banka ekstresindeki açıklamayla bulursun</>}.</p>
           </div>
           {/* eslint-disable @next/next/no-html-link-for-pages -- Payload has its own root layout, so this is always a full page load */}
-          {seesRules && <p className="links"><a href="/cms/collections/fees">Aidat tutarları</a><a href="/cms/globals/payment-details">Banka hesabı</a></p>}
+          <p className="links">{seesRules && <><a href="/cms/collections/fees">Aidat tutarları</a><a href="/cms/globals/payment-details">Banka hesabı</a></>}{seesMembers && <a href="/aidat/excel" download>Excel dosyası indir</a>}</p>
           {/* eslint-enable @next/next/no-html-link-for-pages */}
         </div>
         {!hasAccount && <p className="card text-sm">Banka hesabı henüz girilmemiş. O zamana kadar üyeler ödeme sayfasında hesap numarası ve QR kodu göremez.</p>}
@@ -44,11 +44,12 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <h2 id="yillar">Yıllara göre gelir</h2>
             <p className="text-sm text-muted">Ödeme tarihine göre. Geri alınanlar sayılmaz.</p>
             <ul>
-              {totals.map(({ year, count, total, fee, support, bank, cash, unknown }) => (
+              {totals.map(({ year, count, total, fee, support, bank, cash, unknown, types }) => (
                 <li key={year} className="grid grid-cols-[70px_minmax(0,1fr)] items-baseline gap-x-3.5 border-t border-line py-2.5 tabular-nums first:border-0 sm:grid-cols-[70px_120px_minmax(0,1fr)]">
                   <Link className="inline-flex min-h-6 items-center font-semibold" href={addressOf('/aidat', { yil: year })} aria-label={`${year} ödemelerini göster`}>{year}</Link>
                   <b className="text-lg">{euro(total)}</b>
                   <span className="col-span-2 text-sm text-muted sm:col-span-1">Aidat {euro(fee)} · Destek {euro(support)} · Banka {euro(bank)} · Nakit {euro(cash)}{unknown > 0 && ` · Yöntem bilinmiyor ${euro(unknown)}`} · {count} ödeme</span>
+                  <span className="col-span-2 text-sm text-muted sm:col-start-3 sm:col-span-1">{(Object.keys(FEE_TYPES) as FeeType[]).filter((type) => types[type]).map((type) => `${FEE_TYPES[type]} ${euro(types[type]!)}`).join(' · ')}</span>
                 </li>
               ))}
             </ul>
