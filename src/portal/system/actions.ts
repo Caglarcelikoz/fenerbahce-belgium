@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { createLocalReq, ValidationError } from 'payload';
+import { createLocalReq } from 'payload';
 import { looksLikeEmail, text } from '@/shared/form-data';
 import { portalOnly } from '@/portal/portal-only';
 import { payloadClient, requireLevel, savedLevels } from '@/portal/session';
@@ -11,6 +11,7 @@ import type { FormState } from '@/portal/sign-in/actions';
 import { block, endAccess, setRole } from '@/portal/sign-in/store';
 import { log } from '@/shared/collections/log-entries';
 import { MailError } from '@/shared/mail';
+import { isPayloadError } from '@/shared/payload-error';
 import { AREA_NAMES, EDITABLE_ROLES, levelsFor, type Role, type RoleLevels, ROLES } from '@/shared/roles/roles';
 
 // Every function here can be called by anyone who knows its address, so each one checks for itself.
@@ -31,7 +32,7 @@ async function findUser(form: FormData) {
 }
 
 const taken = (error: unknown, message: string): FormState => {
-  if (error instanceof ValidationError) return { error: message };
+  if (isPayloadError(error, 'ValidationError')) return { error: message };
   throw error;
 };
 

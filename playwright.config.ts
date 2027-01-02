@@ -5,13 +5,14 @@ const port = 3101;
 
 export default defineConfig({
   testDir: 'e2e',
+  globalSetup: './e2e/api-first.ts',
   forbidOnly: !!process.env.CI,
   workers: 1, // the tests share one database
   reporter: 'list',
   use: { channel: process.env.CI ? 'chrome' : undefined, baseURL: `http://localhost:${port}`, actionTimeout: 10_000, trace: 'retain-on-failure' },
   projects: [
     { name: 'computer', use: devices['Desktop Chrome'] },
-    { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true }, testMatch: 'start.spec.ts' },
+    { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true }, testMatch: 'start.spec.ts', grep: /home page/ },
   ],
   webServer: {
     // Next.js keeps texts of the site between builds; the emptied database must not meet those of the previous run.

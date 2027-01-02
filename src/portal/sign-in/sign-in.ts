@@ -1,8 +1,9 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { AuthenticationError, getFieldsToSign, jwtSign, LockedAuth, type Payload } from 'payload';
+import { getFieldsToSign, jwtSign, type Payload } from 'payload';
 import { isSecondStep, SESSION_SECONDS } from '@/shared/collections/board-users';
 import { MailError } from '@/shared/mail';
 import { sendToBoardUser } from '@/shared/messages/send';
+import { isPayloadError } from '@/shared/payload-error';
 import { fingerprint, newCode, newToken, tidy } from '@/shared/secrets';
 import { addSession, isRemembered, rememberBrowser, saveCode, takeAttempt, spendCode } from './store';
 
@@ -17,7 +18,7 @@ export async function checkPassword(payload: Payload, email: string, password: s
       const token = known && (await openSession(payload, error.userId));
       return token ? ({ ok: true, token } as const) : sendCode(payload, error.userId);
     }
-    if (error instanceof AuthenticationError || error instanceof LockedAuth) {
+    if (isPayloadError(error, 'AuthenticationError', 'LockedAuth')) {
       // One answer, equally slow, for an unknown address, a wrong password and a locked account, so nobody learns who has one.
       await wait(500 - (performance.now() - start));
       return { ok: false, reason: 'wrong' } as const;

@@ -13,7 +13,7 @@ export class SecondStepRequired extends Error {
   }
 }
 
-/** By name: after a change in the code, `pnpm dev` can hold two versions of the class, and `instanceof` then misses one. */
+/** By name, for the same reason as `isPayloadError`. */
 export const isSecondStep = (error: unknown): error is SecondStepRequired => error instanceof Error && error.name === 'SecondStepRequired';
 
 declare module 'payload' {

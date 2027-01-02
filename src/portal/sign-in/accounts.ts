@@ -1,4 +1,4 @@
-import { APIError, createLocalReq, type Payload, type TypedUser } from 'payload';
+import { createLocalReq, type Payload, type TypedUser } from 'payload';
 import { log, type LogAction } from '@/shared/collections/log-entries';
 import { env } from '@/shared/env';
 import { sendToBoardUser } from '@/shared/messages/send';
@@ -69,7 +69,7 @@ export async function setPassword(payload: Payload, token: string, password: str
     const { user } = await payload.resetPassword({ collection: 'board-users', data: { token, password }, overrideAccess: true, req });
     userId = Number(user.id);
   } catch (error) {
-    if (error instanceof APIError && error.status === 403) return false;
+    if (error instanceof Error && 'status' in error && error.status === 403) return false;
     throw error;
   }
   await endAccess(payload, userId); // also the session Payload just made: signing in still asks for a code
