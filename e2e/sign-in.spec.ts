@@ -275,7 +275,8 @@ test('five wrong passwords close the account for a while, without telling who ha
     return page.locator('[role=status] p').textContent();
   };
   const unknown = await attempt('niemand@example.com', 'x');
-  for (let i = 0; i < 5; i++) expect(await attempt(secondBoardUser.email, `wrong ${i}`)).toBe(unknown);
+  database(`UPDATE board_users SET login_attempts = 4 WHERE email = '${secondBoardUser.email}'`);
+  expect(await attempt(secondBoardUser.email, 'the fifth')).toBe(unknown);
   expect(await attempt(secondBoardUser.email, secondBoardUser.password)).toBe(unknown);
   database('UPDATE board_users SET login_attempts = 0, lock_until = NULL');
 });

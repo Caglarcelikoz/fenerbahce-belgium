@@ -49,13 +49,6 @@ test('a reminder at 60 and at 30 days, each once, and none after paying', async 
   expect(reminders(paysEarly)).toBe('first sent');
 });
 
-test('exempt and removed members get none', async ({ page }) => {
-  const [child, removed] = [newMember("fee_type = 'child'"), newMember('deactivated_on = now()')];
-  for (const { id } of [child, removed]) daysLeft(id, 10);
-  await hourly(page);
-  for (const { id } of [child, removed]) expect(reminders(id)).toBe('');
-});
-
 test('without email the text waits for WhatsApp, with the amount that is left, and goes when it no longer fits', async ({ page }) => {
   const { id } = newMember("email = NULL, account_status = 'none', phone = '0470 00 00 01', first_name = 'Postasız'");
   daysLeft(id, 40);

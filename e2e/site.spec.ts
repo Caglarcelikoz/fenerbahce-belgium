@@ -174,13 +174,19 @@ test('no English is left on a board screen, and every CMS screen fits on a phone
   await signIn(page);
   const english = /(?<!\p{L})(the|and|or|of|your|you|this|is|are|not|save|edit|create|delete|search|error|field|fields|loading|collections?|globals?|settings|password|email|account|language|locale|add|remove|show|hide|blocked|last|modified|created|select|value|at|untitled|dashboard|api|required|invalid)(?!\p{L})/iu;
   const member = database('SELECT min(id) FROM members');
-  for (const path of ['/', '/hesabim', '/sistem/kullanicilar', '/sistem/roller', '/sistem/kayitlar', '/cms', '/cms/account', '/cms/bestaat-niet', '/cms/collections/members', '/cms/collections/members/create', `/cms/collections/members/${member}`, '/cms/globals/home?locale=en', '/cms/globals/site-settings', '/cms/globals/menus', '/cms/globals/site-texts', '/cms/globals/application-form?locale=tr', '/cms/globals/application-texts', '/cms/globals/content-texts', '/cms/collections/news', '/cms/collections/news/create', '/cms/collections/photos', '/cms/collections/photos/create', '/basvurular']) {
-    await page.goto(portal + path, { waitUntil: 'networkidle' });
-    const words = (await page.locator('body').innerText()).replace(/\S+@\S+/g, '').split('\n').filter((line) => english.test(line));
-    expect(words, path).toEqual([]);
-    expect(await page.title(), path).not.toMatch(english);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} is wider than the phone`).toBeLessThanOrEqual(0);
-  }
+  const paths = ['/', '/hesabim', '/sistem/kullanicilar', '/sistem/roller', '/sistem/kayitlar', '/cms', '/cms/account', '/cms/bestaat-niet', '/cms/collections/members', '/cms/collections/members/create', `/cms/collections/members/${member}`, '/cms/globals/home?locale=en', '/cms/globals/site-settings', '/cms/globals/menus', '/cms/globals/site-texts', '/cms/globals/application-form?locale=tr', '/cms/globals/application-texts', '/cms/globals/content-texts', '/cms/collections/news', '/cms/collections/news/create', '/cms/collections/photos', '/cms/collections/photos/create', '/basvurular'];
+  // Four tabs at the same time; most of the time is waiting.
+  await Promise.all([0, 1, 2, 3].map(async () => {
+    const tab = await page.context().newPage();
+    await tab.setViewportSize(phone.viewport);
+    for (let path = paths.shift(); path !== undefined; path = paths.shift()) {
+      await tab.goto(portal + path, { waitUntil: 'networkidle' });
+      const words = (await tab.locator('body').innerText()).replace(/\S+@\S+/g, '').split('\n').filter((line) => english.test(line));
+      expect(words, path).toEqual([]);
+      expect(await tab.title(), path).not.toMatch(english);
+      expect(await tab.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} is wider than the phone`).toBeLessThanOrEqual(0);
+    }
+  }));
   // What goes wrong is said in Turkish as well.
   await page.goto(`${portal}/cms/collections/members/create`);
   await page.locator('#field-firstName').fill('Deneme');

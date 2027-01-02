@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { secondBoardUser, seedEditor } from '../src/seed/data';
+import { seedEditor } from '../src/seed/data';
 import { database, pick, portal, signIn } from './portal';
 
 const site = 'http://localhost:3101';
@@ -106,13 +106,4 @@ test('the board keeps what sponsors promised and paid', async ({ page }) => {
   expect(database(`SELECT string_agg(action::text, ',' ORDER BY id) FROM log_entries WHERE collection = 'sponsor-contributions' AND record = (SELECT id::text FROM sponsor_contributions WHERE year = ${year}) AND by_id IS NOT NULL`)).toBe('created,changed');
   expect((await api(page, `sponsors/${idOf('Lale Deneme')}`, 'DELETE')).status()).toBe(400); // has money history
   database(`DELETE FROM sponsor_contributions WHERE year = ${year}`);
-});
-
-test('a board member sees the amounts but cannot change them', async ({ page }) => {
-  await signIn(page, secondBoardUser);
-  await page.goto(`${portal}/aidat/sponsorlar`);
-  await expect(page.getByText('Örnek Fırın')).toBeVisible();
-  await expect(page.getByText('Değiştir')).toHaveCount(0);
-  await expect(page.getByText('Yeni sponsor ödemesi')).toHaveCount(0);
-  expect((await api(page, 'sponsor-contributions', 'POST', { amount: 1 })).status()).toBe(403);
 });

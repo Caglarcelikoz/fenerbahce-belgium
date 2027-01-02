@@ -97,13 +97,12 @@ test('news written in the editor appears on the site when it is published, and l
 });
 
 test('planned news appears by itself when its time comes', async ({ page, browser }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(60_000); // the page may stay in the cache for a while
   await signIn(page, seedEditor);
   const reader = await visitor(browser);
-  const { id } = await save(page, 'news?locale=tr', 'POST', { title: 'Zamanı gelince', body: words('Bekleyen haber'), state: 'published', publishOn: new Date(Date.now() + 3_600_000).toISOString() });
+  const { id } = await save(page, 'news?locale=tr', 'POST', { title: 'Zamanı gelince', body: words('Bekleyen haber'), state: 'published', publishOn: new Date(Date.now() + 2_500).toISOString() });
   expect((await reader.goto(`/tr/haber/${id}`))!.status()).toBe(404);
-  database(`UPDATE news SET publish_on = now() - interval '1 second' WHERE id = ${id}`); // time passes, nobody saves
-  await expect.poll(async () => (await reader.goto(`/tr/haber/${id}`))!.status(), { timeout: 30_000 }).toBe(200);
+  await expect.poll(async () => (await reader.goto(`/tr/haber/${id}`))!.status(), { timeout: 40_000, intervals: [500] }).toBe(200);
   await api(page, `news/${id}`, 'DELETE');
 });
 

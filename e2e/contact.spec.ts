@@ -73,10 +73,8 @@ test('a remembered choice opens the map by itself until it is withdrawn', async 
 
 test('a visitor who chooses nothing keeps nothing in the browser', async ({ page }) => {
   const asked = await outside(page);
-  for (const path of ['', '/haberler', '/maclar', '/avantajlar', '/iletisim', '/cerezler', '/uye-ol', '/giris']) {
-    await page.goto(`/tr${path}`);
-    await page.waitForLoadState('networkidle');
-  }
+  await Promise.all(['', '/haberler', '/maclar', '/avantajlar', '/iletisim', '/cerezler', '/uye-ol', '/giris'].map(async (path) => (await page.context().newPage()).goto(`/tr${path}`, { waitUntil: 'networkidle' })));
+  await page.goto('/tr', { waitUntil: 'networkidle' });
   expect(await inBrowser(page)).toEqual([]);
   expect(asked).toEqual([]);
 });

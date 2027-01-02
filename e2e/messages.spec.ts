@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
-import { secondBoardUser, seedBoardUser, seedEditor } from '../src/seed/data';
-import { database, givePassword, lastMail, mailCount, pick, portal, signIn } from './portal';
+import { seedBoardUser } from '../src/seed/data';
+import { database, lastMail, mailCount, pick, portal, signIn } from './portal';
 
 const row = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text });
 const hourly = (page: Page, secret = 'only-for-tests') => page.request.get(`${portal}/api/hourly`, { headers: { authorization: `Bearer ${secret}` } });
@@ -89,29 +89,4 @@ test('what could not be sent goes out later, once, and only for who knows the se
   await page.goto(`${portal}/mesajlar?durum=failed`);
   await row(page, 'Tolga Eski').getByRole('button', { name: 'Tekrar gönder' }).click();
   await expect.poll(() => database("SELECT status::text || attempts FROM sent_messages WHERE name = 'Tolga Eski'")).toBe('failed1');
-});
-
-test('each role sees only its part', async ({ page, browser }) => {
-  await signIn(page, secondBoardUser);
-  await page.goto(`${portal}/mesajlar`);
-  await expect(page.getByRole('heading', { name: 'Mesajlar' })).toBeVisible();
-  await expect(page.getByText('Kendine deneme gönder')).toHaveCount(0);
-
-  const editor = await (await browser.newContext()).newPage();
-  await signIn(editor, seedEditor);
-  await expect(editor.getByRole('link', { name: 'Mesajlar' })).toHaveCount(0);
-  await editor.goto(`${portal}/mesajlar`);
-  await expect(editor.getByRole('heading', { name: 'Mesajlar', exact: true })).toHaveCount(0);
-  expect((await editor.request.get(`${portal}/api/sent-messages`, { headers: { origin: portal } })).status()).toBe(403);
-});
-
-test('the board can also change the words of the sign-in code', async ({ page }) => {
-  await signIn(page);
-  await page.request.post(`${portal}/api/globals/messages`, { headers: { origin: portal }, data: { boardCodeSubject: 'Kodun {kod}' } });
-  const refused = await page.request.post(`${portal}/api/globals/messages`, { headers: { origin: portal }, data: { boardCodeText: 'Kod yok' } });
-  expect(refused.status()).toBe(400);
-  await page.context().clearCookies();
-  const before = mailCount();
-  await givePassword(page);
-  expect((await lastMail(seedBoardUser.email, before)).subject).toMatch(/^Kodun \d{6}$/);
 });

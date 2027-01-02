@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { secondBoardUser, seedEditor } from '../src/seed/data';
+import { secondBoardUser } from '../src/seed/data';
 import { EXAMPLE_NUMBERS, exampleWorkbook } from '../src/seed/workbook';
 import { type Area, AREA_NAMES, type Level } from '../src/shared/roles/roles';
 import { choose, database, mailCount, pick, portal, signIn } from './portal';
@@ -185,10 +185,4 @@ test('only who may edit members and payments decides; the API gives nothing away
   giveBoard({ members: 'edit' });
   expect((await page.goto(list))?.status()).toBe(404);
   expect((await page.request.get(`${portal}/api/waiting-members/${person}`)).status()).toBe(403);
-});
-
-test('a content editor does not see the list', async ({ page }) => {
-  await signIn(page, seedEditor);
-  expect((await page.goto(list))?.status()).toBe(404);
-  await expect(page.getByRole('link', { name: 'Excel listesi' })).toHaveCount(0);
 });

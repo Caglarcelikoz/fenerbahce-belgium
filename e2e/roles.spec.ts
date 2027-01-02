@@ -101,6 +101,28 @@ test('a content editor reaches no member through a relation, search or server fu
   }
 });
 
+test('what is outside content stays closed for a content editor, and a board member only looks at the rest', async ({ page }) => {
+  await signIn(page, seedEditor);
+  const event = database('SELECT min(id) FROM events');
+  for (const path of ['/etkinlikler', `/etkinlikler/${event}`, '/mesajlar', '/uyeler/aktarim', '/aidat/sponsorlar', '/maclar', '/basvurular']) {
+    await page.goto(portal + path);
+    await expect(page.getByRole('heading', { level: 1 }), path).toHaveText('Sayfa bulunamadı');
+  }
+  expect((await page.request.get(`${portal}/etkinlikler/${event}/csv`, { headers: { origin: portal } })).status()).toBe(404);
+  for (const path of ['/event-registrations', '/sent-messages', '/waiting-members', '/sponsor-contributions', '/family-links', '/applications', '/tasks']) expect(await status(page, path), path).toBe(403);
+  for (const name of ['Mesajlar', 'Etkinlik kayıtları', 'Excel listesi']) await expect(page.getByRole('link', { name })).toHaveCount(0);
+
+  await page.context().clearCookies();
+  await signIn(page, secondBoardUser);
+  await page.goto(`${portal}/mesajlar`);
+  await expect(page.getByRole('heading', { name: 'Mesajlar' })).toBeVisible();
+  await expect(page.getByText('Kendine deneme gönder')).toHaveCount(0);
+  await page.goto(`${portal}/aidat/sponsorlar`);
+  await expect(page.getByText('Örnek Fırın')).toBeVisible();
+  for (const text of ['Değiştir', 'Yeni sponsor ödemesi']) await expect(page.getByText(text)).toHaveCount(0);
+  expect(await status(page, '/sponsor-contributions', 'POST', { amount: 1 })).toBe(403);
+});
+
 test('menus and pages without access are hidden, and their functions refuse', async ({ page }) => {
   const cookie = await signIn(page, seedEditor);
   await expect(page.getByRole('link', { name: 'İçerik', exact: true })).toBeVisible();

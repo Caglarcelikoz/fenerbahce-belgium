@@ -192,20 +192,6 @@ test('a paid event shows how to pay, and the board marks it by hand', async ({ p
   await expect(page.getByText(/\+\+\+200\//)).toHaveCount(0);
 });
 
-test('an editor writes events but never sees who comes', async ({ browser }) => {
-  const id = newEvent('Gizli liste');
-  const page = await board(browser, seedEditor);
-  await page.goto(`${portal}/cms/collections/events/${id}`);
-  await expect(page.getByLabel('Başlık').first()).toHaveValue('Zz Gizli liste');
-  for (const path of ['/etkinlikler', `/etkinlikler/${id}`]) {
-    await page.goto(`${portal}${path}`);
-    await expect(page.getByRole('heading', { name: 'Etkinlik kayıtları' })).toHaveCount(0);
-  }
-  const answer = await page.request.get(`${portal}/etkinlikler/${id}/csv`, { maxRedirects: 0 });
-  expect(answer.headers()['content-type'] ?? '').not.toContain('csv');
-  expect([401, 403, 404]).toContain((await page.request.get(`${portal}/api/event-registrations`)).status());
-});
-
 test('an event is made in the CMS, shows at once, and stays as long as people are on its list', async ({ page, browser }) => {
   const office = await board(browser);
   const [api, headers] = [`${portal}/api/events`, { origin: portal }];
